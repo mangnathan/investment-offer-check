@@ -21,16 +21,25 @@ URL_CRT = "https://crt.sh/"
 
 @dataclass(frozen=True)
 class ReleveRdap:
-    statut: str  # « trouvé », « absent », « pas de serveur », « échec <code> », « illisible »
+    # « trouvé », « absent », « pas de serveur », « échec <code> », « erreur de requête <code> »,
+    # « illisible »
+    statut: str
     creation: str | None = None
     bureau: str | None = None
 
 
 @dataclass(frozen=True)
 class ReleveCrt:
-    statut: str  # « trouvé », « aucun certificat », « échec <code> », « illisible »
+    # « trouvé », « aucun certificat », « échec <code> », « erreur de requête <code> »,
+    # « illisible »
+    statut: str
     premier: str | None = None
     emetteur: str | None = None
+
+
+def statut_http(code: int) -> str:
+    """Une erreur 4xx (hors 404, 403 et 429, traités à part) vient de la requête, pas du serveur."""
+    return f"erreur de requête {code}" if 400 <= code < 500 else f"échec {code}"
 
 
 def lire_amorcage(client: Client) -> dict[str, str]:
@@ -77,7 +86,7 @@ def relever_rdap(client: Client, serveurs: dict[str, str], domaine: str) -> Rele
     if reponse.statut == 404:
         return ReleveRdap("absent")
     if reponse.statut != 200:
-        return ReleveRdap(f"échec {reponse.statut}")
+        return ReleveRdap(statut_http(reponse.statut))
     try:
         creation, bureau = _champs_rdap(json.loads(reponse.corps))
     except (ValueError, TypeError, AttributeError, IndexError):
@@ -89,7 +98,7 @@ def relever_crt(client: Client, domaine: str) -> ReleveCrt:
     url = URL_CRT + "?q=" + quote(domaine) + "&output=json"
     reponse = client.get("crt", url, domaine_recherche=domaine)
     if reponse.statut != 200:
-        return ReleveCrt(f"échec {reponse.statut}")
+        return ReleveCrt(statut_http(reponse.statut))
     try:
         certificats = json.loads(reponse.corps) if reponse.corps.strip() else []
         datees = sorted(

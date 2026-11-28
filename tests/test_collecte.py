@@ -113,6 +113,7 @@ def test_premiere_collecte(tmp_path: Path) -> None:
         "a_relever": 2,
         "releves": 2,
         "erreurs_techniques": 0,
+        "erreurs_de_requete": 0,
         "rdap_absents": 0,
         "abandonnes": 0,
         "arret": None,
@@ -259,6 +260,8 @@ def _relancer(tmp_path: Path, jour: str, reponses: dict[str, Reponse | Exception
         (RDAP_NOUVEAU, ReseauError("TimeoutError sur rdap.registre-fictif.test")),  # délai
         (CRT_NOUVEAU, ReseauError("ConnectionResetError sur crt.sh")),  # connexion coupée
         (CRT_NOUVEAU, Reponse(503, b"")),
+        (CRT_NOUVEAU, Reponse(200, b"<html>trop de requetes</html>")),  # illisible sous charge
+        (RDAP_NOUVEAU, Reponse(200, b'{"events": [')),  # JSON tronqué
     ],
 )
 def test_erreur_technique_retentee_sur_la_seule_source_en_echec(
@@ -280,8 +283,8 @@ def test_erreur_technique_retentee_sur_la_seule_source_en_echec(
     [
         (RDAP_NOUVEAU, Reponse(404, b"")),  # domaine introuvable
         (CRT_NOUVEAU, Reponse(200, b"[]")),  # aucun certificat
-        (RDAP_NOUVEAU, Reponse(403, b"")),  # erreur 4xx : pas une panne passagère
-        (RDAP_NOUVEAU, Reponse(200, b"{pas du json")),  # réponse illisible
+        (RDAP_NOUVEAU, Reponse(400, b"")),  # erreur de requête : jamais retentée
+        (CRT_NOUVEAU, Reponse(404, b"")),
     ],
 )
 def test_une_reponse_n_est_jamais_retentee(tmp_path: Path, url: str, reponse: Reponse) -> None:
@@ -322,5 +325,28 @@ def test_refus_de_quota_ne_consomme_pas_de_tentative(tmp_path: Path) -> None:
     reponses[CRT_NOUVEAU] = Reponse(429, b"")
     assert _relancer(tmp_path, "2026-12-02", reponses) is not None
     assert not (tmp_path / "releves.jsonl").exists()
+    _relancer(tmp_path, "2026-12-03", _reponses())
+    assert _tentatives(tmp_path) == [1]
+
+
+def test_erreur_de_requete_comptee_a_part(tmp_path: Path) -> None:
+    reponses = _reponses()
+    reponses[RDAP_NOUVEAU] = Reponse(400, b"")
+    _relancer(tmp_path, "2026-12-02", reponses)
+    bilan = json.loads((tmp_path / "bilans" / "2026-12-02.json").read_text("utf-8"))
+    assert bilan["releves"]["erreurs_de_requete"] == 1
+    assert bilan["releves"]["erreurs_techniques"] == 0
+    assert _releves(tmp_path)[0]["rdap"]["statut"] == "erreur de requête 400"
+
+
+def test_acces_refuse_arrete_la_source_sans_consommer_de_tentative(tmp_path: Path) -> None:
+    reponses = _reponses()
+    reponses[RDAP_NOUVEAU] = Reponse(403, b"")
+    client, simule = _client(reponses)
+    assert collecte.quotidienne(tmp_path, client, "2026-12-02") == 2
+    bilan = json.loads((tmp_path / "bilans" / "2026-12-02.json").read_text("utf-8"))
+    assert bilan["releves"]["arret"] == "accès refusé (rdap)"
+    assert not (tmp_path / "releves.jsonl").exists()
+    assert client.sources_arretees == {"rdap"}
     _relancer(tmp_path, "2026-12-03", _reponses())
     assert _tentatives(tmp_path) == [1]
