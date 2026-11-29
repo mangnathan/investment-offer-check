@@ -48,6 +48,7 @@ from investment_offer_check.releves import (
     relever_rdap,
 )
 from investment_offer_check.reseau import (
+    AccesRefuseError,
     Client,
     HoteRefuseError,
     PlafondAtteintError,
@@ -99,11 +100,18 @@ def etat_releves(dossier: Path) -> dict[str, tuple[dict[str, Any], int]]:
 
 
 def a_retenter(statut: str) -> bool:
-    """Seules les erreurs techniques passagères sont retentées : délai, coupure, réponse 5xx.
+    """Seules les erreurs techniques passagères sont retentées : délai, coupure, réponse 5xx,
+    réponse illisible (crt.sh renvoie sous charge une page HTML ou un JSON tronqué avec un
+    statut 200 ; si c'est une erreur de lecture, le domaine est abandonné après 3 tentatives).
 
-    Un domaine introuvable, l'absence de serveur RDAP ou de certificat sont des réponses.
+    Un domaine introuvable, l'absence de serveur RDAP ou de certificat sont des réponses ; une
+    erreur de requête (4xx) n'est pas retentée ; un 403 arrête la source comme un refus de quota.
     """
-    return statut.startswith("échec réseau") or re.fullmatch(r"échec 5\d\d", statut) is not None
+    return (
+        statut == "illisible"
+        or statut.startswith("échec réseau")
+        or re.fullmatch(r"échec 5\d\d", statut) is not None
+    )
 
 
 def termines(etat: dict[str, tuple[dict[str, Any], int]]) -> set[str]:
@@ -162,6 +170,7 @@ def relever_domaines(
         "a_relever": len(domaines),
         "releves": 0,
         "erreurs_techniques": 0,
+        "erreurs_de_requete": 0,
         "rdap_absents": 0,
         "abandonnes": 0,
         "arret": None,
@@ -195,17 +204,29 @@ def relever_domaines(
             with chemin.open("a", encoding="utf-8", newline="\n") as f:
                 f.write(json.dumps(ligne, ensure_ascii=False, sort_keys=True) + "\n")
             compte["releves"] += 1
-            compte["erreurs_techniques"] += int(rdap.statut not in STATUTS_RDAP_NORMAUX) + int(
-                crt.statut not in STATUTS_CRT_NORMAUX
+            requete = [s for s in (rdap.statut, crt.statut) if s.startswith("erreur de requête")]
+            compte["erreurs_de_requete"] += len(requete)
+            compte["erreurs_techniques"] += (
+                int(rdap.statut not in STATUTS_RDAP_NORMAUX)
+                + int(crt.statut not in STATUTS_CRT_NORMAUX)
+                - len(requete)
             )
             compte["rdap_absents"] += int(rdap.statut == "absent")
             encore = a_retenter(rdap.statut) or a_retenter(crt.statut)
             compte["abandonnes"] += int(encore and tentatives + 1 >= TENTATIVES_MAX)
     except PlafondAtteintError as erreur:
         compte["arret"] = f"plafond {erreur}"
+    except AccesRefuseError as erreur:
+        compte["arret"] = f"accès refusé ({str(erreur).split(' :')[0]})"
     except RefusDeQuotaError:
         compte["arret"] = "refus de quota"
     return compte
+
+
+def _arret_par_refus(compte: dict[str, Any]) -> bool:
+    """Refus de quota (429) ou d'accès (403) : le workflow doit le signaler."""
+    arret = compte["arret"] or ""
+    return arret == "refus de quota" or arret.startswith("accès refusé")
 
 
 def quotidienne(dossier: Path, client: Client, jour: str) -> int:
@@ -242,7 +263,7 @@ def quotidienne(dossier: Path, client: Client, jour: str) -> int:
     bilan["redirections_refusees"] = dict(client.redirections_refusees)
     _ecrire(dossier / "bilans" / f"{jour}.json", _json(bilan))
     print(_json(bilan), end="")
-    return CODE_ARRET_QUOTA if bilan["releves"]["arret"] == "refus de quota" else 0
+    return CODE_ARRET_QUOTA if _arret_par_refus(bilan["releves"]) else 0
 
 
 def domaines_exclus(fichier: Path) -> set[str]:
@@ -289,7 +310,7 @@ def rattrapage(
     }
     _ecrire(_bilan_libre(dossier, f"rattrapage-{jour}"), _json(bilan))
     print(_json(bilan), end="")
-    return CODE_ARRET_QUOTA if releves["arret"] == "refus de quota" else 0
+    return CODE_ARRET_QUOTA if _arret_par_refus(releves) else 0
 
 
 def main(arguments: list[str] | None = None) -> int:

@@ -51,6 +51,10 @@ class RefusDeQuotaError(RuntimeError):
     """Le serveur a répondu 429 : la collecte s'arrête pour toutes les sources."""
 
 
+class AccesRefuseError(RefusDeQuotaError):
+    """Le serveur a répondu 403 : la source est arrêtée pour l'exécution, comme sur un 429."""
+
+
 class PlafondAtteintError(RuntimeError):
     """Le plafond d'appels de la source est atteint pour cette exécution."""
 
@@ -141,6 +145,7 @@ class Client:
     appels: dict[str, int] = field(default_factory=dict)
     redirections_refusees: dict[str, int] = field(default_factory=dict)
     arrete: bool = False
+    sources_arretees: set[str] = field(default_factory=set)
     _dernier: dict[str, float] = field(default_factory=dict)
 
     def declarer_serveurs_rdap(self, urls: Iterable[str]) -> None:
@@ -166,6 +171,8 @@ class Client:
             raise HoteRefuseError(f"hôte non autorisé : {cible}")
         if self.arrete:
             raise RefusDeQuotaError("collecte arrêtée après un refus de quota")
+        if source in self.sources_arretees:
+            raise AccesRefuseError(f"{source} arrêtée après un refus d'accès")
         # Une pause de 0 est permise, mais elle doit être écrite : un oubli ne passe pas.
         if source not in self.plafonds or source not in self.pauses:
             raise SourceNonDeclareeError(f"source sans plafond ou sans pause déclarés : {source}")
@@ -187,4 +194,7 @@ class Client:
         if reponse.statut == 429:
             self.arrete = True
             raise RefusDeQuotaError(f"{source} : 429 sur {url}")
+        if reponse.statut == 403:
+            self.sources_arretees.add(source)
+            raise AccesRefuseError(f"{source} : 403 sur {url}")
         return reponse
