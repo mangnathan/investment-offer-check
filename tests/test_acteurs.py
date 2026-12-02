@@ -22,7 +22,7 @@ def _brut() -> dict:  # type: ignore[type-arg]
 
 def test_referentiel_versionne_lisible() -> None:
     ref = referentiel_versionne()
-    assert ref.version == "1"
+    assert ref.version == "2"
     assert ref.source_registre.startswith("Source : ACPR, registre REGAFI, données du ")
     assert sum(a.type == "régulateur" for a in ref.acteurs) == 3
     assert len(ref.acteurs) == 32

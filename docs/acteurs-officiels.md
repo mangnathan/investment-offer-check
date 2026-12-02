@@ -25,12 +25,12 @@ Chaque domaine porte un statut :
 | Statut | Sens | Nombre |
 |---|---|---|
 | recoupé par SIREN | la page légale du site donne le SIREN du registre | 13 |
-| recoupé par le nom | la page légale nomme l'entité (acteurs étrangers sans SIREN, ou page sans numéro) | 7 |
+| recoupé par le nom | la page légale nomme l'entité (acteurs étrangers sans SIREN, ou page sans numéro) | 8 |
 | Wikidata seulement | domaine secondaire donné par Wikidata, sans page lue | 7 |
-| à vérifier | page légale refusée ou introuvable, ou entité non nommée : rien n'est deviné | 9 |
+| à vérifier | page légale refusée ou introuvable, ou entité non nommée : rien n'est deviné | 8 |
 
-Deux recoupements par le nom sont faibles : CCF (nom de trois lettres, trouvé sur une page de tarifs) et Nordea (nom trouvé sur la page d'accueil). Les domaines « à vérifier » sont vérifiés à la main, dans un navigateur, avant le gel ; leur statut est mis à jour par un commit.
+Deux recoupements par le nom sont faibles : CCF (nom de trois lettres, trouvé sur une page de tarifs) et Nordea (nom trouvé sur la page d'accueil). Les domaines « à vérifier » sont vérifiés à la main, dans un navigateur, avant le gel ; leur statut est mis à jour par un commit. Allianz l'a été le 2 décembre 2026 (version 2 du fichier) : sa page légale, lue dans un navigateur parce que le site refuse les lecteurs automatiques, nomme Allianz Banque ; l'adresse exacte de la page n'a pas été relevée. Les 8 autres restent « à vérifier » ; l'outil s'en sert, et le rapport en donne le nombre.
 
 ## Appels faits le 2 décembre 2026
 
-4 téléchargements sur data.gouv.fr, 1 extraction filtrée de REGAFI, 9 appels à Wikidata et 53 pages lues sur les sites officiels des acteurs. Aucun site de la liste noire n'a été visité.
+4 téléchargements sur data.gouv.fr, 1 extraction filtrée de REGAFI, 9 appels à Wikidata, 53 pages lues sur les sites officiels des acteurs et une tentative de plus sur le site de Revolut, refusée. Aucun site de la liste noire n'a été visité.

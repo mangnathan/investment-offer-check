@@ -2,7 +2,7 @@
 # Seuls les acteurs sans site dans les listes de l'AMF sont ici : les sociétés de gestion et
 # les prestataires sur crypto-actifs sont lus à l'exécution dans les listes téléchargées.
 # Méthode et sources : docs/acteurs-officiels.md. Toute modification change la version.
-version = "1"
+version = "2"
 date = "2026-12-02"
 source_registre = "Source : ACPR, registre REGAFI, données du 02/12/2026"
 
@@ -35,9 +35,10 @@ wikidata = "Q131542740"
 marques = ["allianz"]
 [[acteur.domaine]]
 nom = "allianz.fr"
-statut = "à vérifier"
-page_legale = ""
+statut = "recoupé par le nom"
+page_legale = "https://www.allianz.fr/"
 verifie_le = "2026-12-02"
+note = "page légale lue dans un navigateur : elle nomme Allianz Banque ; adresse exacte de la page non relevée"
 
 [[acteur]]
 nom = "Natixis"
