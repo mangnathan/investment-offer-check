@@ -1,0 +1,122 @@
+"""Acteurs autorisés et leurs domaines officiels, référence pour reconnaître un clone.
+
+Deux sources :
+- acteurs_officiels.toml, versionné : une trentaine d'acteurs sans site dans les listes de
+  l'AMF (banques, assureurs, néobanques, acteurs étrangers) et les régulateurs, chacun avec ses
+  sources et son statut de vérification (méthode : docs/acteurs-officiels.md) ;
+- les listes de l'AMF des sociétés de gestion et des prestataires sur crypto-actifs, sous Licence
+  Ouverte 2.0, téléchargées et lues à l'exécution, jamais recopiées dans le dépôt.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import tomllib
+from collections.abc import Iterable
+from dataclasses import dataclass
+from functools import cache
+from importlib.resources import files
+
+from investment_offer_check.noms import NomInvalideError, liste_des_suffixes, normaliser_hote
+
+STATUTS = frozenset(
+    {
+        "recoupé par SIREN",
+        "recoupé par le nom",
+        "Wikidata seulement",
+        "à vérifier",
+        "liste de l'AMF",
+    }
+)
+TYPES = frozenset(
+    {
+        "banque",
+        "assureur",
+        "société de gestion",
+        "prestataire crypto-actifs",
+        "autre acteur financier",
+        "régulateur",
+    }
+)
+
+
+@dataclass(frozen=True)
+class Domaine:
+    nom: str
+    statut: str
+
+
+@dataclass(frozen=True)
+class Acteur:
+    nom: str
+    type: str
+    domaines: tuple[Domaine, ...]
+    marques: tuple[str, ...]
+    reference: str  # identifiant REGAFI ou numéro de l'AMF
+
+
+@dataclass(frozen=True)
+class Referentiel:
+    version: str
+    source_registre: str
+    acteurs: tuple[Acteur, ...]
+
+
+def domaine_enregistrable(site: str) -> str | None:
+    """Domaine enregistrable d'un site tel qu'écrit dans une liste ; None s'il est inutilisable."""
+    try:
+        return liste_des_suffixes().domaine_enregistrable(normaliser_hote(site))
+    except NomInvalideError:
+        return None
+
+
+@cache
+def referentiel_versionne() -> Referentiel:
+    texte = (files("investment_offer_check") / "acteurs_officiels.toml").read_text("utf-8")
+    d = tomllib.loads(texte)
+    acteurs = [
+        Acteur(
+            nom=a["nom"],
+            type=a["type"],
+            domaines=tuple(Domaine(x["nom"], x["statut"]) for x in a["domaine"]),
+            marques=tuple(a["marques"]),
+            reference=a["reference_regafi"],
+        )
+        for a in d["acteur"]
+    ]
+    acteurs += [
+        Acteur(
+            nom=r["nom"],
+            type="régulateur",
+            domaines=(Domaine(r["domaine"], "recoupé par le nom"),),
+            marques=tuple(r["marques"]),
+            reference="",
+        )
+        for r in d["regulateur"]
+    ]
+    return Referentiel(d["version"], d["source_registre"], tuple(acteurs))
+
+
+def _lignes(contenu: bytes) -> Iterable[dict[str, str]]:
+    return csv.DictReader(io.StringIO(contenu.decode("utf-8-sig")), delimiter=";")
+
+
+def acteurs_des_listes_amf(sgp: bytes, psca: bytes) -> list[Acteur]:
+    """Une entrée par entité ayant un site utilisable ; les lignes répétées par activité sont
+    fusionnées sur le numéro de l'AMF."""
+    acteurs: dict[str, Acteur] = {}
+    for contenu, type_acteur in ((sgp, "société de gestion"), (psca, "prestataire crypto-actifs")):
+        for ligne in _lignes(contenu):
+            numero = (ligne.get("no_amf") or "").strip()
+            domaine = domaine_enregistrable(ligne.get("site_internet") or "")
+            if not numero or not domaine or numero in acteurs:
+                continue
+            acteurs[numero] = Acteur(
+                nom=(ligne.get("entite_nom") or "").strip(),
+                type=type_acteur,
+                domaines=(Domaine(domaine, "liste de l'AMF"),),
+                marques=(),
+                reference=numero,
+            )
+    return list(acteurs.values())
