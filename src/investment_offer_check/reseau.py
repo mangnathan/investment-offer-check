@@ -48,7 +48,19 @@ class RedirectionRefuseeError(HoteRefuseError):
 
 
 class RefusDeQuotaError(RuntimeError):
-    """Le serveur a répondu 429 : la collecte s'arrête pour toutes les sources."""
+    """Le serveur a répondu 429 : la collecte s'arrête pour toutes les sources.
+
+    Garde la source, le serveur qui refuse et le délai d'attente qu'il annonce (en-tête
+    Retry-After), jamais l'adresse appelée, qui peut contenir le domaine recherché.
+    """
+
+    def __init__(
+        self, message: str, source: str = "", hote: str = "", attente: str | None = None
+    ) -> None:
+        super().__init__(message)
+        self.source = source
+        self.hote = hote
+        self.attente = attente
 
 
 class AccesRefuseError(RefusDeQuotaError):
@@ -75,6 +87,7 @@ class ReseauError(RuntimeError):
 class Reponse:
     statut: int
     corps: bytes
+    attente: str | None = None  # en-tête Retry-After, gardé seulement sur un refus de quota
 
 
 Autorisation = Callable[[str], bool]
@@ -122,7 +135,8 @@ def transport_https(
             corps = reponse.read(TAILLE_MAX_OCTETS + 1)
             if len(corps) > TAILLE_MAX_OCTETS:
                 raise ReponseTropGrosseError(url)
-            return Reponse(reponse.status, corps)
+            attente = reponse.getheader("Retry-After") if reponse.status == 429 else None
+            return Reponse(reponse.status, corps, attente)
         except (OSError, http.client.HTTPException) as erreur:
             raise ReseauError(f"{type(erreur).__name__} sur {cible}") from None
         finally:
@@ -193,7 +207,9 @@ class Client:
             self._dernier[source] = self.horloge()
         if reponse.statut == 429:
             self.arrete = True
-            raise RefusDeQuotaError(f"{source} : 429 sur {url}")
+            raise RefusDeQuotaError(
+                f"{source} : 429 sur {cible}", source=source, hote=cible, attente=reponse.attente
+            )
         if reponse.statut == 403:
             self.sources_arretees.add(source)
             raise AccesRefuseError(f"{source} : 403 sur {url}")

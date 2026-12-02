@@ -315,3 +315,24 @@ def test_erreur_de_connexion_sans_contenu_de_reponse(
         transport_https("https://exemple.test/x", {}, 5.0, _tout)
     assert str(erreur.value) == "ConnectionResetError sur exemple.test"
     assert erreur.value.__cause__ is None
+
+
+def test_refus_de_quota_garde_le_delai_annonce_et_le_serveur(
+    connexion: type[ConnexionSimulee],
+) -> None:
+    connexion.reponses = [(429, {"Retry-After": "3600"}, b"")]
+    c = Client(plafonds={"rdap": 3}, pauses={"rdap": 0.0}, hotes_fixes=frozenset())
+    c.declarer_serveurs_rdap(["https://rdap.registre-fictif.test/"])
+    with pytest.raises(RefusDeQuotaError) as erreur:
+        c.get("rdap", "https://rdap.registre-fictif.test/domain/conseil-fictif.test")
+    assert (erreur.value.source, erreur.value.hote, erreur.value.attente) == (
+        "rdap",
+        "rdap.registre-fictif.test",
+        "3600",
+    )
+    assert "conseil-fictif" not in str(erreur.value)  # jamais le domaine recherché
+
+
+def test_delai_garde_seulement_sur_un_refus(connexion: type[ConnexionSimulee]) -> None:
+    connexion.reponses = [(503, {"Retry-After": "60"}, b"")]
+    assert transport_https("https://exemple.test/x", {}, 5.0, _tout).attente is None

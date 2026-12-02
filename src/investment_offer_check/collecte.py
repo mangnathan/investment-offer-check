@@ -230,8 +230,9 @@ def relever_domaines(
     except AccesRefuseError as erreur:
         compte["arret"] = f"accès refusé ({str(erreur).split(' :')[0]})"
     except RefusDeQuotaError as erreur:
-        # Seule la source est gardée : l'adresse appelée contient le domaine.
-        compte["arret"] = f"refus de quota ({str(erreur).split(' :')[0]})"
+        # Source, serveur et délai annoncé seulement : l'adresse appelée contient le domaine.
+        compte["arret"] = f"refus de quota ({erreur.source or str(erreur).split(' :')[0]})"
+        compte["refus"] = {"serveur": erreur.hote, "attente_annoncee": erreur.attente}
     return compte
 
 
