@@ -14,11 +14,12 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import html
 import json
 import re
 import time
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -83,6 +84,7 @@ class Sortie:
     jetons_entree: int = 0
     jetons_sortie: int = 0
     jetons_reflexion: int = 0
+    duree_s: float = 0.0  # temps de réponse du modèle, sans l'attente imposée entre deux appels
 
 
 class ModeleLLM(Protocol):
@@ -135,6 +137,14 @@ def _liste(valeur: Any) -> tuple[str, ...]:
     return tuple(v.strip() for v in valeur if isinstance(v, str) and v.strip())
 
 
+def _reparer(nom: str, texte: str) -> str:
+    """Décode un code de caractère écrit par le modèle (« &#233; ») si le nom n'est pas dans le
+    document tel quel ; un nom toujours absent sera rejeté par l'appelant."""
+    if _compacter(nom).casefold() in texte.casefold():
+        return nom
+    return html.unescape(nom)
+
+
 def valider(reponse: str, document: str) -> Extraction:
     """Revalide la réponse du modèle : le schéma garantit la forme, pas le sens."""
     try:
@@ -149,11 +159,13 @@ def valider(reponse: str, document: str) -> Extraction:
         if not isinstance(brute, dict):
             extraction.rejets.append("entité illisible")
             continue
-        nom = str(brute.get("nom") or "").strip()
+        nom = _reparer(str(brute.get("nom") or "").strip(), texte)
         role = brute.get("role")
         citation = str(brute.get("citation") or "").strip()
         if not nom:
             extraction.rejets.append("nom vide")
+        elif _compacter(nom).casefold() not in texte.casefold():
+            extraction.rejets.append("nom absent du document")
         elif role not in ROLES:
             extraction.rejets.append("rôle inconnu")
         elif not citation or _compacter(citation) not in texte:
@@ -241,7 +253,6 @@ class Extracteur:
 
     def extraire(self, document: str) -> tuple[Extraction, Appel]:
         chemin = self.cache / f"{cle_cache(self.modele.nom, document)}.json"
-        debut = self.horloge()
         if chemin.exists():
             sortie = Sortie(**json.loads(chemin.read_text("utf-8")))
             depuis_cache = True
@@ -249,7 +260,9 @@ class Extracteur:
             if self.compteur is None:
                 raise AppelRefuseError("aucun compteur : appel au modèle interdit")
             self.attendre(self.compteur.autoriser())
+            debut = self.horloge()
             sortie = self.modele.generer(CONSIGNES, document, SCHEMA)
+            sortie = replace(sortie, duree_s=round(self.horloge() - debut, 3))
             self.compteur.enregistrer()
             chemin.parent.mkdir(parents=True, exist_ok=True)
             chemin.write_text(json.dumps(asdict(sortie), ensure_ascii=False), encoding="utf-8")
@@ -258,7 +271,7 @@ class Extracteur:
             modele=self.modele.nom,
             version_consignes=VERSION_CONSIGNES,
             depuis_cache=depuis_cache,
-            duree_s=round(self.horloge() - debut, 3),
+            duree_s=sortie.duree_s,
             jetons_entree=sortie.jetons_entree,
             jetons_sortie=sortie.jetons_sortie,
             jetons_reflexion=sortie.jetons_reflexion,
