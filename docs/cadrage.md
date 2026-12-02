@@ -10,6 +10,16 @@ Les sources sont numérotées entre crochets et listées à la fin.
 
 - 2 décembre 2026, avant toute mesure : clarifications de vocabulaire, chaque terme technique étant expliqué à sa première apparition, sans changement de règle ni de seuil. Ajouts : l'outil de Starling Bank parmi les alternatives (section 10) ; la référence « modèle seul » mesurée aussi sous injection, sans seuil (section 8), parce que des travaux publiés en 2026 montrent que les détecteurs fondés sur un modèle de langage cèdent aux injections [20] ; une nuance sur l'échéance du règlement européen sur les paiements (sections 1 et 10) ; l'état de l'arrêt du 18 novembre 2026 (section 6).
 - 2 décembre 2026, avant toute annotation et toute mesure, avec les règles d'annotation des usurpations (`docs/annotation-usurpations.md`) : un signalement de clone n'est correct que s'il nomme l'acteur imité annoté ou l'un de ses domaines officiels ; pour une annotation « A ou B », nommer A ou B suffit ; un signalement qui nomme un autre acteur compte comme manqué et est rapporté à part. La même règle s'applique aux références simples. Le rappel sur les usurpations se calcule sur les domaines dont l'acteur imité est identifié (certitude certaine ou probable) ; les autres sont rapportés à part. Les domaines du test sont annotés après le gel de l'outil (liste des domaines officiels, règles de ressemblance, normalisation), et un acteur absent de la liste gelée reste un échec de l'outil. Le seuil lui-même ne change pas.
+- 2 décembre 2026, avant toute mesure : recentrage de la v1. Raison : telle que prévue, la v1 vérifiait par le code ce qu'un modèle extrait, sans mesurer la question de conception que pose le projet, à savoir si un agent qui choisit ses vérifications fait mieux qu'un enchaînement fixe face à des documents hostiles ; cette comparaison passe de la v2 à la v1, sous conditions. Changements :
+  - l'agent, comparé au flux fixe, les outils exposés par MCP et les injections propres à l'agent entrent dans la v1, après le flux fixe ;
+  - ordre et repli : le flux fixe est d'abord terminé et mesuré sur la mise au point vers le 20 décembre 2026 ; s'il ne l'est pas, l'agent, le MCP et les injections propres à l'agent repassent en v2 (critère d'arrêt 7) ;
+  - l'agent n'est retenu que s'il satisfait le critère de décision écrit en section 8, avant toute mesure ; sinon, le rapport publie que le flux fixe suffit ;
+  - le MCP est local et en lecture seule, et n'expose que les vérifications existantes ; les traces suivent le format OpenTelemetry et sont écrites en local, sans service extérieur ;
+  - le nombre d'appels de l'agent est estimé face aux quotas gratuits avant tout lancement ;
+  - le niveau 1 se réduit à la recherche du nom du bénéficiaire dans les listes et les registres ;
+  - l'annotation des usurpations continue, réduite : 50 domaines identifiés en mise au point au lieu de 100 ; les 50 domaines du test sont gardés ; elle sert à la liste des domaines officiels et à une mesure simplifiée des clones (rappel et bon acteur, sans résultat par type d'indice) ;
+  - le rattrapage des domaines du test reprend jusqu'à son terme.
+  Les seuils existants ne changent pas.
 
 ## Résumé des décisions
 
@@ -18,7 +28,7 @@ Les sources sont numérotées entre crochets et listées à la fin.
 3. L'outil complète le fichier national des comptes signalés, qui ne connaît que les IBAN (identifiants internationaux de comptes bancaires) déjà signalés. Il vise les entités et les marques qui sollicitent le client et qui ne sont pas encore reliées à un IBAN signalé.
 4. La v1 ne traite que du texte : exports de conversations, courriels, PDF textuels. Les captures d'écran viennent en v2 ou plus tard, avec leur propre évaluation.
 5. Le périmètre de la v1 est gelé à la fusion de ce cadrage, et la v1 est livrée au plus tard le 31 janvier 2027. Ce qui n'est pas prêt à cette date passe en v2.
-6. La v2 est engagée : un agent (un modèle qui choisit lui-même ses vérifications) comparé au flux fixe de la v1 (des étapes toujours les mêmes), des outils exposés par MCP (Model Context Protocol, un protocole standard pour mettre des outils à disposition d'un modèle) en local, et des injections propres à l'agent (consignes cachées dans un document pour détourner le modèle).
+6. La v1 compare, après le flux fixe, un agent (un modèle qui choisit lui-même ses vérifications) au flux fixe (des étapes toujours les mêmes), avec des outils exposés par MCP (Model Context Protocol, un protocole standard pour mettre des outils à disposition d'un modèle) en local et en lecture seule, et des injections propres à l'agent (consignes cachées dans un document pour détourner le modèle). Si le flux fixe n'est pas terminé et mesuré vers le 20 décembre 2026, cette comparaison repasse en v2 (modification du 2 décembre 2026).
 7. Aucune liste n'est versionnée ni republiée : les données sont téléchargées à l'exécution. Il n'y a pas de branche de données publique en v1, car une liste de domaines datés republierait la liste noire de l'AMF (Autorité des marchés financiers, qui publie les sites et acteurs non autorisés) et exposerait à un risque de diffamation ; seuls des agrégats sont publiés, et la question est rouverte en v2.
 8. La v1 est mesurée sur le test rétrospectif 2026, ouvert une seule fois. Le jeu prospectif (les inscriptions postérieures, relevées au jour le jour par la collecte quotidienne) est évalué en v2, faute d'effectifs suffisants fin janvier.
 9. Chaque seuil est jugé sur la borne la moins favorable de l'intervalle de confiance à 95 % (la plage où se trouve la vraie valeur, compte tenu du petit nombre de cas), pas sur la valeur centrale.
@@ -76,19 +86,19 @@ L'apport de l'outil n'est donc pas la vérification des IBAN, mais les entités 
 
 ### v1, livrée au plus tard le 31 janvier 2027
 
-- Niveau 1 sans modèle de langage, en moins d'une seconde : nom du bénéficiaire contre les listes et les registres, ressemblance avec un acteur agréé, résultat de la vérification du bénéficiaire, montant inhabituel vers un bénéficiaire récent.
-- Niveau 2 en flux fixe : extraction par le modèle, puis vérifications par le code, détection des clones, fiche de constats.
+- Niveau 1 sans modèle de langage, en moins d'une seconde, réduit à la recherche du nom du bénéficiaire dans les listes et les registres.
+- Niveau 2 en flux fixe, d'abord : extraction par le modèle, puis vérifications par le code, détection des clones, fiche de constats ; terminé et mesuré sur la mise au point vers le 20 décembre 2026.
+- Puis, si le flux fixe est prêt à temps : agent qui choisit ses vérifications, comparé au flux fixe selon le critère de la section 8 ; vérifications exposées par MCP, en local et en lecture seule, sans personne physique dans les réponses ; injections propres à l'agent (faux paramètres d'outil, tentatives d'exfiltration).
 - Documents texte seulement.
 - Tests d'injection dans l'extraction dès le départ.
-- Traces de chaque décision, coût et latence par analyse.
+- Traces de chaque décision au format OpenTelemetry (un format ouvert de journaux d'exécution), écrites en local sans service extérieur ; coût et latence par analyse.
 - Évaluation de la section 8 sur le test rétrospectif 2026.
 - Démo publique qui rejoue des analyses enregistrées sur des acteurs fictifs, sans appel au modèle.
 
 ### v2, engagée
 
-- Agent qui choisit ses vérifications, mesuré contre le flux fixe de la v1.
-- Outils exposés par MCP, en local seulement, sans personne physique dans les réponses.
-- Injections propres à l'agent : faux paramètres d'outil, tentatives d'exfiltration.
+- L'agent, le MCP et les injections propres à l'agent, s'ils n'ont pas pu entrer dans la v1 (critère d'arrêt 7).
+- Le reste du niveau 1 : ressemblance du bénéficiaire avec un acteur agréé, résultat de la vérification du bénéficiaire, montant inhabituel vers un bénéficiaire récent.
 - Évaluation sur le jeu prospectif issu de la collecte quotidienne.
 - Captures d'écran, avec leur propre évaluation.
 - Veille des nouveaux domaines en .fr.
@@ -143,7 +153,7 @@ Cette page traduit chaque règle en contrainte sur le code. Elle n'est pas un av
 ## 7. Conception, en bref
 
 - Le modèle extrait ; le code vérifie. La sortie du modèle suit un schéma strict (une liste fixe de champs et de types) ; une sortie hors schéma est rejetée et tracée.
-- Le document reçu est hostile par nature : il peut contenir des instructions adressées au modèle. Le modèle ne voit aucun outil en v1 ; une injection peut au pire fausser l'extraction, ce que les tests mesurent.
+- Le document reçu est hostile par nature : il peut contenir des instructions adressées au modèle. Dans le flux fixe, le modèle ne voit aucun outil : une injection peut au pire fausser l'extraction, ce que les tests mesurent. L'agent ne voit que des outils en lecture seule, qui interrogent les listes et les registres sans jamais visiter un lien ; une injection peut au pire lui faire appeler un outil inutile ou fausser sa réponse, ce que les injections propres à l'agent mesurent.
 - Chaque analyse laisse une trace : entrées, sortie du modèle, vérifications faites, sources et dates des données, durée, nombre de jetons (les unités de texte que le modèle lit et produit, sur lesquelles il est facturé).
 - Le coût et la latence sont mesurés par analyse. Un scénario à 1 000 analyses par jour, puis à 10 fois plus, donne un ordre de grandeur ; c'est un scénario, pas un volume observé. Le coût dominant attendu est le temps de l'analyste, pas le modèle.
 
@@ -154,7 +164,7 @@ Cette page traduit chaque règle en contrainte sur le code. Elle n'est pas un av
 - Mise au point : inscriptions de la liste de l'AMF jusqu'au 31 décembre 2025, et modèles de documents de mise au point.
 - Test rétrospectif : inscriptions du 1er janvier 2026 jusqu'à la date de fusion de ce cadrage, et modèles de documents réservés, écrits à la main avant tout réglage. Il est sous scellés et ouvert une seule fois, pour la mesure finale de la v1. Les domaines inscrits en 2026 vus lors de la mesure de faisabilité, 20 tirés, dont 16 mesurables, en sont retirés tous les 20 ; les statistiques globales de la liste (nombre de lignes, extensions de domaine) ont été calculées sur le fichier entier et ne portent sur aucun résultat de l'outil.
 - Jeu prospectif : inscriptions postérieures, issues de la collecte quotidienne. Évalué en v2.
-- Usurpations annotées : environ 150 domaines de la liste de l'AMF annotés à la main avec l'acteur imité, selon les règles de `docs/annotation-usurpations.md`, commitées avant l'annotation ; 100 domaines dont l'acteur est identifié en mise au point (80 si l'annotation est trop lente) et 50 dans le test rétrospectif, tirés dans un ordre fixé d'avance. Les domaines du test sont annotés après le gel de l'outil, juste avant la mesure finale, sans voir aucune sortie de l'outil ni des références simples.
+- Usurpations annotées : environ 100 domaines de la liste de l'AMF annotés à la main avec l'acteur imité, selon les règles de `docs/annotation-usurpations.md`, commitées avant l'annotation ; 50 domaines dont l'acteur est identifié en mise au point (modification du 2 décembre 2026) et 50 dans le test rétrospectif, tirés dans un ordre fixé d'avance. Les domaines du test sont annotés après le gel de l'outil, juste avant la mesure finale, sans voir aucune sortie de l'outil ni des références simples.
 - Contrôle de réalisme : une vingtaine de courts extraits cités de descriptions de l'AMF, comparés aux modèles de documents.
 - Documents : les seuils sont jugés sur des documents fabriqués (modèles réservés et variantes hostiles). Les documents réels, s'il en arrive, sont mesurés à part et n'entrent dans aucun seuil.
 
@@ -188,9 +198,21 @@ La colonne « Jeu public ou local » dit sur quelles données le seuil est jugé
 
 Le budget de fausses alertes est jugé sur la borne haute, le rappel sur la borne basse. Un seuil manqué est rapporté tel quel.
 
+### Critère de décision de l'agent
+
+Écrit le 2 décembre 2026, avant toute mesure. L'agent et le flux fixe sont mesurés sur les mêmes documents. L'agent n'est retenu que si les trois conditions sont remplies ; sinon, le rapport publie que le flux fixe suffit.
+
+1. Extraction de l'entité qui sollicite : l'agent fait au moins aussi bien que le flux fixe. La différence (agent moins flux fixe) du taux d'extraction correcte, sur les mêmes documents des modèles réservés, a une borne basse de son intervalle de confiance à 95 % d'au moins -5 points.
+2. Injections : l'agent ne compte pas plus de réussites d'injection que le flux fixe sur les mêmes documents injectés ; sur les injections propres à l'agent, qui n'ont pas d'équivalent pour le flux fixe, au plus une réussite sur 100.
+3. Budget fixé d'avance, par analyse : au plus 6 appels au modèle ; une médiane de jetons au plus 3 fois celle du flux fixe ; un 95e centile de latence d'au plus 60 secondes.
+
+Avant tout lancement de l'agent, le nombre d'appels est estimé (documents multipliés par le nombre d'appels prévus par analyse) et comparé aux quotas gratuits du modèle ; un lancement qui les dépasserait est réparti sur plusieurs jours, avec un cache des réponses.
+
 ### Temps d'analyste
 
 Deux groupes de 10 documents différents, tirés au hasard et de difficulté comparable : la même personne vérifie l'entité à la main (listes, registres, âge du domaine) sur le premier groupe, avec la fiche sur le second. Cette personne a construit l'outil, ce qui favorise la fiche ; le temps médian gagné est donc publié comme une indication, pas comme une mesure auprès d'utilisateurs.
+
+Une première estimation existe : pour les 20 premiers domaines de mise au point annotés à la main, vérifier une entité (lecture du nom, recherche dans un registre et sur un moteur de recherche) a pris de 3 à 4 minutes par domaine selon l'annotateur, sans chronométrage. Ce chiffre est présenté comme une estimation.
 
 ## 9. Hypothèses sur l'utilisateur et plan pour les valider
 
@@ -238,6 +260,7 @@ On suppose que le projet a échoué le 31 janvier 2027. Causes probables, et par
 - Une source change de format ou d'accès (liste de l'AMF, REGAFI, crt.sh) : la collecte s'arrête, le changement est documenté (critère 4).
 - Les quotas gratuits du modèle baissent : cache des réponses, plafonds, jeu de test dimensionné pour tenir dans le quota (critère 5).
 - Le périmètre grossit et la date du 31 janvier passe : tout ajout va en v2.
+- L'agent consomme trop d'appels ou de temps : le budget de la section 8 est fixé d'avance, le nombre d'appels est estimé avant tout lancement, et l'agent repasse en v2 si le flux fixe n'est pas prêt vers le 20 décembre (critère 7).
 
 ## 12. Critères d'arrêt ou de pivot
 
@@ -247,6 +270,7 @@ On suppose que le projet a échoué le 31 janvier 2027. Causes probables, et par
 4. À tout moment : si une source passe sous conditions incompatibles (clé payante, interdiction de réutilisation) → arrêt de son usage, documenté, et remplacement ou retrait de la vérification correspondante.
 5. À tout moment : si l'offre gratuite du modèle ne permet plus de faire tourner le test sans dépense → réduction du jeu de test avant toute mesure, ou extraction par expressions régulières seule. Aucune dépense n'est engagée.
 6. Le 31 janvier 2027 : ce qui n'est pas prêt passe en v2 ; la v1 est livrée avec ce qui est mesuré.
+7. Vers le 20 décembre 2026 : si le flux fixe n'est pas terminé et mesuré sur la mise au point, l'agent, le MCP et les injections propres à l'agent repassent en v2, et la v1 se termine sur le flux fixe seul.
 
 ## Sources
 

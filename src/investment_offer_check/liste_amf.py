@@ -19,6 +19,7 @@ import hashlib
 import io
 import json
 import re
+import unicodedata
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
@@ -36,7 +37,9 @@ URL_FICHIER = f"https://www.data.gouv.fr/api/1/datasets/r/{RESSOURCE}"
 SOURCE = "datagouv"
 COLONNES = ("nom", "categorie", "date_inscription")
 # Version du filtre : à changer dès que la lecture ou le filtrage changent.
-VERSION_FILTRE = "1"
+# Version 2 (2 décembre 2026) : les domaines d'anonymisation (« prénomnom.com ») sont écartés.
+VERSION_FILTRE = "2"
+MODELES_ANONYMISATION = frozenset({"prenomnom", "nomprenom"})
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -167,6 +170,9 @@ def lire_csv(contenu: bytes) -> Lecture:
         except NomInvalideError as erreur:
             lecture.rejets.append(Rejet(erreur.motif, texte, origine, date))
             continue
+        if modele_anonymisation(identite.nom):
+            lecture.rejets.append(Rejet("modèle d'anonymisation", texte, origine, date))
+            continue
         entree = Entree(
             genre=identite.genre.value,
             nom=identite.nom,
@@ -183,6 +189,22 @@ def lire_csv(contenu: bytes) -> Lecture:
         vues[entree.cle()] = entree
     lecture.entrees = sorted(vues.values(), key=Entree.cle)
     return lecture
+
+
+def modele_anonymisation(domaine: str) -> bool:
+    """Domaine fictif que l'AMF met à la place d'une adresse anonymisée (« prénomnom.com »).
+
+    Ce n'est pas un vrai domaine : il ne doit jamais être envoyé à RDAP ni à crt.sh.
+    """
+    premier = domaine.split(".", 1)[0]
+    try:
+        premier = premier.encode("ascii").decode("idna")
+    except UnicodeError:
+        return False
+    sans_accent = "".join(
+        c for c in unicodedata.normalize("NFKD", premier) if not unicodedata.combining(c)
+    )
+    return re.sub(r"[^a-z0-9]", "", sans_accent.lower()) in MODELES_ANONYMISATION
 
 
 def versions() -> dict[str, str]:

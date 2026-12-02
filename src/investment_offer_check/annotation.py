@@ -12,6 +12,9 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
+import io
+import json
 import random
 import sys
 from collections.abc import Iterable
@@ -113,6 +116,21 @@ def ecrire_tirage(lignes: list[tuple[str, str]], sortie: Path) -> None:
         w.writerow(COLONNES_TIRAGE + COLONNES_ANNOTATION)
         for rang, (domaine, date) in enumerate(lignes, start=1):
             w.writerow([rang, domaine, date] + [""] * len(COLONNES_ANNOTATION))
+    ecrire_controle([d for d, _ in lignes], sortie)
+
+
+def chemin_controle(fichier: Path) -> Path:
+    return fichier.with_name(fichier.name + ".controle.json")
+
+
+def _empreinte(domaines: list[str]) -> str:
+    return hashlib.sha256("\n".join(domaines).encode("utf-8")).hexdigest()
+
+
+def ecrire_controle(domaines: list[str], fichier: Path) -> None:
+    """Nombre de lignes et empreinte de l'ordre : un tableur peut tronquer ou trier le fichier."""
+    controle = {"lignes": len(domaines), "empreinte_ordre": _empreinte(domaines)}
+    chemin_controle(fichier).write_text(json.dumps(controle, indent=1) + "\n", encoding="utf-8")
 
 
 @dataclass(frozen=True)
@@ -153,6 +171,22 @@ def _verifier(rang: int, ligne: dict[str, str]) -> None:
         raise AnnotationError(f"rang {rang} : secondes doit être un nombre entier")
 
 
+def lire_texte(fichier: Path) -> str:
+    """UTF-8, avec ou sans la marque d'en-tête qu'ajoute Excel en « CSV UTF-8 »."""
+    try:
+        return fichier.read_bytes().decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise AnnotationError(
+            "encodage inattendu : dans Excel, enregistrer au format « CSV UTF-8 »"
+        ) from None
+
+
+def separateur(fichier: Path) -> str:
+    """Virgule (fichier du tirage) ou point-virgule (Excel en français)."""
+    en_tete = lire_texte(fichier).split("\n", 1)[0]
+    return ";" if ";" in en_tete and "," not in en_tete else ","
+
+
 def identifie(ligne: dict[str, str]) -> bool:
     """Acteur identifié au sens du dénominateur : nommé, avec certitude certaine ou probable."""
     return (ligne["acteur_imite"] or "").strip() != AUCUN and (
@@ -162,11 +196,21 @@ def identifie(ligne: dict[str, str]) -> bool:
 
 def etat(fichier: Path, objectif: int) -> Etat:
     """Vérifie le fichier : valeurs permises et annotation dans l'ordre, sans domaine sauté."""
-    with fichier.open(encoding="utf-8", newline="") as f:
-        lecteur = csv.DictReader(f)
-        if tuple(lecteur.fieldnames or ()) != COLONNES_TIRAGE + COLONNES_ANNOTATION:
-            raise AnnotationError("colonnes inattendues")
-        lignes = list(lecteur)
+    lecteur = csv.DictReader(io.StringIO(lire_texte(fichier)), delimiter=separateur(fichier))
+    if tuple(lecteur.fieldnames or ()) != COLONNES_TIRAGE + COLONNES_ANNOTATION:
+        raise AnnotationError("colonnes inattendues")
+    lignes = list(lecteur)
+    controle_chemin = chemin_controle(fichier)
+    if not controle_chemin.exists():
+        raise AnnotationError(f"fichier de contrôle absent : {controle_chemin.name}")
+    controle = json.loads(controle_chemin.read_text("utf-8"))
+    if len(lignes) != controle["lignes"]:
+        raise AnnotationError(
+            f"{len(lignes)} lignes au lieu de {controle['lignes']} : fichier tronqué, "
+            "le reprendre depuis une sauvegarde"
+        )
+    if _empreinte([ligne["domaine"] for ligne in lignes]) != controle["empreinte_ordre"]:
+        raise AnnotationError("domaines modifiés ou dans un autre ordre que celui du tirage")
     annotes = identifies = 0
     fin_atteinte = False
     for i, ligne in enumerate(lignes, start=1):

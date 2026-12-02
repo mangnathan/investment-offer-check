@@ -153,3 +153,29 @@ def test_telechargement_par_le_lien_permanent() -> None:
     client, simule = _client({liste_amf.URL_FICHIER: Reponse(200, CSV_FICTIF)})
     assert telecharger(client) == CSV_FICTIF
     assert simule.urls == [liste_amf.URL_FICHIER]
+
+
+@pytest.mark.parametrize(
+    ("domaine", "attendu"),
+    [
+        ("xn--prnomnom-c1a.com", True),  # « prénomnom.com », écrit en punycode
+        ("prenomnom.com", True),
+        ("prenom-nom.fr", True),
+        ("nomprenom.net", True),
+        ("banque-elysee-fictive.fr", False),
+        ("prenomnom-conseil-fictif.com", False),
+    ],
+)
+def test_modele_d_anonymisation(domaine: str, attendu: bool) -> None:
+    assert liste_amf.modele_anonymisation(domaine) is attendu
+
+
+def test_modele_d_anonymisation_ecarte_a_la_lecture() -> None:
+    contenu = (
+        "nom;categorie;date_inscription\n"
+        "contact@prénomnom.com;Usurpation;2025-01-01\n"
+        "banque-elysee-fictive.fr;Usurpation;2025-01-02\n"
+    ).encode()
+    lecture = lire_csv(contenu)
+    assert [e.nom for e in lecture.entrees] == ["banque-elysee-fictive.fr"]
+    assert lecture.bilan()["rejets"] == {"modèle d'anonymisation": 1}

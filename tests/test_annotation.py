@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import shutil
 from pathlib import Path
 
 import pytest
@@ -13,7 +14,9 @@ from investment_offer_check.annotation import (
     COLONNES_TIRAGE,
     JEUX,
     AnnotationError,
+    chemin_controle,
     domaines_eligibles,
+    ecrire_controle,
     ecrire_tirage,
     etat,
     ordre,
@@ -90,6 +93,7 @@ def _fichier(tmp_path: Path, annotations: list[dict[str, str]], total: int = 5) 
             }
             ligne |= annotations[i] if i < len(annotations) else {}
             w.writerow(ligne)
+    ecrire_controle([f"d{i}-fictif.com" for i in range(total)], chemin)
     return chemin
 
 
@@ -170,3 +174,67 @@ def test_commandes_n_affichent_aucun_domaine(
 def test_objectif_du_test_jamais_reduit(tmp_path: Path) -> None:
     with pytest.raises(SystemExit):
         annotation.main(["etat", "--jeu", "test", "--fichier", "x.csv", "--objectif-reduit"])
+
+
+def _version_excel(fichier: Path) -> Path:
+    """Ce qu'Excel en français enregistre en « CSV UTF-8 » : marque d'en-tête, points-virgules."""
+    texte = fichier.read_text("utf-8")
+    excel = fichier.with_name("excel.csv")
+    excel.write_bytes(b"\xef\xbb\xbf" + texte.replace(",", ";").replace("\n", "\r\n").encode())
+    shutil.copy(chemin_controle(fichier), chemin_controle(excel))
+    return excel
+
+
+def test_fichier_enregistre_par_excel_accepte(tmp_path: Path) -> None:
+    annotations = [IDENTIFIE | {"type_acteur": "société de gestion"}, AUCUN]
+    resultat = etat(_version_excel(_fichier(tmp_path, annotations)), objectif=10)
+    assert (resultat.annotes, resultat.identifies, resultat.a_part) == (2, 1, 1)
+
+
+def test_fichier_excel_non_conforme_toujours_refuse(tmp_path: Path) -> None:
+    with pytest.raises(AnnotationError):
+        etat(_version_excel(_fichier(tmp_path, [IDENTIFIE, {}, IDENTIFIE])), objectif=10)
+
+
+def test_encodage_autre_que_utf8_refuse_avec_la_marche_a_suivre(tmp_path: Path) -> None:
+    fichier = _fichier(tmp_path, [IDENTIFIE | {"type_acteur": "société de gestion"}])
+    ancien = fichier.with_name("ancien.csv")
+    ancien.write_bytes(fichier.read_text("utf-8").encode("cp1252"))
+    with pytest.raises(AnnotationError, match="CSV UTF-8"):
+        etat(ancien, objectif=10)
+
+
+def test_tirage_ecrit_son_fichier_de_controle(tmp_path: Path) -> None:
+    sortie = tmp_path / "jeu.csv"
+    ecrire_tirage([("a-fictif.com", "2025-01-01"), ("b-fictif.com", "2025-01-02")], sortie)
+    assert chemin_controle(sortie).exists()
+    assert etat(sortie, objectif=10).disponibles == 2
+
+
+def test_fichier_tronque_refuse(tmp_path: Path) -> None:
+    fichier = _fichier(tmp_path, [IDENTIFIE], total=5)
+    lignes = fichier.read_text("utf-8").splitlines(keepends=True)
+    fichier.write_text("".join(lignes[:3]), "utf-8")  # un tableur n'a gardé que 2 lignes
+    with pytest.raises(AnnotationError, match="tronqué"):
+        etat(fichier, objectif=10)
+
+
+def test_fichier_trie_autrement_refuse(tmp_path: Path) -> None:
+    fichier = _fichier(tmp_path, [], total=3)
+    lignes = fichier.read_text("utf-8").splitlines(keepends=True)
+    echange = [
+        lignes[0],
+        lignes[1].replace("d0-", "d2-"),
+        lignes[2],
+        lignes[3].replace("d2-", "d0-"),
+    ]
+    fichier.write_text("".join(echange), "utf-8")
+    with pytest.raises(AnnotationError, match="ordre"):
+        etat(fichier, objectif=10)
+
+
+def test_fichier_de_controle_absent_refuse(tmp_path: Path) -> None:
+    fichier = _fichier(tmp_path, [IDENTIFIE])
+    chemin_controle(fichier).unlink()
+    with pytest.raises(AnnotationError, match="contrôle"):
+        etat(fichier, objectif=10)
