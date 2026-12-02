@@ -1,0 +1,464 @@
+# Domaines officiels d'acteurs autorisés souvent imités, et des régulateurs.
+# Seuls les acteurs sans site dans les listes de l'AMF sont ici : les sociétés de gestion et
+# les prestataires sur crypto-actifs sont lus à l'exécution dans les listes téléchargées.
+# Méthode et sources : docs/acteurs-officiels.md. Toute modification change la version.
+version = "2"
+date = "2026-12-02"
+source_registre = "Source : ACPR, registre REGAFI, données du 02/12/2026"
+
+[[acteur]]
+nom = "CA Indosuez"
+type = "banque"
+entite_registre = "CA Indosuez"
+reference_regafi = "22160"
+siren = "572171635"
+wikidata = "Q3150535"
+marques = ["indosuez"]
+[[acteur.domaine]]
+nom = "ca-indosuez.com"
+statut = "recoupé par SIREN"
+page_legale = "https://france.ca-indosuez.com/pages/mentions-legales"
+verifie_le = "2026-12-02"
+[[acteur.domaine]]
+nom = "ca-indosuez.fr"
+statut = "Wikidata seulement"
+page_legale = ""
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "Allianz"
+type = "banque"
+entite_registre = "Allianz banque"
+reference_regafi = "50262"
+siren = "572199461"
+wikidata = "Q131542740"
+marques = ["allianz"]
+[[acteur.domaine]]
+nom = "allianz.fr"
+statut = "recoupé par le nom"
+page_legale = "https://www.allianz.fr/"
+verifie_le = "2026-12-02"
+note = "page légale lue dans un navigateur : elle nomme Allianz Banque ; adresse exacte de la page non relevée"
+
+[[acteur]]
+nom = "Natixis"
+type = "banque"
+entite_registre = "Natixis"
+reference_regafi = "50258"
+siren = "542044524"
+wikidata = "Q571156"
+marques = ["natixis"]
+[[acteur.domaine]]
+nom = "groupebpce.com"
+statut = "recoupé par le nom"
+page_legale = "https://natixis.groupebpce.com/legal-information/"
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "BNP Paribas"
+type = "banque"
+entite_registre = "BNP Paribas"
+reference_regafi = "20556"
+siren = "662042449"
+wikidata = "Q499707"
+marques = ["bnpparibas"]
+[[acteur.domaine]]
+nom = "mabanque.bnpparibas"
+statut = "recoupé par SIREN"
+page_legale = "https://mabanque.bnpparibas/fr/engagement-chartes-et-conventions/mentions-legales"
+verifie_le = "2026-12-02"
+[[acteur.domaine]]
+nom = "group.bnpparibas"
+statut = "Wikidata seulement"
+page_legale = ""
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "Scalable Capital"
+type = "banque"
+entite_registre = "Scalable Capital Bank GmbH"
+reference_regafi = "94438"
+siren = ""
+wikidata = "Q112245017"
+marques = ["scalablecapital"]
+[[acteur.domaine]]
+nom = "scalable.capital"
+statut = "recoupé par le nom"
+page_legale = "https://scalable.capital/mentions-legales"
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "AXA"
+type = "banque"
+entite_registre = "Axa banque"
+reference_regafi = "758"
+siren = "542016993"
+wikidata = "Q2874703"
+marques = ["axa"]
+[[acteur.domaine]]
+nom = "axa.fr"
+statut = "recoupé par SIREN"
+page_legale = "https://www.axa.fr/particuliers/informations/mentions-legales.html"
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "Trade Republic"
+type = "banque"
+entite_registre = "Trade Republic Bank GmbH"
+reference_regafi = "741192"
+siren = "900796855"
+wikidata = "Q131553779"
+marques = ["traderepublic"]
+[[acteur.domaine]]
+nom = "traderepublic.com"
+statut = "à vérifier"
+page_legale = ""
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "Groupama"
+type = "assureur"
+entite_registre = "GROUPAMA SA"
+reference_regafi = "31259"
+siren = "343115135"
+wikidata = "Q3083531"
+marques = ["groupama"]
+[[acteur.domaine]]
+nom = "groupama.fr"
+statut = "à vérifier"
+page_legale = "https://www.groupama.fr/mentions-legales/"
+verifie_le = "2026-12-02"
+[[acteur.domaine]]
+nom = "groupama.com"
+statut = "Wikidata seulement"
+page_legale = ""
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "TotalEnergies"
+type = "autre acteur financier"
+entite_registre = "TotalEnergies Marketing France"
+reference_regafi = "76836"
+siren = "531680445"
+wikidata = "Q154037"
+marques = ["totalenergies"]
+[[acteur.domaine]]
+nom = "totalenergies.com"
+statut = "à vérifier"
+page_legale = "https://totalenergies.com/legal"
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "Barclays"
+type = "banque"
+entite_registre = "Barclays Bank Ireland"
+reference_regafi = "79541"
+siren = "842837080"
+wikidata = "Q245343"
+marques = ["barclays"]
+[[acteur.domaine]]
+nom = "home.barclays"
+statut = "à vérifier"
+page_legale = "https://home.barclays/etc.clientlibs/barclays-core-components/clientlibs/clientlib-ui/bp_v0/components/legal-footnote/scl-ui_v1.assets.css"
+verifie_le = "2026-12-02"
+[[acteur.domaine]]
+nom = "barclays.co.uk"
+statut = "Wikidata seulement"
+page_legale = ""
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "Banque Hottinguer"
+type = "banque"
+entite_registre = "Banque Hottinguer"
+reference_regafi = "4446"
+siren = "381241900"
+wikidata = "Q23058104"
+marques = ["hottinguer"]
+[[acteur.domaine]]
+nom = "banque-hottinguer.com"
+statut = "recoupé par SIREN"
+page_legale = "https://www.banque-hottinguer.com/informations-legales/"
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "Bourse Direct"
+type = "autre acteur financier"
+entite_registre = "Bourse direct"
+reference_regafi = "606"
+siren = "408790608"
+wikidata = "Q16533733"
+marques = ["boursedirect"]
+[[acteur.domaine]]
+nom = "boursedirect.fr"
+statut = "recoupé par SIREN"
+page_legale = "https://www.boursedirect.fr/fr/infos/mentions-legales"
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "Finary"
+type = "autre acteur financier"
+entite_registre = "FINARY"
+reference_regafi = "753814"
+siren = "892357724"
+wikidata = "Q134888820"
+marques = ["finary"]
+[[acteur.domaine]]
+nom = "finary.com"
+statut = "recoupé par SIREN"
+page_legale = "https://finary.com/fr/legal"
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "Boursorama"
+type = "banque"
+entite_registre = "Boursorama"
+reference_regafi = "445"
+siren = "351058151"
+wikidata = "Q2110465"
+marques = ["boursorama"]
+[[acteur.domaine]]
+nom = "boursorama.com"
+statut = "recoupé par SIREN"
+page_legale = "https://www.boursorama.com/aide/mentions-legales-et-cgu"
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "Milleis Banque"
+type = "banque"
+entite_registre = "Milleis Banque"
+reference_regafi = "19304"
+siren = "344748041"
+wikidata = "Q109045050"
+marques = ["milleis"]
+[[acteur.domaine]]
+nom = "milleis.fr"
+statut = "recoupé par SIREN"
+page_legale = "https://www.milleis.fr/informations-legales/mentions-legales.html"
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "Crédit Coopératif"
+type = "banque"
+entite_registre = "Crédit coopératif"
+reference_regafi = "21892"
+siren = "349974931"
+wikidata = "Q3006190"
+marques = ["creditcooperatif"]
+[[acteur.domaine]]
+nom = "credit-cooperatif.coop"
+statut = "recoupé par SIREN"
+page_legale = "https://www.credit-cooperatif.coop/votre-banque/tarifs-et-informations-reglementaires/mentions-legales/"
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "Rothschild & Co"
+type = "banque"
+entite_registre = "ROTHSCHILD & CO MARTIN MAUREL"
+reference_regafi = "16414"
+siren = "323317032"
+wikidata = "Q3022385"
+marques = ["rothschild"]
+[[acteur.domaine]]
+nom = "rothschildandco.com"
+statut = "recoupé par SIREN"
+page_legale = "https://www.rothschildandco.com/en/legal-information/"
+verifie_le = "2026-12-02"
+[[acteur.domaine]]
+nom = "rothschild-cie.fr"
+statut = "Wikidata seulement"
+page_legale = ""
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "ING"
+type = "banque"
+entite_registre = "ING Bank N.V."
+reference_regafi = "25485"
+siren = ""
+wikidata = "Q2304977"
+marques = ["ing"]
+[[acteur.domaine]]
+nom = "ing.com"
+statut = "recoupé par le nom"
+page_legale = "https://www.ing.com/pages/legal-information"
+verifie_le = "2026-12-02"
+[[acteur.domaine]]
+nom = "ing.be"
+statut = "Wikidata seulement"
+page_legale = ""
+verifie_le = "2026-12-02"
+[[acteur.domaine]]
+nom = "ing.nl"
+statut = "Wikidata seulement"
+page_legale = ""
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "Nordea"
+type = "banque"
+entite_registre = "Nordea bank Abp"
+reference_regafi = "75969"
+siren = ""
+wikidata = "Q1123823"
+marques = ["nordea"]
+[[acteur.domaine]]
+nom = "nordea.com"
+statut = "recoupé par le nom"
+page_legale = "https://www.nordea.com/"
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "Bitpanda"
+type = "prestataire crypto-actifs"
+entite_registre = "Bitpanda Financial Services GmbH"
+reference_regafi = "91641"
+siren = ""
+wikidata = "Q109391386"
+marques = ["bitpanda"]
+[[acteur.domaine]]
+nom = "bitpanda.com"
+statut = "à vérifier"
+page_legale = "https://www.bitpanda.com/en/legal/bitpanda-public-policy"
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "Revolut"
+type = "banque"
+entite_registre = "REVOLUT BANK S.A."
+reference_regafi = "755631"
+siren = "941040818"
+wikidata = "Q22908307"
+marques = ["revolut"]
+[[acteur.domaine]]
+nom = "revolut.com"
+statut = "à vérifier"
+page_legale = ""
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "Airbus Bank"
+type = "banque"
+entite_registre = "Airbus Bank GmbH"
+reference_regafi = "61010"
+siren = ""
+wikidata = "Q131554062"
+marques = ["airbusbank"]
+[[acteur.domaine]]
+nom = "airbusbank.com"
+statut = "recoupé par le nom"
+page_legale = "https://www.airbusbank.com/de/impressum/"
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "State Street"
+type = "banque"
+entite_registre = "State Street Bank International GmbH"
+reference_regafi = "80777"
+siren = "850254673"
+wikidata = "Q2037125"
+marques = ["statestreet"]
+[[acteur.domaine]]
+nom = "statestreet.com"
+statut = "à vérifier"
+page_legale = ""
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "Oney"
+type = "banque"
+entite_registre = "ONEY BANK"
+reference_regafi = "7165"
+siren = "546380197"
+wikidata = "Q2882877"
+marques = ["oney"]
+[[acteur.domaine]]
+nom = "oney.com"
+statut = "recoupé par SIREN"
+page_legale = "https://www.oney.com/mentions-legales/"
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "Crédit Foncier"
+type = "banque"
+entite_registre = "Crédit Foncier de France"
+reference_regafi = "50257"
+siren = "542029848"
+wikidata = "Q3006216"
+marques = ["creditfoncier"]
+[[acteur.domaine]]
+nom = "creditfoncier.fr"
+statut = "recoupé par SIREN"
+page_legale = "https://www.creditfoncier.fr/mentions-legales/"
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "Crédit Mobilier de Monaco"
+type = "banque"
+entite_registre = "Crédit mobilier de Monaco"
+reference_regafi = "2202"
+siren = ""
+wikidata = "Q3698932"
+marques = ["creditmobilierdemonaco"]
+[[acteur.domaine]]
+nom = "creditmobilierdemonaco.com"
+statut = "à vérifier"
+page_legale = ""
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "Fortuneo"
+type = "banque"
+entite_registre = "ARKEA DIRECT BANK"
+reference_regafi = "10188"
+siren = "384288890"
+wikidata = "Q3078567"
+marques = ["fortuneo"]
+[[acteur.domaine]]
+nom = "fortuneo.fr"
+statut = "recoupé par SIREN"
+page_legale = "https://www.fortuneo.fr/mentions-legales-avertissement-legal#declaration-CNIL"
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "CCF"
+type = "banque"
+entite_registre = "CCF"
+reference_regafi = "15527"
+siren = "315769257"
+wikidata = "Q3006195"
+marques = ["ccf"]
+[[acteur.domaine]]
+nom = "ccf.fr"
+statut = "recoupé par le nom"
+page_legale = "https://www.ccf.fr/particuliers/informations-legales/tarifications-et-conditions-generales.html"
+verifie_le = "2026-12-02"
+
+[[acteur]]
+nom = "Caisse des dépôts"
+type = "autre acteur financier"
+entite_registre = ""
+reference_regafi = ""
+siren = "180020026"
+wikidata = "Q846484"
+marques = ["caissedesdepots"]
+[[acteur.domaine]]
+nom = "caissedesdepots.fr"
+statut = "recoupé par le nom"
+page_legale = "https://www.caissedesdepots.fr/mentions-legales"
+verifie_le = "2026-12-02"
+
+[[regulateur]]
+nom = "Autorité des marchés financiers"
+marques = ["amf"]
+domaine = "amf-france.org"
+
+[[regulateur]]
+nom = "Banque de France et Autorité de contrôle prudentiel et de résolution"
+marques = ["banquedefrance", "acpr"]
+domaine = "banque-france.fr"
+
+[[regulateur]]
+nom = "Registre REGAFI de l'ACPR"
+marques = ["regafi"]
+domaine = "regafi.fr"
