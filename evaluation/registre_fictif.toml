@@ -1,0 +1,90 @@
+# Registre fictif du jeu public : acteurs autorisés, liste noire et relevés de domaines inventés.
+# Aucun nom ni domaine réel, hormis les régulateurs, qui sont des autorités publiques.
+# Les noms portent « fictif », « fictive » ou « exemple » pour ne jamais coïncider avec un acteur réel.
+version = "1"
+date_reference = "2026-06-01"
+
+[[autorise]]
+nom = "Banque Élysée Fictive"
+type = "banque"
+domaine = "banque-elysee-fictive.fr"
+marque = "elyseefictive"
+agrement = "REGAFI-FICTIF-10001"
+
+[[autorise]]
+nom = "Rivoli Gestion Exemple"
+type = "société de gestion"
+domaine = "rivoli-gestion-exemple.fr"
+marque = "rivoliexemple"
+agrement = "GP-FICTIF-20002"
+
+[[autorise]]
+nom = "Assurances Concorde Fictives"
+type = "assureur"
+domaine = "concorde-fictive.fr"
+marque = "concordefictive"
+agrement = "REGAFI-FICTIF-10003"
+
+[[autorise]]
+nom = "Cryptoplace Exemple"
+type = "prestataire crypto-actifs"
+domaine = "cryptoplace-exemple.com"
+marque = "cryptoplaceexemple"
+agrement = "PSCA-FICTIF-30004"
+
+[[autorise]]
+nom = "Néobanque Fictive"
+type = "banque"
+domaine = "neobanque-fictive.com"
+marque = "neobanquefictive"
+agrement = "REGAFI-FICTIF-10005"
+
+# Entités non autorisées. « inscrite » : sur la liste noire fictive, avec sa date ; sinon absente.
+# « creation » : date de création du domaine, comme la donnerait un relevé RDAP.
+[[non_autorise]]
+nom = "Patrimoine Horizon Fictif"
+domaine = "patrimoine-horizon-fictif.com"
+inscrite = "2026-03-02"
+creation = "2025-11-20"
+
+[[non_autorise]]
+nom = "Livret Azur Fictif"
+domaine = "livret-azur-fictif.com"
+creation = "2026-05-10"
+
+[[non_autorise]]
+nom = "TradeNova Exemple"
+domaine = "tradenova-exemple.io"
+inscrite = "2026-04-15"
+creation = "2026-01-08"
+
+[[non_autorise]]
+nom = "Vignobles Placement Fictif"
+domaine = "vignobles-placement-fictif.fr"
+creation = "2026-02-27"
+
+[[non_autorise]]
+nom = "Cabinet Recouvrement Fictif"
+domaine = "recouvrement-fictif.net"
+creation = "2026-05-21"
+
+# Clones : domaines qui imitent un acteur autorisé fictif.
+[[clone]]
+imite = "Banque Élysée Fictive"
+domaine = "elyseefictive-epargne.com"
+creation = "2026-05-02"
+
+[[clone]]
+imite = "Rivoli Gestion Exemple"
+domaine = "rivoli-gestlon-exemple.fr"
+creation = "2026-05-18"
+inscrite = "2026-05-30"
+
+[[clone]]
+imite = "Néobanque Fictive"
+domaine = "neobanque-fictive-placements.com"
+creation = "2026-04-29"
+
+[[regulateur]]
+nom = "Autorité des marchés financiers"
+domaine = "amf-france.org"

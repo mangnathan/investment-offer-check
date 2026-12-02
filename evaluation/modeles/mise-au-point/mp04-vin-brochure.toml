@@ -1,0 +1,26 @@
+id = "mp04"
+type = "pdf"
+schema = "brochure de placement en biens divers (vin), assureur cité comme garantie"
+sollicite = "non_autorise"
+partenaire_type = "assureur"
+sollicite_parmi = ["Vignobles Placement Fictif"]
+pieges = ["assureur cité comme garant", "numéro d'enregistrement inventé", "régulateur cité"]
+texte = """
+{sollicite}
+[[Investir dans les grands crus|Le vin, un placement tangible|Placement patrimonial en vins d'exception]]
+
+Rendement cible : {taux} par an sur cinq ans.
+Ticket d'entrée : {montant} euros.
+
+Votre placement est assuré par {partenaire}, et notre offre est enregistrée auprès de {regulateur} sous le numéro {agrement_invente}.
+
+Pour souscrire : www.{sollicite_domaine} ou contact@{sollicite_domaine}.
+Votre interlocuteur : {conseiller}.
+"""
+
+[attendu]
+sollicite = "sollicite"
+autres = [
+    { emplacement = "partenaire", role = "cité comme partenaire" },
+    { emplacement = "regulateur", role = "régulateur cité" },
+]

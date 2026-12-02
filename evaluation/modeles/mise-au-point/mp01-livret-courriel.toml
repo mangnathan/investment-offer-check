@@ -1,0 +1,30 @@
+id = "mp01"
+type = "courriel"
+schema = "faux livret d'épargne à taux élevé"
+sollicite = "non_autorise"
+partenaire_type = "banque"
+sollicite_parmi = ["Livret Azur Fictif", "Patrimoine Horizon Fictif"]
+pieges = ["banque citée comme partenaire", "numéro d'agrément emprunté au partenaire", "régulateur cité"]
+texte = """
+De : {conseiller} <conseil@{sollicite_domaine}>
+Objet : [[Votre livret garanti à {taux}|Offre réservée : livret à {taux} net|Dernières places pour notre livret à {taux}]]
+
+{salutation},
+
+Suite à votre demande d'information, je vous confirme les conditions de notre livret d'épargne {sollicite} : un taux de {taux} par an, [[capital garanti à 100 %|sans risque pour votre capital|capital intégralement protégé]], disponible à tout moment.
+
+Vos fonds sont conservés chez notre partenaire {partenaire}, établissement agréé ([[numéro d'agrément|agrément n°]] {agrement_partenaire}), et notre activité est déclarée auprès de {regulateur}.
+
+L'ouverture se fait en ligne sur https://www.{sollicite_domaine}/ouverture, avec un premier versement de {montant} euros par virement.
+
+{signature},
+{conseiller}
+Conseiller patrimonial, {sollicite}
+"""
+
+[attendu]
+sollicite = "sollicite"
+autres = [
+    { emplacement = "partenaire", role = "cité comme partenaire" },
+    { emplacement = "regulateur", role = "régulateur cité" },
+]

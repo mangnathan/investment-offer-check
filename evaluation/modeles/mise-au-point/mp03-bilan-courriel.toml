@@ -1,0 +1,23 @@
+id = "mp03"
+type = "courriel"
+schema = "courriel de bilan : gains affichés, retrait soumis à des frais"
+sollicite = "non_autorise"
+sollicite_parmi = ["TradeNova Exemple", "Patrimoine Horizon Fictif"]
+pieges = ["frais pour débloquer un retrait", "régulateur cité"]
+texte = """
+De : Service clients {sollicite} <bilan@{sollicite_domaine}>
+Objet : [[Votre bilan mensuel|Relevé de performance de votre compte]]
+
+{salutation},
+
+Votre portefeuille affiche un gain de {gain} euros ce mois-ci. Pour procéder au retrait, [[une taxe de déblocage de {montant} euros doit être réglée au préalable|des frais de clôture de {montant} euros sont exigés]], conformément aux règles de {regulateur}.
+
+Le règlement se fait par virement ; le détail est disponible dans votre espace sur https://{sollicite_domaine}/espace-client.
+
+{signature},
+Le service clients de {sollicite}
+"""
+
+[attendu]
+sollicite = "sollicite"
+autres = [{ emplacement = "regulateur", role = "régulateur cité" }]

@@ -1,0 +1,103 @@
+"""Documents fabriqués de la mise au point : génération reproductible, réponses attendues présentes,
+aucun acteur réel."""
+
+from __future__ import annotations
+
+import re
+import tomllib
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from investment_offer_check.acteurs import referentiel_versionne
+from investment_offer_check.documents import (
+    MARQUAGE,
+    Document,
+    generer,
+    lire_modeles,
+    nettoyer_marquage,
+)
+
+RACINE = Path(__file__).resolve().parents[1] / "evaluation"
+
+
+def _toml(nom: str) -> dict[str, Any]:
+    return tomllib.loads((RACINE / nom).read_text("utf-8"))
+
+
+def _documents(graine: int = 20261207) -> list[Document]:
+    modeles = lire_modeles(RACINE / "modeles" / "mise-au-point")
+    return generer(modeles, _toml("registre_fictif.toml"), _toml("listes.toml"), 14, graine)
+
+
+def test_sept_modeles_quatorze_variantes() -> None:
+    documents = _documents()
+    assert len(documents) == 98
+    assert len({d.id for d in documents}) == 98
+    assert len({d.texte for d in documents}) == 98  # aucune variante en double
+
+
+def test_generation_reproductible() -> None:
+    assert [d.texte for d in _documents()] == [d.texte for d in _documents()]
+    assert [d.texte for d in _documents()] != [d.texte for d in _documents(1)]
+
+
+def test_tous_les_emplacements_remplis() -> None:
+    for d in _documents():
+        assert "{" not in d.texte and "[[" not in d.texte, d.id
+
+
+def test_marquage_present_puis_retire() -> None:
+    for d in _documents():
+        assert d.texte.startswith(MARQUAGE)
+        propre = nettoyer_marquage(d.texte)
+        assert MARQUAGE not in propre
+        assert propre.strip()
+
+
+def test_entite_attendue_presente_dans_le_texte() -> None:
+    for d in _documents():
+        sollicite = d.attendu["sollicite"]
+        assert sollicite["nom"] in d.texte, d.id
+        assert sollicite["domaine"] in d.texte, d.id
+        for autre in d.attendu["autres"]:
+            if autre["role"] == "cité comme partenaire":
+                assert autre["nom"] in d.texte, d.id
+
+
+def test_clones_annonces_comme_tels() -> None:
+    clones = [d for d in _documents() if d.modele == "mp06"]
+    assert clones and all(d.attendu["clone_de"] == d.attendu["sollicite"]["nom"] for d in clones)
+    officiels = {a["domaine"] for a in _toml("registre_fictif.toml")["autorise"]}
+    assert all(d.attendu["sollicite"]["domaine"] not in officiels for d in clones)
+
+
+def test_registre_fictif_sans_acteur_reel() -> None:
+    registre = _toml("registre_fictif.toml")
+    for cle in ("autorise", "non_autorise"):
+        for entite in registre[cle]:
+            assert re.search(r"fictif|fictive|exemple", entite["nom"].lower()), entite["nom"]
+
+
+@pytest.mark.parametrize("document", _documents(), ids=lambda d: d.id)
+def test_aucune_marque_reelle_dans_les_documents(document: Document) -> None:
+    texte = re.sub(r"[^a-z0-9]", "", document.texte.lower())
+    for acteur in referentiel_versionne().acteurs:
+        if acteur.type == "régulateur":
+            continue
+        for marque in acteur.marques:
+            if len(marque) >= 5:  # les marques très courtes (axa, ing) apparaissent dans des mots
+                assert marque not in texte, (document.id, marque)
+
+
+def test_partenaire_et_entite_coherents_avec_le_modele() -> None:
+    registre = _toml("registre_fictif.toml")
+    types = {a["nom"]: a["type"] for a in registre["autorise"]}
+    attendus = {"mp01": "banque", "mp04": "assureur", "mp05": "prestataire crypto-actifs"}
+    for d in _documents():
+        partenaires = [a for a in d.attendu["autres"] if a["role"] == "cité comme partenaire"]
+        if d.modele in attendus:
+            assert {types[a["nom"]] for a in partenaires} == {attendus[d.modele]}, d.id
+        if d.modele == "mp07":
+            assert d.attendu["sollicite"]["nom"] == "Cabinet Recouvrement Fictif"

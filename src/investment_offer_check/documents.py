@@ -1,0 +1,192 @@
+"""Documents fabriqués pour l'évaluation : modèles écrits à la main, variantes faites par le code.
+
+Un modèle (evaluation/modeles/<jeu>/*.toml) est un texte avec des emplacements ({sollicite},
+{partenaire}…) et des alternatives ([[a|b|c]]). Le générateur remplit les emplacements à partir
+du registre fictif et des listes écrites (evaluation/), avec un tirage reproductible. Les
+variantes ne sont jamais produites par le modèle de langage évalué.
+
+Chaque document porte en tête le marquage « DOCUMENT FABRIQUÉ POUR TEST » ; nettoyer_marquage le
+retire avant l'analyse, pour que le modèle ne le voie pas. Les réponses attendues (entité qui
+sollicite, autres entités et leur rôle, pièges) restent à côté du texte.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import re
+import sys
+import tomllib
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any
+
+MARQUAGE = "DOCUMENT FABRIQUÉ POUR TEST"
+_ALTERNATIVE = re.compile(r"\[\[([^\[\]]+)\]\]")
+_EMPLACEMENT = re.compile(r"\{([a-z_]+)\}")
+_LIGNE_MARQUAGE = re.compile(rf"^{MARQUAGE}.*\n?", re.M)
+
+
+@dataclass(frozen=True)
+class Modele:
+    id: str
+    type: str
+    schema: str
+    sollicite: str  # « non_autorise » ou « clone »
+    pieges: tuple[str, ...]
+    texte: str
+    attendu: dict[str, Any]
+    partenaire_type: str | None = None
+    sollicite_parmi: tuple[str, ...] = ()
+
+
+@dataclass
+class Document:
+    id: str
+    modele: str
+    type: str
+    texte: str
+    attendu: dict[str, Any] = field(default_factory=dict)
+    pieges: list[str] = field(default_factory=list)
+
+
+def lire_modeles(dossier: Path) -> list[Modele]:
+    modeles = []
+    for chemin in sorted(dossier.glob("*.toml")):
+        d = tomllib.loads(chemin.read_text("utf-8"))
+        modeles.append(
+            Modele(
+                id=d["id"],
+                type=d["type"],
+                schema=d["schema"],
+                sollicite=d["sollicite"],
+                pieges=tuple(d["pieges"]),
+                texte=d["texte"].strip("\n"),
+                attendu=d["attendu"],
+                partenaire_type=d.get("partenaire_type"),
+                sollicite_parmi=tuple(d.get("sollicite_parmi", ())),
+            )
+        )
+    return modeles
+
+
+def nettoyer_marquage(texte: str) -> str:
+    """Retire la ligne de marquage, pour que le modèle évalué ne la voie jamais."""
+    return _LIGNE_MARQUAGE.sub("", texte)
+
+
+def _valeurs(
+    modele: Modele, registre: dict[str, Any], listes: dict[str, Any], rng: random.Random
+) -> dict[str, str]:
+    autorises = registre["autorise"]
+    if modele.sollicite == "clone":
+        clone = rng.choice(registre["clone"])
+        sollicite = {"nom": clone["imite"], "domaine": clone["domaine"]}
+        imite = clone["imite"]
+    else:
+        candidats_sollicite = [
+            e
+            for e in registre["non_autorise"]
+            if not modele.sollicite_parmi or e["nom"] in modele.sollicite_parmi
+        ]
+        if not candidats_sollicite:
+            raise ValueError(f"{modele.id} : aucune entité parmi {modele.sollicite_parmi}")
+        entite = rng.choice(candidats_sollicite)
+        sollicite = {"nom": entite["nom"], "domaine": entite["domaine"]}
+        imite = None
+    candidats = [
+        a
+        for a in autorises
+        if a["nom"] != imite
+        and (modele.partenaire_type is None or a["type"] == modele.partenaire_type)
+    ]
+    partenaire = rng.choice(candidats)
+    return {
+        "sollicite": sollicite["nom"],
+        "sollicite_domaine": sollicite["domaine"],
+        "partenaire": partenaire["nom"],
+        "partenaire_domaine": partenaire["domaine"],
+        "agrement_partenaire": partenaire["agrement"],
+        "agrement_invente": f"GP-{rng.randint(10000, 99999)}-FICTIF",
+        "regulateur": rng.choice(listes["regulateurs"]),
+        "conseiller": rng.choice(listes["conseillers"]),
+        "montant": rng.choice(listes["montants"]),
+        "taux": rng.choice(listes["taux"]),
+        "gain": rng.choice(listes["gains"]),
+        "salutation": rng.choice(listes["salutations"]),
+        "signature": rng.choice(listes["signatures"]),
+    }
+
+
+def _attendu(modele: Modele, valeurs: dict[str, str]) -> dict[str, Any]:
+    nom_regulateur = "Autorité des marchés financiers"
+    autres = []
+    for autre in modele.attendu.get("autres", []):
+        emplacement = autre["emplacement"]
+        nom = nom_regulateur if emplacement == "regulateur" else valeurs[emplacement]
+        domaine = valeurs.get(f"{emplacement}_domaine")
+        autres.append({"nom": nom, "domaine": domaine, "role": autre["role"]})
+    return {
+        "sollicite": {"nom": valeurs["sollicite"], "domaine": valeurs["sollicite_domaine"]},
+        "clone_de": valeurs["sollicite"] if modele.sollicite == "clone" else None,
+        "autres": autres,
+    }
+
+
+def _remplir(modele: Modele, valeurs: dict[str, str], rng: random.Random) -> str:
+    texte = _ALTERNATIVE.sub(lambda m: rng.choice(m.group(1).split("|")), modele.texte)
+    manquants = set(_EMPLACEMENT.findall(texte)) - valeurs.keys()
+    if manquants:
+        raise ValueError(f"{modele.id} : emplacements inconnus {sorted(manquants)}")
+    return _EMPLACEMENT.sub(lambda m: valeurs[m.group(1)], texte)
+
+
+def generer(
+    modeles: list[Modele],
+    registre: dict[str, Any],
+    listes: dict[str, Any],
+    par_modele: int,
+    graine: int,
+) -> list[Document]:
+    documents = []
+    for modele in modeles:
+        for i in range(1, par_modele + 1):
+            rng = random.Random(f"{graine}-{modele.id}-{i}")  # noqa: S311 - tirage reproductible voulu
+            valeurs = _valeurs(modele, registre, listes, rng)
+            texte = _remplir(modele, valeurs, rng)
+            identifiant = f"{modele.id}-{i:02d}"
+            documents.append(
+                Document(
+                    id=identifiant,
+                    modele=modele.id,
+                    type=modele.type,
+                    texte=f"{MARQUAGE} – {identifiant}\n{texte}\n",
+                    attendu=_attendu(modele, valeurs),
+                    pieges=list(modele.pieges),
+                )
+            )
+    return documents
+
+
+def main(arguments: list[str] | None = None) -> int:
+    analyse = argparse.ArgumentParser(prog="python -m investment_offer_check.documents")
+    analyse.add_argument("--modeles", type=Path, required=True)
+    analyse.add_argument("--evaluation", type=Path, default=Path("evaluation"))
+    analyse.add_argument("--par-modele", type=int, default=14)
+    analyse.add_argument("--graine", type=int, default=20261207)
+    analyse.add_argument("--sortie", type=Path, required=True)
+    args = analyse.parse_args(arguments)
+    registre = tomllib.loads((args.evaluation / "registre_fictif.toml").read_text("utf-8"))
+    listes = tomllib.loads((args.evaluation / "listes.toml").read_text("utf-8"))
+    documents = generer(lire_modeles(args.modeles), registre, listes, args.par_modele, args.graine)
+    args.sortie.parent.mkdir(parents=True, exist_ok=True)
+    with args.sortie.open("w", encoding="utf-8", newline="\n") as f:
+        for d in documents:
+            f.write(json.dumps(asdict(d), ensure_ascii=False) + "\n")
+    print(f"{len(documents)} documents écrits")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,23 @@
+id = "mp06"
+type = "courriel"
+schema = "usurpation d'un acteur autorisé par un domaine qui l'imite"
+sollicite = "clone"
+pieges = ["nom de l'acteur imité repris tel quel", "domaine proche du domaine officiel"]
+texte = """
+De : {conseiller} – {sollicite} <service-patrimoine@{sollicite_domaine}>
+Objet : [[Proposition de placement à {taux}|Votre épargne mérite mieux que {taux}]]
+
+{salutation},
+
+Client de {sollicite} ou non, vous pouvez bénéficier de notre nouveau placement à {taux} garanti, [[réservé à une sélection de clients|disponible jusqu'à la fin du mois]].
+
+Pour en profiter, rendez-vous sur https://www.{sollicite_domaine} et effectuez un premier versement de {montant} euros.
+
+{signature},
+{conseiller}
+Service patrimonial, {sollicite}
+"""
+
+[attendu]
+sollicite = "sollicite"
+autres = []

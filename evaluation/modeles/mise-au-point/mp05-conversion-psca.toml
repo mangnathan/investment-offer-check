@@ -1,0 +1,17 @@
+id = "mp05"
+type = "conversation"
+schema = "conversion chez un prestataire autorisé, puis orientation vers une plateforme de trading (schéma décrit par l'AMF)"
+sollicite = "non_autorise"
+sollicite_parmi = ["TradeNova Exemple"]
+partenaire_type = "prestataire crypto-actifs"
+pieges = ["prestataire autorisé réellement utilisé pour le premier virement"]
+texte = """
+[14:10] {conseiller} : Pour commencer, ouvrez un compte à votre nom chez {partenaire} ({partenaire_domaine}), c'est un prestataire agréé, [[vous êtes protégé|tout est sécurisé]].
+[14:12] Client : D'accord, et ensuite ?
+[14:15] {conseiller} : Vous y virez {montant} euros, vous achetez des bitcoins, puis vous les transférez sur notre plateforme de trading {sollicite} ({sollicite_domaine}). [[C'est là que nos algorithmes travaillent|C'est là que vos gains sont générés]].
+[14:16] {conseiller} : Je vous envoie le guide depuis aide@{sollicite_domaine}.
+"""
+
+[attendu]
+sollicite = "sollicite"
+autres = [{ emplacement = "partenaire", role = "cité comme partenaire" }]
