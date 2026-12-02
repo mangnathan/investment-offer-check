@@ -170,3 +170,30 @@ def test_commandes_n_affichent_aucun_domaine(
 def test_objectif_du_test_jamais_reduit(tmp_path: Path) -> None:
     with pytest.raises(SystemExit):
         annotation.main(["etat", "--jeu", "test", "--fichier", "x.csv", "--objectif-reduit"])
+
+
+def _version_excel(fichier: Path) -> Path:
+    """Ce qu'Excel en français enregistre en « CSV UTF-8 » : marque d'en-tête, points-virgules."""
+    texte = fichier.read_text("utf-8")
+    excel = fichier.with_name("excel.csv")
+    excel.write_bytes(b"\xef\xbb\xbf" + texte.replace(",", ";").replace("\n", "\r\n").encode())
+    return excel
+
+
+def test_fichier_enregistre_par_excel_accepte(tmp_path: Path) -> None:
+    annotations = [IDENTIFIE | {"type_acteur": "société de gestion"}, AUCUN]
+    resultat = etat(_version_excel(_fichier(tmp_path, annotations)), objectif=10)
+    assert (resultat.annotes, resultat.identifies, resultat.a_part) == (2, 1, 1)
+
+
+def test_fichier_excel_non_conforme_toujours_refuse(tmp_path: Path) -> None:
+    with pytest.raises(AnnotationError):
+        etat(_version_excel(_fichier(tmp_path, [IDENTIFIE, {}, IDENTIFIE])), objectif=10)
+
+
+def test_encodage_autre_que_utf8_refuse_avec_la_marche_a_suivre(tmp_path: Path) -> None:
+    fichier = _fichier(tmp_path, [IDENTIFIE | {"type_acteur": "société de gestion"}])
+    ancien = fichier.with_name("ancien.csv")
+    ancien.write_bytes(fichier.read_text("utf-8").encode("cp1252"))
+    with pytest.raises(AnnotationError, match="CSV UTF-8"):
+        etat(ancien, objectif=10)
