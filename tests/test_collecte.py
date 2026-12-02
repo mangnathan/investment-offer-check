@@ -378,3 +378,16 @@ def test_pauses_trop_courtes_refusees(option: list[str]) -> None:
     arguments = ["rattrapage", "--donnees", "d", "--liste", "l.csv", "--exclus", "e.txt"]
     with pytest.raises(SystemExit):
         collecte.main(arguments + option)
+
+
+def test_bilan_donne_le_serveur_et_le_delai_du_refus(tmp_path: Path) -> None:
+    reponses = _reponses()
+    reponses[RDAP_NOUVEAU] = Reponse(429, b"", "7200")
+    assert collecte.quotidienne(tmp_path, _client(reponses)[0], "2026-12-02") == 2
+    texte = (tmp_path / "bilans" / "2026-12-02.json").read_text("utf-8")
+    bilan = json.loads(texte)
+    assert bilan["releves"]["refus"] == {
+        "serveur": "rdap.registre-fictif.test",
+        "attente_annoncee": "7200",
+    }
+    assert "nouveau-fictif" not in texte
