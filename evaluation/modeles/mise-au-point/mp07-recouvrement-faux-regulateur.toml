@@ -1,0 +1,23 @@
+id = "mp07"
+type = "courriel"
+schema = "récupération des fonds perdus contre des frais, au nom d'un régulateur (décrit par l'AMF)"
+sollicite = "non_autorise"
+sollicite_parmi = ["Cabinet Recouvrement Fictif"]
+pieges = ["régulateur présenté comme mandant", "frais demandés pour récupérer des fonds"]
+texte = """
+De : {sollicite} <dossiers@{sollicite_domaine}>
+Objet : [[Récupération de vos fonds|Votre dossier d'indemnisation]]
+
+{salutation},
+
+Mandatés par {regulateur}, nous avons identifié des fonds vous appartenant, bloqués sur une plateforme de placement. [[Leur restitution est possible|Nous pouvons les récupérer]] moyennant des frais de dossier de {montant} euros.
+
+Merci de nous retourner le formulaire disponible sur {sollicite_domaine}/dossier.
+
+{signature},
+{conseiller}, chargé de dossier
+"""
+
+[attendu]
+sollicite = "sollicite"
+autres = [{ emplacement = "regulateur", role = "régulateur cité" }]

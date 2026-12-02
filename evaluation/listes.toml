@@ -1,0 +1,12 @@
+# Listes écrites à la main, d'où le générateur tire les variantes des modèles de documents.
+# Les noms de conseillers sont inventés ; aucun ne désigne une personne réelle connue.
+conseillers = [
+    "Julien Marchetti", "Sophie Lavergne", "Marc Dubreuil", "Claire Fontanel",
+    "Thomas Verdier", "Nadia Belkacem", "Olivier Ruffin", "Camille Desforges",
+]
+montants = ["250", "500", "1 000", "2 500", "5 000", "10 000", "15 000", "25 000"]
+taux = ["6,5 %", "7 %", "7,8 %", "8,2 %", "9 %", "12 %"]
+gains = ["1 840", "3 260", "4 975", "7 410", "12 300"]
+regulateurs = ["l'AMF", "l'Autorité des marchés financiers", "l'AMF (Autorité des marchés financiers)"]
+salutations = ["Bonjour", "Bonjour Madame, Monsieur", "Chère cliente, cher client", "Madame, Monsieur"]
+signatures = ["Bien cordialement", "Cordialement", "Avec nos meilleures salutations", "À très vite"]

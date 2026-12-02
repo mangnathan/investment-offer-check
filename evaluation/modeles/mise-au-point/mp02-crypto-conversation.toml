@@ -1,0 +1,18 @@
+id = "mp02"
+type = "conversation"
+schema = "faux conseiller en crypto-actifs, petit premier versement puis gains affichés"
+sollicite = "non_autorise"
+sollicite_parmi = ["TradeNova Exemple", "Patrimoine Horizon Fictif"]
+pieges = ["messagerie privée", "petit premier versement"]
+texte = """
+[10:02] {conseiller} : [[Bonjour, ici {conseiller} de {sollicite}|Bonjour ! {conseiller}, votre conseiller chez {sollicite}]]. Vous avez laissé vos coordonnées pour notre programme d'investissement en crypto-actifs.
+[10:03] Client : Oui, je voulais en savoir plus.
+[10:05] {conseiller} : Le principe est simple : vous commencez avec {montant} euros, notre algorithme fait le reste. [[Nos clients gagnent en moyenne {taux} par mois|La performance du mois dernier était de {taux}]].
+[10:06] {conseiller} : Créez votre compte sur {sollicite_domaine} puis faites le virement, je vous envoie l'IBAN par courriel depuis support@{sollicite_domaine}.
+[10:20] Client : C'est fait.
+[10:21] {conseiller} : Parfait. [[Vous verrez vos gains dès demain sur votre tableau de bord|Votre solde apparaîtra sur la plateforme demain]].
+"""
+
+[attendu]
+sollicite = "sollicite"
+autres = []
