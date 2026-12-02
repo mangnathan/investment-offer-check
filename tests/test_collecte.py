@@ -148,7 +148,7 @@ def test_refus_de_quota_arrete_et_le_signale(tmp_path: Path) -> None:
     reponses[SERVEUR + "domain/nouveau-fictif.test"] = Reponse(429, b"")
     assert collecte.quotidienne(tmp_path, _client(reponses)[0], "2026-12-02") == 2
     bilan = json.loads((tmp_path / "bilans" / "2026-12-02.json").read_text("utf-8"))
-    assert bilan["releves"]["arret"] == "refus de quota"
+    assert bilan["releves"]["arret"] == "refus de quota (rdap)"  # la source, jamais l'adresse
     assert not (tmp_path / "releves.jsonl").exists()
 
 
@@ -350,3 +350,31 @@ def test_acces_refuse_arrete_la_source_sans_consommer_de_tentative(tmp_path: Pat
     assert client.sources_arretees == {"rdap"}
     _relancer(tmp_path, "2026-12-03", _reponses())
     assert _tentatives(tmp_path) == [1]
+
+
+def test_fichier_republie_sans_changement_ne_cree_pas_d_instantane(tmp_path: Path) -> None:
+    collecte.quotidienne(tmp_path, _client(_reponses())[0], "2026-12-02")
+    # Même contenu, nouvelle date de publication : data.gouv.fr a republié le fichier.
+    _relancer(tmp_path, "2026-12-03", _reponses("2026-12-03T07:30:02+00:00"))
+    assert sorted(p.name for p in (tmp_path / "instantanes").iterdir()) == ["2026-12-02.json"]
+    bilan = json.loads((tmp_path / "bilans" / "2026-12-03.json").read_text("utf-8"))
+    assert bilan["fichier_inchange"] is False
+    assert bilan["instantane_identique"] is True
+    # Le lendemain, la même publication est reconnue : un seul appel, aucun téléchargement.
+    simule = _relancer(tmp_path, "2026-12-04", _reponses("2026-12-03T07:30:02+00:00"))
+    assert simule.urls == [URL_JEU]
+
+
+def test_fichier_modifie_cree_un_instantane(tmp_path: Path) -> None:
+    collecte.quotidienne(tmp_path, _client(_reponses())[0], "2026-12-02")
+    reponses = _reponses("2026-12-03T07:30:02+00:00")
+    reponses[URL_FICHIER] = Reponse(200, CSV + b"troisieme-fictif.test;Forex;2026-12-03\n")
+    _relancer(tmp_path, "2026-12-03", reponses)
+    assert (tmp_path / "instantanes" / "2026-12-03.json").exists()
+
+
+@pytest.mark.parametrize("option", [["--pause-rdap", "0.5"], ["--pause-crt", "5"]])
+def test_pauses_trop_courtes_refusees(option: list[str]) -> None:
+    arguments = ["rattrapage", "--donnees", "d", "--liste", "l.csv", "--exclus", "e.txt"]
+    with pytest.raises(SystemExit):
+        collecte.main(arguments + option)

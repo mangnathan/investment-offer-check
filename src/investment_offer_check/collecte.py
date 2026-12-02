@@ -64,6 +64,7 @@ EMPREINTE_EXCLUS = "a5584dc36f0062a55eefdaf34edf579adaa865f95dbbdd41a0d3402056ba
 PLAFONDS_QUOTIDIENS = {"datagouv": 3, "iana": 1, "rdap": 30, "crt": 30}
 PAUSES = {"datagouv": 1.0, "iana": 0.0, "rdap": 2.0, "crt": 15.0}
 CODE_ARRET_QUOTA = 2
+FICHIER_SOURCE = "derniere-source.json"
 TENTATIVES_MAX = 3
 # Réponses qui renseignent sur le domaine et ne sont pas des erreurs techniques.
 STATUTS_RDAP_NORMAUX = frozenset({"trouvé", "absent", "pas de serveur"})
@@ -85,6 +86,16 @@ def dernier_instantane(dossier: Path) -> tuple[dict[str, Any], list[Entree]] | N
     if not fichiers:
         return None
     return lire_instantane(fichiers[-1].read_text(encoding="utf-8"))
+
+
+def derniere_source(
+    dossier: Path, precedent: tuple[dict[str, Any], list[Entree]] | None
+) -> Metadonnees | None:
+    """Métadonnées du dernier fichier vu, même s'il n'a pas créé d'instantané."""
+    chemin = dossier / FICHIER_SOURCE
+    if chemin.exists():
+        return Metadonnees(**json.loads(chemin.read_text("utf-8")))
+    return Metadonnees(**precedent[0]["source"]) if precedent else None
 
 
 def etat_releves(dossier: Path) -> dict[str, tuple[dict[str, Any], int]]:
@@ -218,21 +229,22 @@ def relever_domaines(
         compte["arret"] = f"plafond {erreur}"
     except AccesRefuseError as erreur:
         compte["arret"] = f"accès refusé ({str(erreur).split(' :')[0]})"
-    except RefusDeQuotaError:
-        compte["arret"] = "refus de quota"
+    except RefusDeQuotaError as erreur:
+        # Seule la source est gardée : l'adresse appelée contient le domaine.
+        compte["arret"] = f"refus de quota ({str(erreur).split(' :')[0]})"
     return compte
 
 
 def _arret_par_refus(compte: dict[str, Any]) -> bool:
     """Refus de quota (429) ou d'accès (403) : le workflow doit le signaler."""
     arret = compte["arret"] or ""
-    return arret == "refus de quota" or arret.startswith("accès refusé")
+    return arret.startswith(("refus de quota", "accès refusé"))
 
 
 def quotidienne(dossier: Path, client: Client, jour: str) -> int:
     precedent = dernier_instantane(dossier)
     meta = lire_metadonnees(client)
-    meta_precedente = Metadonnees(**precedent[0]["source"]) if precedent else None
+    meta_precedente = derniere_source(dossier, precedent)
     bilan: dict[str, Any] = {"date": jour, "fichier_inchange": meta.identiques(meta_precedente)}
     if bilan["fichier_inchange"] and precedent:
         entrees = precedent[1]
@@ -247,7 +259,19 @@ def quotidienne(dossier: Path, client: Client, jour: str) -> int:
             "taille": len(contenu),
             "versions": versions(),
         }
-        _ecrire(dossier / "instantanes" / f"{jour}.json", instantane_json(lecture, meta_instantane))
+        # Un fichier republié sans changement ne crée pas de nouvel instantané : seules ses
+        # métadonnées sont gardées, pour reconnaître le même fichier le lendemain.
+        identique = (
+            precedent is not None
+            and precedent[1] == lecture.entrees
+            and precedent[0].get("versions") == meta_instantane["versions"]
+        )
+        if not identique:
+            _ecrire(
+                dossier / "instantanes" / f"{jour}.json", instantane_json(lecture, meta_instantane)
+            )
+        _ecrire(dossier / FICHIER_SOURCE, _json(asdict(meta)))
+        bilan["instantane_identique"] = identique
         entrees = lecture.entrees
         nouvelles, retirees = ecart(precedent[1] if precedent else [], entrees)
         bilan |= {
@@ -328,13 +352,18 @@ def main(arguments: list[str] | None = None) -> int:
     r.add_argument("--au", default="2026-11-27")
     r.add_argument("--plafond", type=int, default=300, help="appels RDAP et crt.sh au plus")
     r.add_argument("--limite", type=int, help="essai : seulement les N premiers domaines")
+    r.add_argument("--pause-rdap", type=float, default=PAUSES["rdap"], help="secondes, au moins 1")
+    r.add_argument("--pause-crt", type=float, default=PAUSES["crt"], help="secondes, au moins 15")
     args = analyse.parse_args(arguments)
     jour = datetime.now(UTC).date().isoformat()
     if args.commande == "quotidienne":
         client = Client(plafonds=PLAFONDS_QUOTIDIENS, pauses=PAUSES)
         return quotidienne(args.donnees, client, jour)
+    if args.pause_rdap < 1 or args.pause_crt < 15:
+        analyse.error("pauses trop courtes : au moins 1 s pour RDAP et 15 s pour crt.sh")
     plafonds = {"iana": 1, "rdap": args.plafond, "crt": args.plafond}
-    client = Client(plafonds=plafonds, pauses=PAUSES)
+    pauses = PAUSES | {"rdap": args.pause_rdap, "crt": args.pause_crt}
+    client = Client(plafonds=plafonds, pauses=pauses)
     return rattrapage(
         args.donnees, client, args.liste, args.exclus, args.du, args.au, jour, args.limite
     )
