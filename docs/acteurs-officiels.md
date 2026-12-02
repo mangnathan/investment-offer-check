@@ -16,7 +16,7 @@ L'outil reconnaît un clone en comparant un domaine suspect aux domaines officie
 
 ## Vérification de chaque domaine
 
-1. **Registre** : l'entité est identifiée dans REGAFI (nom exact, identifiant, SIREN quand il existe). Source : ACPR, registre REGAFI, données du 02/12/2026.
+1. **Registre** : l'entité est identifiée dans REGAFI (nom exact, identifiant, et SIREN, le numéro qui identifie une entreprise française, quand il existe). Source : ACPR, registre REGAFI, données du 02/12/2026.
 2. **Wikidata** (base de connaissances libre, sous licence CC0) : le site officiel de l'entité, trouvé d'abord par son identifiant officiel (SIREN ou identifiant d'entité juridique), sinon par son nom.
 3. **Page de mentions légales** du site : on y cherche le SIREN du registre, à défaut le nom exact de l'entité.
 
