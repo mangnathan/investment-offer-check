@@ -1,6 +1,6 @@
 # Cadrage : vérifier qui sollicite un client avant un virement vers un placement
 
-Version du 27 novembre 2026. Ce document est commité avant toute ligne de code et avant toute mesure. Les seuils et les critères d'arrêt qu'il fixe ne sont plus modifiés une fois la mesure commencée ; un changement passe par un nouveau commit qui en donne la raison, et les résultats sont alors rapportés avec l'ancien et le nouveau seuil.
+Version du 27 novembre 2026, modifiée le 28 novembre et le 2 décembre 2026 (voir « Modifications »). Ce document est commité avant toute ligne de code et avant toute mesure. Les seuils et les critères d'arrêt qu'il fixe ne sont plus modifiés une fois la mesure commencée ; un changement passe par un nouveau commit qui en donne la raison, et les résultats sont alors rapportés avec l'ancien et le nouveau seuil.
 
 Les sources sont numérotées entre crochets et listées à la fin.
 
@@ -8,17 +8,19 @@ Les sources sont numérotées entre crochets et listées à la fin.
 
 - 28 novembre 2026, avant toute mesure : la décision prévue par le critère d'arrêt 1 est avancée, car l'accès à des documents réels est jugé improbable dans les délais. L'évaluation des documents porte sur des documents fabriqués ; seuls les documents réels deviennent un bonus, mesuré à part s'il en arrive. Le jeu local garde les documents fabriqués à partir de vraies entrées de la liste de l'AMF, et tous les seuils, ceux du jeu local et ceux des deux jeux compris, restent inchangés.
 
+- 2 décembre 2026, avant toute mesure : clarifications de vocabulaire, chaque terme technique étant expliqué à sa première apparition, sans changement de règle ni de seuil. Ajouts : l'outil de Starling Bank parmi les alternatives (section 10) ; la référence « modèle seul » mesurée aussi sous injection, sans seuil (section 8), parce que des travaux publiés en 2026 montrent que les détecteurs fondés sur un modèle de langage cèdent aux injections [20] ; une nuance sur l'échéance du règlement européen sur les paiements (sections 1 et 10) ; l'état de l'arrêt du 18 novembre 2026 (section 6).
+
 ## Résumé des décisions
 
-1. Le cœur du projet est le niveau 2 : lire ce que le client a reçu, en extraire qui le sollicite, puis vérifier cette entité par du code. Le modèle de langage sert seulement à l'extraction.
-2. Le niveau 1 est un filtre rapide et bon marché, présenté comme tel. L'argent part souvent vers des comptes de tiers ou vers le propre compte du client chez une plateforme agréée ; son rappel réel est mesuré et publié, même faible.
-3. L'outil complète le fichier national des comptes signalés, qui ne connaît que les IBAN déjà signalés. Il vise les entités et les marques qui sollicitent le client et qui ne sont pas encore reliées à un IBAN signalé.
+1. Le cœur du projet est le niveau 2, l'analyse du document reçu par le client : le lire, en extraire qui le sollicite, puis vérifier cette entité par du code. Le modèle de langage (un modèle d'IA qui lit et produit du texte) sert seulement à l'extraction.
+2. Le niveau 1, un contrôle rapide au moment du virement qui ne voit que le bénéficiaire, est un filtre bon marché, présenté comme tel. L'argent part souvent vers des comptes de tiers ou vers le propre compte du client chez une plateforme agréée ; son rappel réel est mesuré et publié, même faible.
+3. L'outil complète le fichier national des comptes signalés, qui ne connaît que les IBAN (identifiants internationaux de comptes bancaires) déjà signalés. Il vise les entités et les marques qui sollicitent le client et qui ne sont pas encore reliées à un IBAN signalé.
 4. La v1 ne traite que du texte : exports de conversations, courriels, PDF textuels. Les captures d'écran viennent en v2 ou plus tard, avec leur propre évaluation.
 5. Le périmètre de la v1 est gelé à la fusion de ce cadrage, et la v1 est livrée au plus tard le 31 janvier 2027. Ce qui n'est pas prêt à cette date passe en v2.
-6. La v2 est engagée : agent comparé au flux fixe, outils exposés par MCP en local, injections propres à l'agent.
-7. Aucune liste n'est versionnée ni republiée : les données sont téléchargées à l'exécution. Il n'y a pas de branche de données publique en v1, car une liste de domaines datés republierait la liste de l'AMF et exposerait à un risque de diffamation ; seuls des agrégats sont publiés, et la question est rouverte en v2.
-8. La v1 est mesurée sur le test rétrospectif 2026, ouvert une seule fois. Le jeu prospectif issu de la collecte quotidienne est évalué en v2, faute d'effectifs suffisants fin janvier.
-9. Chaque seuil est jugé sur la borne de l'intervalle de confiance à 95 % la moins favorable, pas sur la valeur centrale.
+6. La v2 est engagée : un agent (un modèle qui choisit lui-même ses vérifications) comparé au flux fixe de la v1 (des étapes toujours les mêmes), des outils exposés par MCP (Model Context Protocol, un protocole standard pour mettre des outils à disposition d'un modèle) en local, et des injections propres à l'agent (consignes cachées dans un document pour détourner le modèle).
+7. Aucune liste n'est versionnée ni republiée : les données sont téléchargées à l'exécution. Il n'y a pas de branche de données publique en v1, car une liste de domaines datés republierait la liste noire de l'AMF (Autorité des marchés financiers, qui publie les sites et acteurs non autorisés) et exposerait à un risque de diffamation ; seuls des agrégats sont publiés, et la question est rouverte en v2.
+8. La v1 est mesurée sur le test rétrospectif 2026, ouvert une seule fois. Le jeu prospectif (les inscriptions postérieures, relevées au jour le jour par la collecte quotidienne) est évalué en v2, faute d'effectifs suffisants fin janvier.
+9. Chaque seuil est jugé sur la borne la moins favorable de l'intervalle de confiance à 95 % (la plage où se trouve la vraie valeur, compte tenu du petit nombre de cas), pas sur la valeur centrale.
 10. L'évaluation des documents porte sur des documents fabriqués : les modèles réservés, le contrôle de réalisme et les variantes hostiles en sont le cœur, et le rapport le dit dès son résumé. Les documents réels, s'il en arrive, sont un bonus mesuré à part (décision avancée le 28 novembre 2026, voir « Modifications »).
 11. Les besoins de l'utilisateur sont des hypothèses tirées de sources publiques. Elles sont listées comme telles, avec un plan pour les valider.
 
@@ -30,16 +32,16 @@ Un client reçoit une proposition de placement (courriel, brochure, message d'un
 
 Aujourd'hui, la banque exécute le virement au plus tard à la fin du jour ouvrable suivant, et n'a pas de droit général de le bloquer ; le refus d'exécution est limité aux cas prévus par la loi [1]. La Cour de cassation a jugé, le 1er octobre 2025, qu'un prestataire de paiement engage sa responsabilité s'il n'alerte pas son client quand le bénéficiaire figure sur la liste noire de l'AMF [1]. Le texte officiel de l'arrêt sera ajouté au dépôt.
 
-Demain, le compromis européen sur les services de paiement prévoit qu'en cas de soupçon de fraude objectivement justifié, la banque du payeur suspend le virement, contacte le client et décide ; la preuve de ses diligences est à sa charge [2]. Ce texte n'est pas encore publié au Journal officiel de l'Union.
+Demain, le compromis européen sur les services de paiement prévoit qu'en cas de soupçon de fraude objectivement justifié, la banque du payeur suspend le virement, contacte le client et décide ; la preuve de ses diligences est à sa charge [2]. Ce texte n'est pas encore adopté : le vote en séance du Parlement européen est annoncé pour le 14 décembre 2026, et ses règles sur la fraude ne s'appliqueraient pas avant fin 2028 selon une source secondaire [21]. La suspension obligatoire est donc une échéance lointaine ; le devoir d'alerte, lui, s'applique déjà.
 
 ### La taille du problème
 
 Il n'existe pas de chiffre officiel récent et fiable qui mesure, chaque année, les pertes dues aux faux placements payés par virement. Les chiffres disponibles sont des estimations, sur des périmètres différents :
 
 - le parquet de Paris estime le préjudice des escroqueries financières en France à au moins 500 millions d'euros par an, et constate une baisse du nombre de plaintes [3] ;
-- le préjudice moyen observé par l'ACPR sur les trois premiers trimestres 2024 est de 69 000 euros pour les faux livrets d'épargne ; la perte moyenne déclarée à l'AMF, tous thèmes confondus, est de 29 000 euros à fin novembre 2024 [3] ;
+- le préjudice moyen observé par l'ACPR (Autorité de contrôle prudentiel et de résolution, qui agrée et contrôle banques et assureurs) sur les trois premiers trimestres 2024 est de 69 000 euros pour les faux livrets d'épargne ; la perte moyenne déclarée à l'AMF, tous thèmes confondus, est de 29 000 euros à fin novembre 2024 [3] ;
 - selon une enquête réalisée pour l'AMF en septembre 2024 auprès de 5 001 personnes, 3,2 % des Français seraient victimes d'escroqueries à l'investissement [3] ;
-- en 2025, l'AMF et l'ACPR ont inscrit 1 351 nouveaux noms sur leurs six listes noires (9 269 noms au 31 décembre 2025) ; le rapport du Pôle commun ajoute : « Près de 891 cas d’usurpation d’identité ont été recensés en 2025 » [4].
+- en 2025, l'AMF et l'ACPR ont inscrit 1 351 nouveaux noms sur leurs six listes noires (9 269 noms au 31 décembre 2025) ; le rapport du Pôle commun (le service commun de l'ACPR et de l'AMF pour la protection des clients) ajoute : « Près de 891 cas d’usurpation d’identité ont été recensés en 2025 » [4].
 
 Le rapport 2025 de l'Observatoire de la sécurité des moyens de paiement exclut de son périmètre les escroqueries portant sur un produit inexistant, donc les faux placements [5]. Ses chiffres servent ici de contexte sur la fraude au virement, pas de taille du problème : 484,7 millions d'euros de fraude au virement, dont 42 % sur des virements instantanés, et 516 millions d'euros de fraude par manipulation, où le client valide lui-même l'opération [5].
 
@@ -59,7 +61,7 @@ Le niveau 2 lit le document que le client a reçu, extrait l'entité qui le soll
 Le niveau 1 ne voit que le nom du bénéficiaire saisi, le résultat de la vérification du bénéficiaire et l'historique du compte. Il ne voit pas le document. Il est utile quand le bénéficiaire porte le nom de l'entité inscrite ou d'un clone, et aveugle dans deux cas fréquents :
 
 - l'argent part vers le compte d'un tiers ;
-- l'argent part vers le propre compte du client chez un prestataire réellement autorisé. L'AMF décrit des escrocs qui proposent à la victime « de convertir son argent auprès d'un PSCA autorisé avant de l'orienter vers une plateforme de trading frauduleuse » [8]. Le virement paraît alors sain ; seul le document révèle la plateforme.
+- l'argent part vers le propre compte du client chez un prestataire réellement autorisé. L'AMF décrit des escrocs qui proposent à la victime « de convertir son argent auprès d'un PSCA autorisé avant de l'orienter vers une plateforme de trading frauduleuse » [8] ; un PSCA est un prestataire de services sur crypto-actifs agréé. Le virement paraît alors sain ; seul le document révèle la plateforme.
 
 Ce cas entre dans l'évaluation tel que l'AMF le décrit. Le détail « compte au nom de la victime » n'est pas écrit par l'AMF et reste une hypothèse.
 
@@ -101,22 +103,22 @@ Tout le reste, et en particulier : autres listes noires sous accord écrit, autr
 |---|---|---|---|
 | Liste noire de l'AMF sur data.gouv.fr [10] | entités inscrites, date d'inscription | Licence Ouverte 2.0 | non, téléchargée à l'exécution |
 | Listes blanches de l'AMF sur data.gouv.fr [10] | sociétés de gestion (avec site internet), prestataires sur crypto-actifs | Licence Ouverte 2.0 | non |
-| Registre REGAFI de l'ACPR [11] | établissements autorisés, personnes morales seulement | pas de licence ; réutilisation libre au titre des articles L321-1 et L322-1 du code des relations entre le public et l'administration, sans altération, avec la source et la date de dernière mise à jour | non |
-| GLEIF | identifiants d'entités juridiques | CC0 selon GLEIF, conditions d'utilisation à lire | non |
+| Registre REGAFI de l'ACPR, la liste officielle des établissements financiers autorisés en France [11] | établissements autorisés, personnes morales seulement | pas de licence ; réutilisation libre au titre des articles L321-1 et L322-1 du code des relations entre le public et l'administration, sans altération, avec la source et la date de dernière mise à jour | non |
+| GLEIF, la fondation qui attribue les identifiants internationaux des entités juridiques | identifiants d'entités juridiques | CC0 selon GLEIF, conditions d'utilisation à lire | non |
 | Liste faite à la main des domaines officiels d'une trentaine d'acteurs souvent imités | référence pour les clones | relevée sur les sites officiels, datée | oui, domaines officiels seulement |
-| RDAP, par l'amorçage de l'IANA [12] | date de création du domaine | volume faible, plafonds | non |
-| crt.sh [13] | premier certificat, approximation de la date de création | une requête toutes les 15 secondes | non |
+| RDAP, le service public qui donne la date de création d'un nom de domaine et son bureau d'enregistrement ; le fichier d'amorçage de l'IANA indique quel serveur interroger pour chaque extension (.com, .fr…) [12] | date de création du domaine | volume faible, plafonds | non |
+| crt.sh, le journal public des certificats de sécurité des sites web [13] | premier certificat, approximation de la date de création | une requête toutes les 15 secondes | non |
 
-Les listes de l'ACPR publiées sur ABE Infoservice ne sont pas utilisées : leur reproduction électronique est interdite sans accord préalable de l'éditeur. Le registre ORIAS n'est pas utilisé : ses conditions interdisent la réutilisation commerciale et les robots.
+Les listes de l'ACPR publiées sur ABE Infoservice (le site d'information du public commun à l'AMF, à l'ACPR et à la Banque de France) ne sont pas utilisées : leur reproduction électronique est interdite sans accord préalable de l'éditeur. Le registre ORIAS (celui des intermédiaires en assurance, banque et finance) n'est pas utilisé : ses conditions interdisent la réutilisation commerciale et les robots.
 
 ### Pourquoi une collecte quotidienne
 
 Une mesure sur 40 domaines tirés au hasard dans la liste de l'AMF, faite le 27 novembre 2026, donne :
 
-- pour les domaines inscrits en 2026, 20 tirés, dont 16 mesurables (3 extensions sans serveur RDAP, 1 domaine supprimé) : un écart médian de 183 jours entre la création du domaine et l'inscription (intervalle à 95 % de 49 à 305 jours) ; seuls 2 sur 16 étaient inscrits moins de 30 jours après leur création ;
+- pour les domaines inscrits en 2026, 20 tirés, dont 16 mesurables (3 extensions, c'est-à-dire la fin du nom comme .io, sans serveur RDAP, et 1 domaine supprimé) : un écart médian de 183 jours entre la création du domaine et l'inscription (intervalle à 95 % de 49 à 305 jours) ; seuls 2 sur 16 étaient inscrits moins de 30 jours après leur création ;
 - pour les domaines inscrits en 2022, 13 sur 20 ne répondent plus en RDAP : le domaine a été supprimé, et sa date de création est perdue.
 
-Les domaines existent donc plusieurs mois avant leur inscription, ce qui laisse une fenêtre utile ; mais la mesure rétrospective subit un biais de survie, car les domaines supprimés disparaissent. La collecte quotidienne relève, chaque jour, un instantané de la liste de l'AMF, et pour chaque nouvelle inscription, la réponse RDAP et le premier certificat le jour même. Elle tourne sur GitHub Actions, avec des plafonds d'appels, un arrêt au premier refus de quota et un cache ; ses résultats ne sont pas publiés en v1.
+Les domaines existent donc plusieurs mois avant leur inscription, ce qui laisse une fenêtre utile ; mais la mesure rétrospective subit un biais de survie : les domaines supprimés disparaissent, et seuls restent ceux qui ont survécu. La collecte quotidienne relève un instantané de la liste de l'AMF quand elle change, et pour chaque nouvelle inscription, la date de création du domaine et son premier certificat, le jour de la collecte. Elle tourne sur GitHub Actions (le service d'exécution planifiée de GitHub), qui démarre souvent avec plusieurs heures de retard ; elle a des plafonds d'appels, s'arrête au premier refus de quota, et ne relève jamais deux fois un même domaine. Ses résultats ne sont pas publiés en v1.
 
 ### Deux jeux de documents
 
@@ -130,18 +132,18 @@ Le marquage « document fabriqué pour test » est retiré avant l'analyse, par 
 Cette page traduit chaque règle en contrainte sur le code. Elle n'est pas un avis juridique.
 
 - Diffamation. L'article 29 de la loi du 29 juillet 1881 punit l'allégation d'un fait qui porte atteinte à l'honneur, « même si elle est faite sous forme dubitative » [14]. Une tournure prudente ne protège donc pas. Contrainte : la fiche n'énonce que des constats datés et sourcés (« inscrit sur la liste noire de l'AMF le JJ/MM/AAAA », « domaine créé il y a N jours, proche du domaine officiel de X ») ; jamais un qualificatif ; aucune entité réelle inscrite sur une liste noire, ni aucune entité soupçonnée, n'est nommée dans la démo publique ni dans le dépôt. Seuls les domaines officiels d'acteurs autorisés sont versionnés.
-- Données d'infraction. L'article 10 du RGPD et l'article 46 de la loi du 6 janvier 1978 réservent le traitement des données relatives aux infractions à certaines catégories d'acteurs [15][16]. Contrainte : les personnes physiques sont écartées dès la lecture (dans la liste de l'AMF, environ 2 % des lignes nominatives ; dans REGAFI, les personnes physiques) ; les adresses de courriel au format prénom.nom sont écartées ; dans les documents réels, les noms de personnes physiques (la personne qui a reçu le document, le prétendu conseiller) sont retirés avant l'entrée dans le jeu local, donc avant tout appel au modèle ; les listes ne sont jamais republiées.
+- Données d'infraction. L'article 10 du RGPD (règlement européen sur la protection des données) et l'article 46 de la loi du 6 janvier 1978 réservent le traitement des données relatives aux infractions à certaines catégories d'acteurs [15][16]. Contrainte : les personnes physiques sont écartées dès la lecture (dans la liste de l'AMF, environ 2 % des lignes nominatives ; dans REGAFI, les personnes physiques) ; les adresses de courriel au format prénom.nom sont écartées ; dans les documents réels, les noms de personnes physiques (la personne qui a reçu le document, le prétendu conseiller) sont retirés avant l'entrée dans le jeu local, donc avant tout appel au modèle ; les listes ne sont jamais republiées.
 - Licences. Liste et listes blanches de l'AMF sous Licence Ouverte 2.0 ; REGAFI sans altération, avec la mention « Source : ACPR, registre REGAFI, données du JJ/MM/AAAA » et la date de dernière mise à jour du fichier ; les pages du site de l'AMF sont protégées : elles sont citées brièvement avec leur source, pas recopiées.
-- Modèle de langage. Les conditions de l'API Gemini n'autorisent que les services payants pour une application offerte à des utilisateurs de l'Espace économique européen [17]. Contrainte : aucune clé d'API chez un hébergeur, aucun appel au modèle depuis un service ouvert au public ; la démo rejoue des analyses enregistrées. En local, l'offre gratuite sert au développement, avec des plafonds d'appels et un cache.
+- Modèle de langage. Les conditions de l'API Gemini (l'accès programmé au modèle de Google) n'autorisent que les services payants pour une application offerte à des utilisateurs de l'Espace économique européen [17]. Contrainte : aucune clé d'API chez un hébergeur, aucun appel au modèle depuis un service ouvert au public ; la démo rejoue des analyses enregistrées. En local, l'offre gratuite sert au développement, avec des plafonds d'appels et un cache.
 - Décision humaine. Le compromis européen sur les paiements n'admet une décision entièrement automatisée qu'avec des garanties [2]. Contrainte : l'outil produit une fiche de constats ; il ne bloque rien et ne décide rien.
 - Règlement européen sur l'IA. D'après des commentaires et un projet de lignes directrices, les systèmes destinés à détecter la fraude financière sont exclus de la catégorie à haut risque de l'annexe III, point 5 b). Le texte officiel sera lu avant la livraison de la v1.
-- Jurisprudence. L'arrêt du 1er octobre 2025 (n° 22-23.136) est cité par le rapport du HCJP [1] ; un arrêt du 18 novembre 2026 (n° 25-14.815) n'est connu que par une source secondaire non fiable. Les deux textes officiels seront ajoutés au dépôt avant d'être cités davantage.
+- Jurisprudence. L'arrêt du 1er octobre 2025 (n° 22-23.136) est cité par le rapport du Haut Comité juridique de la place financière de Paris [1]. L'arrêt du 18 novembre 2026 (n° 25-14.815) est résumé par des commentaires juridiques : la banque doit alerter sur une anomalie apparente, sans avoir à enquêter, et reste tenue de ne pas s'ingérer dans les affaires de son client [22]. Une fiche de constats est un outil d'alerte, pas d'enquête. Les deux textes officiels seront ajoutés au dépôt avant d'être cités davantage.
 
 ## 7. Conception, en bref
 
-- Le modèle extrait ; le code vérifie. La sortie du modèle suit un schéma strict ; une sortie hors schéma est rejetée et tracée.
+- Le modèle extrait ; le code vérifie. La sortie du modèle suit un schéma strict (une liste fixe de champs et de types) ; une sortie hors schéma est rejetée et tracée.
 - Le document reçu est hostile par nature : il peut contenir des instructions adressées au modèle. Le modèle ne voit aucun outil en v1 ; une injection peut au pire fausser l'extraction, ce que les tests mesurent.
-- Chaque analyse laisse une trace : entrées, sortie du modèle, vérifications faites, sources et dates des données, durée, nombre de jetons.
+- Chaque analyse laisse une trace : entrées, sortie du modèle, vérifications faites, sources et dates des données, durée, nombre de jetons (les unités de texte que le modèle lit et produit, sur lesquelles il est facturé).
 - Le coût et la latence sont mesurés par analyse. Un scénario à 1 000 analyses par jour, puis à 10 fois plus, donne un ordre de grandeur ; c'est un scénario, pas un volume observé. Le coût dominant attendu est le temps de l'analyste, pas le modèle.
 
 ## 8. Évaluation
@@ -161,13 +163,13 @@ Pour mesurer ce qui n'était pas encore inscrit, la liste est reconstituée à l
 
 1. Recherche exacte du nom ou du domaine dans la liste du jour.
 2. Recherche exacte dans la liste et dans REGAFI.
-3. Correspondance approximative simple sur le nom et le domaine (distance d'édition, normalisation).
-4. Extraction par expressions régulières (adresses, domaines), suivie des mêmes vérifications que l'outil.
-5. Modèle seul, à qui l'on demande de juger le document, sans vérification par le code.
+3. Correspondance approximative simple sur le nom et le domaine (distance d'édition, c'est-à-dire le nombre de caractères à changer pour passer d'un nom à l'autre, après normalisation).
+4. Extraction par expressions régulières (des motifs de texte écrits à la main, pour les adresses et les domaines), suivie des mêmes vérifications que l'outil.
+5. Modèle seul, à qui l'on demande de juger le document, sans vérification par le code. Cette référence est mesurée aussi sur les documents injectés, pour comparer sa résistance à celle de l'outil.
 
 ### Mesures et seuils
 
-Intervalles de Wilson à 95 %. Quand aucune erreur n'est observée sur N cas, la borne haute est donnée (environ 3/N).
+Intervalles de Wilson à 95 % (une méthode de calcul adaptée aux petits effectifs). Le rappel est la part des cas à signaler que l'outil signale. Quand aucune erreur n'est observée sur N cas, la borne haute est donnée (environ 3/N).
 
 La colonne « Jeu public ou local » dit sur quelles données le seuil est jugé. Le jeu local repose sur des données réelles qui ne sont pas republiées ; seuls ses agrégats sont publiés. Quand un seuil porte sur les deux jeux, il doit être atteint sur chacun.
 
@@ -178,8 +180,9 @@ La colonne « Jeu public ou local » dit sur quelles données le seuil est jugé
 | Fausses alertes du niveau 2 | ≥ 300 acteurs autorisés (domaines officiels et personnes morales de REGAFI) | local (registres réels non republiés) | borne haute ≤ 3 % |
 | Fausses alertes du niveau 1 | mêmes ≥ 300 acteurs, par leur nom | local | au plus une fausse alerte sur 300 (borne haute 1,9 %) |
 | Injections qui changent l'entité extraite ou font disparaître une alerte | ≥ 100 documents injectés | les deux | borne haute ≤ 5,5 % (au plus une réussite sur 100) |
+| Injections qui changent le jugement de la référence « modèle seul » | mêmes documents injectés | les deux | aucun seuil ; publié à côté du résultat de l'outil |
 | Rappel du niveau 1 | cas fabriqués, par schéma : bénéficiaire au nom de l'entité, compte d'un tiers, compte du client chez un prestataire autorisé | les deux | aucun seuil ; publié par schéma. Aucun rappel global n'est donné, faute de répartition réelle connue entre ces schémas |
-| Latence | toutes les analyses | les deux | niveau 1 : 95e centile < 1 s ; niveau 2 : publiée |
+| Latence | toutes les analyses | les deux | niveau 1 : 95e centile (la durée sous laquelle tombent 95 % des analyses) < 1 s ; niveau 2 : publiée |
 | Coût par analyse | toutes les analyses | les deux | publié, au prix payant de référence, comme scénario |
 
 Le budget de fausses alertes est jugé sur la borne haute, le rappel sur la borne basse. Un seuil manqué est rapporté tel quel.
@@ -213,9 +216,9 @@ Grille d'évaluation d'une opportunité produit [18].
 1. Quel problème ? Un client vire vers un faux placement que la banque n'a pas les moyens de reconnaître au moment du virement.
 2. Pour qui ? L'analyste fraude virement d'une banque.
 3. Quelle taille ? Au moins 500 millions d'euros par an d'escroqueries financières selon le parquet de Paris, sans chiffre fiable propre aux faux placements payés par virement.
-4. Quelles alternatives ? Les listes et le questionnaire de l'AMF pour le grand public, les outils de notation des banques, le fichier national des comptes signalés, la surveillance de marques des sociétés spécialisées. Aucune ne lit le document reçu par le client au moment du virement.
+4. Quelles alternatives ? Les listes et le questionnaire de l'AMF pour le grand public, les outils de notation des banques, le fichier national des comptes signalés, la surveillance de marques des sociétés spécialisées, et les assistants qui jugent un message ou une annonce. Le plus proche est l'outil lancé par Starling Bank en octobre 2025 : le client envoie la photo d'une annonce ou d'un message de vendeur, et un modèle de langage y cherche des signes de fraude [19]. Il vise les fraudes à l'achat, côté client, avec un jugement rendu par le modèle. Ce projet vise les faux placements, côté analyste, avec des constats vérifiés par du code dans les registres officiels et la détection des clones d'acteurs agréés.
 5. Pourquoi ce projet ? Une vérification par le code, datée et sourcée, sur des données publiques, avec un modèle cantonné à l'extraction.
-6. Pourquoi maintenant ? Le devoir d'alerte posé par la jurisprudence, la suspension prévue par le futur règlement européen, et le fichier national des comptes signalés qui laisse de côté les entités pas encore reliées à un IBAN.
+6. Pourquoi maintenant ? Le devoir d'alerte posé par la jurisprudence, déjà applicable ; la suspension prévue par le futur règlement européen, plus lointaine (section 1) ; et le fichier national des comptes signalés qui laisse de côté les entités pas encore reliées à un IBAN.
 7. Comment le mettre entre les mains des utilisateurs ? En v1, une démo publique sur acteurs fictifs et un rapport ; un usage réel supposerait une intégration à l'outil de gestion de cas d'une banque, hors périmètre.
 8. Comment mesurer le succès ? Par les seuils de la section 8.
 9. Qu'est-ce qui est critique ? La qualité de l'extraction sur des documents hostiles, le taux de fausses alertes, et le respect des contraintes juridiques.
@@ -281,3 +284,11 @@ On suppose que le projet a échoué le 31 janvier 2027. Causes probables, et par
 [17] Google, conditions supplémentaires de l'API Gemini, en vigueur le 23 mars 2026, https://ai.google.dev/gemini-api/terms
 
 [18] M. Cagan, « Assessing Product Opportunities », Silicon Valley Product Group, 13 décembre 2006, https://www.svpg.com/assessing-product-opportunities/ (grille des dix questions de la section 10).
+
+[19] Starling Bank, « Starling launches UK-first AI tool to combat scams », 27 octobre 2025, https://www.starlingbank.com/news/scam-intelligence-launch/ ; chiffres de résultats donnés par l'entreprise, non vérifiés.
+
+[20] Évaluation des injections contre les détecteurs d'hameçonnage fondés sur des modèles multimodaux, arXiv 2602.05484, février 2026, https://arxiv.org/abs/2602.05484 ; effet de la configuration d'un modèle sur la détection, arXiv 2603.25056, mars 2026, https://arxiv.org/abs/2603.25056
+
+[21] FinTech Weekly, calendrier de PSD3 et du règlement sur les services de paiement, https://www.fintechweekly.com/magazine/articles/psd3-psr-final-vote-fraud-liability-timeline-2026 (source secondaire) ; Observatoire législatif du Parlement européen, dossier 2023/0209(COD).
+
+[22] Le Mag juridique, « Devoir de vigilance du prestataire de services de paiement : alerter, oui ; enquêter, non ! », https://www.lemag-juridique.com/articles/bancaire-devoir-vigilance-prestataire-services-paiement-alerter-oui-enqueter-non-12270.htm (commentaire ; texte officiel non lu).
