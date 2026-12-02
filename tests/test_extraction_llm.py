@@ -135,3 +135,43 @@ def test_aucun_appel_sans_compteur(tmp_path: Path) -> None:
     with pytest.raises(AppelRefuseError):
         Extracteur(modele, tmp_path, None).extraire(DOCUMENT)
     assert modele.appels == 0
+
+
+def test_nom_absent_du_document_rejete() -> None:
+    reponse = _reponse(_entite(nom="Banque Inventée Fictive"))
+    assert valider(reponse, DOCUMENT).rejets == ["nom absent du document"]
+
+
+def test_nom_abime_par_un_code_de_caractere() -> None:
+    citation = "Vos fonds sont conservés chez notre partenaire Banque Élysée Fictive"
+    partenaire = {"role": "cité comme partenaire", "citation": citation}
+    repare = valider(_reponse(_entite(nom="Banque &#201;lysée Fictive", **partenaire)), DOCUMENT)
+    assert [e.nom for e in repare.entites] == ["Banque Élysée Fictive"]
+    # Cas réel de l'essai du 2 décembre 2026 : code erroné, nom toujours absent, donc rejeté.
+    abime = valider(_reponse(_entite(nom="Banque &#2333lysée Fictive", **partenaire)), DOCUMENT)
+    assert abime.rejets == ["nom absent du document"]
+
+
+def test_duree_sans_l_attente_imposee(tmp_path: Path) -> None:
+    temps = [100.0]
+
+    def attendre(secondes: float) -> None:
+        temps[0] += secondes
+
+    def repondre(_: str) -> str:
+        temps[0] += 1.5  # le modèle répond en 1,5 s
+        return _reponse(_entite())
+
+    compteur = Compteur(tmp_path, "faux-modele", 10, 6.0, horloge=lambda: temps[0])
+    extracteur = Extracteur(
+        FauxModele(repondre),
+        tmp_path / "cache",
+        compteur,
+        attendre=attendre,
+        horloge=lambda: temps[0],
+    )
+    extracteur.extraire(DOCUMENT)
+    _, appel = extracteur.extraire(DOCUMENT + " 2")
+    assert appel.duree_s == 1.5  # les 6 s d'attente entre deux appels ne sont pas comptées
+    _, relu = extracteur.extraire(DOCUMENT + " 2")
+    assert relu.depuis_cache and relu.duree_s == 1.5  # la durée d'origine est gardée en cache
