@@ -16,6 +16,9 @@ dev = [
     "pytest>=8.4",
     "pre-commit>=4.3",
 ]
+llm = [
+    "google-genai>=2.29.0,<2.30",
+]
 
 [build-system]
 requires = ["uv_build>=0.13,<0.14"]
@@ -44,6 +47,11 @@ select = [
 python_version = "3.12"
 strict = true
 files = ["src", "tests"]
+
+# Le client Gemini (groupe « llm ») n'est pas installé en CI : ses imports n'y sont pas vérifiés.
+[[tool.mypy.overrides]]
+module = ["google", "google.*", "httpx"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

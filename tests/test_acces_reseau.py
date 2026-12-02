@@ -14,7 +14,10 @@ from investment_offer_check.reseau import HOTES_FIXES
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "investment_offer_check"
 CLIENT = SRC / "reseau.py"
-MODULES_INTERDITS = ("urllib.request", "requests", "httpx", "http.client")
+# Seule exception : le client Gemini joint l'API du modèle par la bibliothèque de Google.
+CLIENT_MODELE = SRC / "gemini_llm.py"
+PERMIS_AU_CLIENT_MODELE = {"google", "google.genai", "httpx"}
+MODULES_INTERDITS = ("urllib.request", "requests", "httpx", "http.client", "google")
 
 
 def _interdit(nom: str) -> bool:
@@ -45,9 +48,13 @@ def ecarts(chemin: Path) -> list[str]:
 
 
 def test_aucun_module_hors_du_client_n_ouvre_de_connexion() -> None:
-    fichiers = [f for f in sorted(SRC.rglob("*.py")) if f != CLIENT]
+    fichiers = [f for f in sorted(SRC.rglob("*.py")) if f not in (CLIENT, CLIENT_MODELE)]
     trouves = {str(f.relative_to(SRC)): e for f in fichiers if (e := ecarts(f))}
     assert trouves == {}
+
+
+def test_le_client_du_modele_n_utilise_que_la_bibliotheque_de_google() -> None:
+    assert set(ecarts(CLIENT_MODELE)) <= PERMIS_AU_CLIENT_MODELE
 
 
 def test_le_controle_detecte_les_ecarts(tmp_path: Path) -> None:
