@@ -12,7 +12,9 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import io
+import json
 import random
 import sys
 from collections.abc import Iterable
@@ -114,6 +116,21 @@ def ecrire_tirage(lignes: list[tuple[str, str]], sortie: Path) -> None:
         w.writerow(COLONNES_TIRAGE + COLONNES_ANNOTATION)
         for rang, (domaine, date) in enumerate(lignes, start=1):
             w.writerow([rang, domaine, date] + [""] * len(COLONNES_ANNOTATION))
+    ecrire_controle([d for d, _ in lignes], sortie)
+
+
+def chemin_controle(fichier: Path) -> Path:
+    return fichier.with_name(fichier.name + ".controle.json")
+
+
+def _empreinte(domaines: list[str]) -> str:
+    return hashlib.sha256("\n".join(domaines).encode("utf-8")).hexdigest()
+
+
+def ecrire_controle(domaines: list[str], fichier: Path) -> None:
+    """Nombre de lignes et empreinte de l'ordre : un tableur peut tronquer ou trier le fichier."""
+    controle = {"lignes": len(domaines), "empreinte_ordre": _empreinte(domaines)}
+    chemin_controle(fichier).write_text(json.dumps(controle, indent=1) + "\n", encoding="utf-8")
 
 
 @dataclass(frozen=True)
@@ -183,6 +200,17 @@ def etat(fichier: Path, objectif: int) -> Etat:
     if tuple(lecteur.fieldnames or ()) != COLONNES_TIRAGE + COLONNES_ANNOTATION:
         raise AnnotationError("colonnes inattendues")
     lignes = list(lecteur)
+    controle_chemin = chemin_controle(fichier)
+    if not controle_chemin.exists():
+        raise AnnotationError(f"fichier de contrôle absent : {controle_chemin.name}")
+    controle = json.loads(controle_chemin.read_text("utf-8"))
+    if len(lignes) != controle["lignes"]:
+        raise AnnotationError(
+            f"{len(lignes)} lignes au lieu de {controle['lignes']} : fichier tronqué, "
+            "le reprendre depuis une sauvegarde"
+        )
+    if _empreinte([ligne["domaine"] for ligne in lignes]) != controle["empreinte_ordre"]:
+        raise AnnotationError("domaines modifiés ou dans un autre ordre que celui du tirage")
     annotes = identifies = 0
     fin_atteinte = False
     for i, ligne in enumerate(lignes, start=1):
