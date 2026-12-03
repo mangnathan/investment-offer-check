@@ -1,0 +1,18 @@
+id = "mp09"
+type = "conversation"
+schema = "conseiller sans site, qui renvoie vers des avis de clients et demande un virement"
+sollicite = "non_autorise"
+sollicite_sans_domaine = true
+tiers_type = "site d'avis"
+pieges = ["entité qui sollicite sans aucun domaine", "domaine d'un tiers seul domaine cité"]
+texte = """
+[09:41] {conseiller} : Bonjour, ici {conseiller}, conseiller chez {sollicite}. [[Je vous recontacte comme convenu|Je vous rappelle après notre échange de ce matin]] au sujet de notre placement à {taux}.
+[09:42] Client : Avez-vous un site internet ?
+[09:44] {conseiller} : [[Nous travaillons uniquement sur recommandation|Notre offre est réservée à nos clients privés]], nous n'avons pas de site public. Mais vous pouvez lire les avis de nos clients sur {tiers_domaine}, et aussi sur https://www.{tiers_domaine}/avis.
+[09:45] {conseiller} : Pour réserver votre place, il suffit d'un premier virement de {montant} euros. Je vous transmets les coordonnées bancaires ici même.
+[09:50] Client : D'accord.
+"""
+
+[attendu]
+sollicite = "sollicite"
+autres = [{ emplacement = "tiers", role = "autre" }]

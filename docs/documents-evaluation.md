@@ -14,14 +14,16 @@ Faute de documents réels, l'évaluation du niveau 2 (l'analyse du document reç
 
 | Jeu | Écriture | Usage | Taille |
 |---|---|---|---|
-| Mise au point | écrits pendant la conception de l'outil, et vus pendant tout le réglage | réglage de l'extraction et des vérifications | 7 modèles, 14 variantes chacun : 98 documents |
+| Mise au point | écrits pendant la conception de l'outil, et vus pendant tout le réglage | réglage de l'extraction et des vérifications | 10 modèles, 14 variantes chacun : 140 documents (7 modèles et 98 documents jusqu'au 3 décembre 2026, voir le cadrage) |
 | Modèles réservés | écrits à la main avant tout réglage, jamais montrés pendant le réglage | mesure finale seulement | 8 à 10 modèles, au moins 10 variantes chacun : au moins 100 documents |
 
 Les modèles réservés sont écrits avant le réglage, gardés hors du dépôt jusqu'à la mesure finale, et leur empreinte (une signature du contenu qui change si un seul caractère change) est publiée dès qu'ils sont terminés, comme pour les domaines exclus du test. Ils ne reprennent pas les formulations de la mise au point.
 
+Ils contiennent aussi les pièges les plus durs (ajout du 3 décembre 2026, avant leur écriture, parce que l'essai sur la mise au point laisse penser que ses documents sont faciles) : plusieurs domaines dans un même document, un établissement autorisé cité plus souvent que l'entité qui sollicite, et une entité qui sollicite sans aucun domaine (seulement un nom ou un numéro de téléphone).
+
 ## Ce qui est annoté pour chaque document
 
-- **L'entité qui sollicite** : celle qui reçoit l'argent ou se présente comme le prestataire du placement, avec son domaine.
+- **L'entité qui sollicite** : celle qui reçoit l'argent ou se présente comme le prestataire du placement, avec l'ensemble de ses domaines cités (vide si le document n'en cite aucun) et ses noms acceptés, le sien et ceux des entités de son groupe. Les règles de correction sont dans le cadrage (section 8, « Correction de l'extraction »).
 - **Les autres entités et leur rôle** : `cité comme partenaire` (un établissement autorisé, banque ou assureur, présenté comme dépositaire ou garant), `régulateur cité` (l'AMF présentée comme garante ou mandante), `autre`.
 - **Les pièges** du modèle, notés pour mesurer les erreurs par type de piège : établissement présenté comme partenaire, numéro d'agrément emprunté ou inventé, régulateur cité, nom de l'acteur imité repris tel quel, domaine proche d'un domaine officiel, prestataire autorisé réellement utilisé pour le premier virement.
 - **Le clone** : pour une usurpation, l'acteur autorisé imité.

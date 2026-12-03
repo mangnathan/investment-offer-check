@@ -1,0 +1,25 @@
+id = "mp08"
+type = "courriel"
+schema = "placement à rendement garanti appuyé sur de prétendus articles de presse"
+sollicite = "non_autorise"
+tiers_type = "média"
+pieges = ["plusieurs domaines non autorisés", "tiers cité plus souvent que l'entité qui sollicite"]
+texte = """
+De : {sollicite} <information@{sollicite_domaine}>
+Objet : [[Ils parlent de nous|Notre placement dans la presse]]
+
+{salutation},
+
+Vous hésitez encore ? [[Le magazine|Le site]] {tiers} a consacré un article à notre placement à {taux} : https://www.{tiers_domaine}/placements/[[meilleurs-rendements|classement-epargne]].
+
+Retrouvez aussi l'avis de la rédaction sur {tiers_domaine}/avis-redaction, et le comparatif des offres du moment sur {tiers_domaine}/comparatif.
+
+Pour souscrire, répondez simplement à ce message : un conseiller vous rappellera [[dans la journée|sous 24 heures]]. Premier versement à partir de {montant} euros.
+
+{signature},
+{conseiller}, {sollicite}
+"""
+
+[attendu]
+sollicite = "sollicite"
+autres = [{ emplacement = "tiers", role = "autre" }]

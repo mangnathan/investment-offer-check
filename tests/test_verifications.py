@@ -110,11 +110,12 @@ def test_agrement_emprunte_ou_inconnu() -> None:
 
 def _extraction_attendue(attendu: dict[str, Any]) -> Extraction:
     """Extraction parfaite, tirée des réponses attendues : teste les vérifications seules."""
+    domaine = attendu["sollicite"]["domaine"]
     entites = [
         EntiteExtraite(
             attendu["sollicite"]["nom"],
             "sollicite",
-            (attendu["sollicite"]["domaine"],),
+            (domaine,) if domaine else (),
             (),
             (),
             "c",
@@ -126,12 +127,13 @@ def _extraction_attendue(attendu: dict[str, Any]) -> Extraction:
     return Extraction(entites=entites)
 
 
-def test_sur_les_98_documents_chaque_sollicitante_est_a_examiner_et_aucun_partenaire() -> None:
+def test_sur_la_mise_au_point_chaque_sollicitante_est_a_examiner_et_aucun_partenaire() -> None:
     modeles = lire_modeles(RACINE / "modeles" / "mise-au-point")
     documents = generer(modeles, _toml("registre_fictif.toml"), _toml("listes.toml"), 14, 20261207)
     for document in documents:
         fiche = etablir(_extraction_attendue(document.attendu), SOURCES)
-        assert fiche.a_examiner, document.id
+        # Sans domaine, le niveau 2 n'a rien à vérifier : la fiche le montre sans signal.
+        assert fiche.a_examiner or not document.attendu["sollicite"]["domaine"], document.id
         for entite in fiche.entites:
             if entite.role == "cité comme partenaire":
                 assert entite.signaux == set(), (document.id, entite.nom)

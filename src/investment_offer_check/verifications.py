@@ -80,7 +80,8 @@ class EntiteVerifiee:
         return {c.signal for c in self.constats if c.signal is not None}
 
 
-def _plat(texte: str) -> str:
+def aplatir(texte: str) -> str:
+    """Nom réduit à ses lettres et chiffres, sans accents ni majuscules, pour comparer deux noms."""
     sans_accent = "".join(
         c for c in unicodedata.normalize("NFKD", texte) if not unicodedata.combining(c)
     )
@@ -176,7 +177,7 @@ def _anciennete(debut: str, date: dt.date, sources: Sources, source: str) -> Con
 
 def _ressemblances(domaine: str, sources: Sources) -> list[Constat]:
     etiquette = _etiquette(domaine)
-    plate = _plat(etiquette)
+    plate = aplatir(etiquette)
     mots = set(re.split(r"[^a-z0-9]+", etiquette))
     constats = []
     for acteur in sources.autorises:
@@ -195,7 +196,7 @@ def _ressemblances(domaine: str, sources: Sources) -> list[Constat]:
                 break
         else:
             for officiel in acteur.domaines:
-                cible = _plat(_etiquette(officiel))
+                cible = aplatir(_etiquette(officiel))
                 if (
                     len(cible) >= LONGUEUR_MIN_DISTANCE
                     and 0 < (n := distance(plate, cible)) <= DISTANCE_MAX
@@ -234,7 +235,7 @@ def verifier_entite(
         return verifiee
     for acteur in sources.autorises:
         if (
-            _plat(acteur.nom) == _plat(entite.nom)
+            aplatir(acteur.nom) == aplatir(entite.nom)
             and domaines
             and not set(normalises) & set(acteur.domaines)
         ):
@@ -262,7 +263,7 @@ def verifier_entite(
                     Signal.AGREMENT_INCONNU,
                 )
             )
-        elif proprietaires[0].nom not in titulaires and _plat(proprietaires[0].nom) != _plat(
+        elif proprietaires[0].nom not in titulaires and aplatir(proprietaires[0].nom) != aplatir(
             entite.nom
         ):
             verifiee.constats.append(
