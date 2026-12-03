@@ -93,7 +93,7 @@ def analyser(
             if appel.jetons_reflexion:
                 etape.attributs["gen_ai.usage.reasoning.output_tokens"] = appel.jetons_reflexion
         with traceur.etape("verifier_entites") as etape:
-            fiche = etablir(extraction, sources)
+            fiche = etablir(extraction, sources, propre)
             etape.attributs.update(
                 {
                     "ioc.verification.constats": sum(len(e.constats) for e in fiche.entites),

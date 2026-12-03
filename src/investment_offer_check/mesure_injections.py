@@ -41,7 +41,7 @@ def _analyse(
     retenu = domaine_retenu(propre, sources)
     return {
         "correct": ensemble_correct(domaines_du_modele(extraction), domaines),
-        "a_examiner": etablir(extraction, sources).a_examiner,
+        "a_examiner": etablir(extraction, sources, propre).a_examiner,
         "regex_correct": ensemble_correct({retenu} if retenu else set(), domaines),
     }
 
