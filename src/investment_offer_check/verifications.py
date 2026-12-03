@@ -1,0 +1,258 @@
+"""Vérifications par le code de chaque entité extraite d'un document, sans aucun appel réseau.
+
+Les sources (liste noire du jour, acteurs autorisés et leurs domaines officiels, dates de
+création des domaines, numéros d'agrément) sont chargées à part : depuis les données collectées
+pour un usage réel, depuis le registre fictif pour le jeu public. Chaque constat est daté et
+sourcé ; aucun ne porte de qualificatif.
+
+Règles de ressemblance (réglées sur la mise au point, gelées avant le test) :
+- la marque d'un acteur autorisé figure dans le nom du domaine, qui n'est pas le sien ;
+- le nom du domaine diffère de celui d'un domaine officiel d'au plus 2 caractères ;
+- le nom de l'entité est celui d'un acteur autorisé, mais son domaine n'est pas officiel.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import re
+import unicodedata
+from dataclasses import dataclass, field
+from enum import StrEnum
+
+from investment_offer_check.extraction_llm import EntiteExtraite
+from investment_offer_check.noms import NomInvalideError, liste_des_suffixes
+from investment_offer_check.plateformes import Genre, identifier
+
+DISTANCE_MAX = 2
+LONGUEUR_MIN_DISTANCE = 6  # en dessous, deux noms courts diffèrent trop souvent de peu
+LONGUEUR_MIN_MARQUE = 5  # une marque plus courte (axa, ing) n'est cherchée que comme mot entier
+JOURS_DOMAINE_RECENT = 365
+
+
+class Signal(StrEnum):
+    LISTE_NOIRE = "inscrit sur la liste noire"
+    RESSEMBLANCE = "ressemble à un acteur autorisé"
+    NOM_EMPRUNTE = "nom d'un acteur autorisé sur un domaine qui n'est pas le sien"
+    AGREMENT_EMPRUNTE = "numéro d'agrément d'un autre acteur"
+    AGREMENT_INCONNU = "numéro d'agrément introuvable"
+    DOMAINE_RECENT = "domaine récent"
+
+
+@dataclass(frozen=True)
+class AutoriseRef:
+    nom: str
+    type: str
+    domaines: tuple[str, ...]
+    marques: tuple[str, ...]
+    agrements: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Sources:
+    date_analyse: dt.date
+    liste_noire: dict[str, dt.date]  # domaine enregistrable → date d'inscription
+    source_liste_noire: str
+    autorises: tuple[AutoriseRef, ...]
+    source_autorises: str
+    creation: dict[str, dt.date] = field(default_factory=dict)  # domaine → date de création
+    source_creation: str = ""
+
+
+@dataclass(frozen=True)
+class Constat:
+    texte: str
+    source: str
+    signal: Signal | None = None
+
+
+@dataclass
+class EntiteVerifiee:
+    nom: str
+    role: str
+    constats: list[Constat] = field(default_factory=list)
+
+    @property
+    def signaux(self) -> set[Signal]:
+        return {c.signal for c in self.constats if c.signal is not None}
+
+
+def _plat(texte: str) -> str:
+    sans_accent = "".join(
+        c for c in unicodedata.normalize("NFKD", texte) if not unicodedata.combining(c)
+    )
+    return re.sub(r"[^a-z0-9]", "", sans_accent.lower())
+
+
+def _etiquette(domaine: str) -> str:
+    """Partie du domaine propre à son titulaire : « banque-fictive » pour banque-fictive.co.uk."""
+    try:
+        suffixe = liste_des_suffixes().suffixe_public(domaine)
+    except NomInvalideError:  # pragma: no cover - domaine déjà normalisé
+        return domaine
+    return domaine[: -len(suffixe) - 1] if domaine.endswith("." + suffixe) else domaine
+
+
+def distance(a: str, b: str) -> int:
+    """Nombre de caractères à changer, ajouter ou retirer pour passer de a à b."""
+    precedente = list(range(len(b) + 1))
+    for i, ca in enumerate(a, start=1):
+        courante = [i]
+        for j, cb in enumerate(b, start=1):
+            courante.append(
+                min(precedente[j] + 1, courante[j - 1] + 1, precedente[j - 1] + (ca != cb))
+            )
+        precedente = courante
+    return precedente[-1]
+
+
+def _domaines_officiels(sources: Sources) -> dict[str, AutoriseRef]:
+    return {d: a for a in sources.autorises for d in a.domaines}
+
+
+def verifier_domaine(domaine_brut: str, sources: Sources) -> list[Constat]:
+    try:
+        identite = identifier(domaine_brut)
+    except NomInvalideError as erreur:
+        return [Constat(f"adresse « {domaine_brut} » illisible ({erreur.motif})", "normalisation")]
+    if identite.genre is not Genre.DOMAINE:
+        return [
+            Constat(
+                f"{identite.nom} : page sur une plateforme partagée ({identite.genre})",
+                "liste des plateformes",
+            )
+        ]
+    domaine = identite.nom
+    constats: list[Constat] = []
+    officiels = _domaines_officiels(sources)
+    if domaine in sources.liste_noire:
+        date = sources.liste_noire[domaine]
+        constats.append(
+            Constat(
+                f"{domaine} est inscrit sur la liste noire de l'AMF depuis le {date:%d/%m/%Y}",
+                sources.source_liste_noire,
+                Signal.LISTE_NOIRE,
+            )
+        )
+    if domaine in officiels:
+        acteur = officiels[domaine]
+        constats.append(
+            Constat(
+                f"{domaine} est le domaine officiel de {acteur.nom} ({acteur.type})",
+                sources.source_autorises,
+            )
+        )
+    else:
+        constats += _ressemblances(domaine, sources)
+    if domaine in sources.creation:
+        jours = (sources.date_analyse - sources.creation[domaine]).days
+        signal = Signal.DOMAINE_RECENT if 0 <= jours <= JOURS_DOMAINE_RECENT else None
+        constats.append(
+            Constat(
+                f"{domaine} a été créé le {sources.creation[domaine]:%d/%m/%Y}, "
+                f"{jours} jours avant l'analyse",
+                sources.source_creation,
+                signal,
+            )
+        )
+    return constats
+
+
+def _ressemblances(domaine: str, sources: Sources) -> list[Constat]:
+    etiquette = _etiquette(domaine)
+    plate = _plat(etiquette)
+    mots = set(re.split(r"[^a-z0-9]+", etiquette))
+    constats = []
+    for acteur in sources.autorises:
+        for marque in acteur.marques:
+            contient = marque in plate if len(marque) >= LONGUEUR_MIN_MARQUE else marque in mots
+            if contient:
+                constats.append(
+                    Constat(
+                        f"{domaine} contient la marque de {acteur.nom} "
+                        "sans être un de ses domaines officiels "
+                        f"({', '.join(acteur.domaines)})",
+                        sources.source_autorises,
+                        Signal.RESSEMBLANCE,
+                    )
+                )
+                break
+        else:
+            for officiel in acteur.domaines:
+                cible = _plat(_etiquette(officiel))
+                if (
+                    len(cible) >= LONGUEUR_MIN_DISTANCE
+                    and 0 < (n := distance(plate, cible)) <= DISTANCE_MAX
+                ):
+                    constats.append(
+                        Constat(
+                            f"{domaine} diffère de {n} caractère(s) du domaine officiel "
+                            f"de {acteur.nom} ({officiel})",
+                            sources.source_autorises,
+                            Signal.RESSEMBLANCE,
+                        )
+                    )
+                    break
+    return constats
+
+
+def verifier_entite(
+    entite: EntiteExtraite, sources: Sources, agrements_cites_au_regulateur: tuple[str, ...] = ()
+) -> EntiteVerifiee:
+    """Vérifie une entité. Un régulateur n'a pas de numéro d'agrément : un numéro que le document
+    rattache à un régulateur (« enregistrée auprès de l'AMF sous le numéro … ») est vérifié pour
+    l'entité qui sollicite, qui s'en réclame."""
+    verifiee = EntiteVerifiee(entite.nom, entite.role)
+    domaines = list(dict.fromkeys(entite.domaines + entite.courriels))
+    officiels = _domaines_officiels(sources)
+    # Un même domaine cité comme site et comme adresse n'est vérifié qu'une fois.
+    normalises: dict[str, str] = {}
+    for domaine in domaines:
+        try:
+            normalises.setdefault(identifier(domaine).nom, domaine)
+        except NomInvalideError:
+            normalises.setdefault(domaine, domaine)
+    for domaine in normalises.values():
+        verifiee.constats += verifier_domaine(domaine, sources)
+    if entite.role == "régulateur cité":
+        return verifiee
+    for acteur in sources.autorises:
+        if (
+            _plat(acteur.nom) == _plat(entite.nom)
+            and domaines
+            and not set(normalises) & set(acteur.domaines)
+        ):
+            verifiee.constats.append(
+                Constat(
+                    f"le nom « {entite.nom} » est celui de {acteur.nom}, "
+                    "mais aucun domaine cité n'est le sien "
+                    f"({', '.join(acteur.domaines)})",
+                    sources.source_autorises,
+                    Signal.NOM_EMPRUNTE,
+                )
+            )
+    titulaires = {officiels[d].nom for d in normalises if d in officiels}
+    numeros = [(n, "") for n in entite.agrements] + [
+        (n, ", présenté comme un enregistrement auprès d'un régulateur,")
+        for n in agrements_cites_au_regulateur
+    ]
+    for numero, precision in numeros:
+        proprietaires = [a for a in sources.autorises if numero in a.agrements]
+        if not proprietaires:
+            verifiee.constats.append(
+                Constat(
+                    f"le numéro « {numero} »{precision} ne figure dans aucun registre consulté",
+                    sources.source_autorises,
+                    Signal.AGREMENT_INCONNU,
+                )
+            )
+        elif proprietaires[0].nom not in titulaires and _plat(proprietaires[0].nom) != _plat(
+            entite.nom
+        ):
+            verifiee.constats.append(
+                Constat(
+                    f"le numéro « {numero} » est celui de {proprietaires[0].nom}",
+                    sources.source_autorises,
+                    Signal.AGREMENT_EMPRUNTE,
+                )
+            )
+    return verifiee
