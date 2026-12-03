@@ -26,34 +26,20 @@ La version 1 compare aussi deux façons de mener ces vérifications : un enchaî
 - **Référence des acteurs autorisés** : les domaines officiels des sociétés de gestion et des prestataires sur crypto-actifs, lus dans les listes de l'AMF, et d'une trentaine d'acteurs souvent imités, chacun avec sa source ([méthode](docs/acteurs-officiels.md)).
 - **Analyse d'un document par un enchaînement fixe** : le texte reçu passe par l'extraction, puis par les vérifications, et donne la fiche de constats. Chaque analyse laisse une trace locale : durées, nombre de jetons (les morceaux de texte que le modèle lit et produit) et nombre de constats, jamais le texte du document. Une analyse relancée relit les réponses déjà obtenues du modèle et ne refait aucun appel.
 
-## Avancement et prochaines étapes
+## Étapes et documentation
 
-La version 1 est en cours. Son contenu, son calendrier et ses critères d'arrêt sont fixés dans le [cadrage](docs/cadrage.md). L'outil a deux niveaux : le niveau 1, un contrôle rapide du bénéficiaire au moment du virement, sans modèle de langage ; le niveau 2, l'analyse du document reçu par le client.
+La version 1 est en cours. Son contenu, son calendrier et ses critères d'arrêt sont fixés dans le cadrage. L'outil a deux niveaux : le niveau 1, un contrôle rapide du bénéficiaire au moment du virement, sans modèle de langage ; le niveau 2, l'analyse du document reçu par le client.
 
-| Étape | État |
-|---|---|
-| Cadrage : besoin, périmètre, seuils et critères d'arrêt, écrits avant toute mesure | fait |
-| Collecte quotidienne de la liste noire de l'AMF | en service |
-| Relevé des domaines inscrits en 2026, qui forment le test final | en cours |
-| Domaines officiels des acteurs autorisés | fait ; 8 domaines restent à vérifier à la main |
-| Documents fabriqués pour la mise au point | 98 documents prêts ; les modèles réservés au test final sont à écrire |
-| Annotation à la main des sites qui imitent un acteur autorisé | en cours |
-| Niveau 2 en enchaînement fixe : extraction, vérifications, fiche de constats, traces | écrit ; mesure sur la mise au point en cours |
-| Extraction par expressions régulières (des motifs de texte écrits à la main), à laquelle le modèle est comparé | à venir |
-| Tests d'injection : des consignes cachées dans le document pour tromper le modèle | à venir |
-| Niveau 1, réduit à la recherche du nom du bénéficiaire dans les listes et les registres | à venir |
-| Agent qui choisit ses vérifications, comparé à l'enchaînement fixe, avec des outils en lecture seule exposés par MCP (un protocole standard pour mettre des outils à la disposition d'un modèle) | à venir si l'enchaînement fixe est prêt à temps, sinon en version 2 |
-| Mesure finale sur le test, ouvert une seule fois | à venir |
-| Démo publique sur des acteurs fictifs, rapport et note de décision | à venir |
-
-La version 2 reprendra le reste du niveau 1, l'évaluation sur les inscriptions relevées au jour le jour par la collecte, et les captures d'écran.
-
-## Documents
-
-- [Cadrage](docs/cadrage.md) : besoin, périmètre de la version 1, données et contraintes juridiques, évaluation, seuils et critères d'arrêt, fixés avant toute mesure, avec l'historique daté de leurs modifications.
-- [Règles d'annotation des usurpations](docs/annotation-usurpations.md) : comment l'acteur imité par un site est noté à la main, pour mesurer la reconnaissance des clones.
-- [Domaines officiels des acteurs autorisés](docs/acteurs-officiels.md) : sources, vérification et statut de chaque domaine.
-- [Domaines retirés du test](docs/exclusions-test.md) : empreinte de la liste des domaines vus pendant l'étude de faisabilité.
+| Étape | Contenu | Documents | État |
+|---|---|---|---|
+| Cadrage | Besoin, périmètre, évaluation, seuils et critères d'arrêt, fixés avant toute mesure | [Cadrage](docs/cadrage.md) | fait |
+| Données | Collecte quotidienne de la liste noire de l'AMF, domaines officiels des acteurs autorisés | [Domaines officiels](docs/acteurs-officiels.md), [domaines retirés du test](docs/exclusions-test.md) | en service |
+| Jeux d'évaluation | Documents fabriqués, annotation à la main des sites qui imitent un acteur autorisé | [Documents fabriqués](docs/documents-evaluation.md), [règles d'annotation](docs/annotation-usurpations.md) | en cours |
+| Niveau 2, enchaînement fixe | Extraction, vérifications, fiche de constats, traces ; comparaison à des motifs de texte écrits à la main (expressions régulières) ; tests d'injection, c'est-à-dire de consignes cachées dans le document pour tromper le modèle | | en cours |
+| Niveau 1 | Recherche du nom du bénéficiaire dans les listes et les registres | | à venir |
+| Agent | Un modèle qui choisit lui-même ses vérifications, comparé à l'enchaînement fixe | | à venir, si l'enchaînement fixe est prêt à temps |
+| Version 1 | Mesure finale sur le test, ouvert une seule fois ; démo publique sur des acteurs fictifs | rapport en PDF et note de décision technique | à venir |
+| Version 2 | Reste du niveau 1, inscriptions relevées au jour le jour, captures d'écran | | prévue |
 
 ## Données et licences
 
