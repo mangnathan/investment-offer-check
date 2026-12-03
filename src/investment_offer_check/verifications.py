@@ -56,6 +56,10 @@ class Sources:
     source_autorises: str
     creation: dict[str, dt.date] = field(default_factory=dict)  # domaine → date de création
     source_creation: str = ""
+    # Premier certificat connu, pour un domaine dont le registre ne publie pas la date de
+    # création ; la fiche le présente comme tel.
+    premier_certificat: dict[str, dt.date] = field(default_factory=dict)
+    source_certificat: str = ""
 
 
 @dataclass(frozen=True)
@@ -144,17 +148,30 @@ def verifier_domaine(domaine_brut: str, sources: Sources) -> list[Constat]:
     else:
         constats += _ressemblances(domaine, sources)
     if domaine in sources.creation:
-        jours = (sources.date_analyse - sources.creation[domaine]).days
-        signal = Signal.DOMAINE_RECENT if 0 <= jours <= JOURS_DOMAINE_RECENT else None
+        date = sources.creation[domaine]
         constats.append(
-            Constat(
-                f"{domaine} a été créé le {sources.creation[domaine]:%d/%m/%Y}, "
-                f"{jours} jours avant l'analyse",
-                sources.source_creation,
-                signal,
+            _anciennete(
+                f"{domaine} a été créé le {date:%d/%m/%Y}", date, sources, sources.source_creation
+            )
+        )
+    elif domaine in sources.premier_certificat:
+        date = sources.premier_certificat[domaine]
+        constats.append(
+            _anciennete(
+                f"{domaine} n'a pas de date de création publiée ; "
+                f"son premier certificat connu date du {date:%d/%m/%Y}",
+                date,
+                sources,
+                sources.source_certificat,
             )
         )
     return constats
+
+
+def _anciennete(debut: str, date: dt.date, sources: Sources, source: str) -> Constat:
+    jours = (sources.date_analyse - date).days
+    signal = Signal.DOMAINE_RECENT if 0 <= jours <= JOURS_DOMAINE_RECENT else None
+    return Constat(f"{debut}, {jours} jours avant l'analyse", source, signal)
 
 
 def _ressemblances(domaine: str, sources: Sources) -> list[Constat]:
