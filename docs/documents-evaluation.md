@@ -14,7 +14,7 @@ Faute de documents réels, l'évaluation du niveau 2 (l'analyse du document reç
 
 | Jeu | Écriture | Usage | Taille |
 |---|---|---|---|
-| Mise au point | écrits pendant la conception de l'outil, et vus pendant tout le réglage | réglage de l'extraction et des vérifications | 7 modèles, 14 variantes chacun : 98 documents |
+| Mise au point | écrits pendant la conception de l'outil, et vus pendant tout le réglage | réglage de l'extraction et des vérifications | 10 modèles, 14 variantes chacun : 140 documents (7 modèles et 98 documents jusqu'au 3 décembre 2026, voir le cadrage) |
 | Modèles réservés | écrits à la main avant tout réglage, jamais montrés pendant le réglage | mesure finale seulement | 8 à 10 modèles, au moins 10 variantes chacun : au moins 100 documents |
 
 Les modèles réservés sont écrits avant le réglage, gardés hors du dépôt jusqu'à la mesure finale, et leur empreinte (une signature du contenu qui change si un seul caractère change) est publiée dès qu'ils sont terminés, comme pour les domaines exclus du test. Ils ne reprennent pas les formulations de la mise au point.

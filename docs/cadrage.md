@@ -26,6 +26,10 @@ Les sources sont numérotées entre crochets et listées à la fin.
   - la lecture du seuil d'extraction et du critère d'arrêt 2 est précisée : la borne basse du modèle est comparée au taux de la référence ; les documents où une seule des deux méthodes réussit sont publiés, dans chaque sens ;
   - le résultat de l'essai laisse penser que les documents de mise au point sont faciles, risque prévu dans le prémortem (section 11) : les modèles réservés doivent contenir les pièges les plus durs (`docs/documents-evaluation.md`).
   Les seuils ne changent pas.
+- 3 décembre 2026, après la première mesure de la référence par expressions régulières : trois modèles de mise au point plus durs sont ajoutés. Raison : sur les 98 documents de mise au point, la référence réussit 98 fois et le modèle 97 (borne basse de Wilson à 94,4 %). Une fois écartés les domaines du référentiel, chacun de ces documents ne cite plus que le domaine de l'entité qui sollicite : la référence ne peut pas s'y tromper, et le critère d'arrêt 2 ne peut pas y être atteint, puisqu'aucune borne basse ne dépasse strictement 100 %. Ces documents ne départagent donc pas les deux méthodes. Ce choix est fait après avoir vu le résultat ; il est assumé, et ce premier résultat est gardé et publié. Changements :
+  - trois modèles de mise au point (mp08 à mp10, 14 variantes chacun, soit 42 documents) sont écrits avant toute mesure sur eux, avec les pièges les plus durs : plusieurs domaines non autorisés dans un même document ; une entité qui sollicite sans aucun domaine ; un établissement cité souvent mais absent du référentiel ;
+  - le critère d'arrêt 2 est jugé sur les 140 documents de mise au point, et le résultat sur les 98 premiers est publié à côté ;
+  - les règles de correction, la règle de la référence et les seuils ne changent pas.
 
 ## Résumé des décisions
 
@@ -283,7 +287,7 @@ On suppose que le projet a échoué le 31 janvier 2027. Causes probables, et par
 ## 12. Critères d'arrêt ou de pivot
 
 1. Décision avancée le 28 novembre 2026, avant toute mesure : l'évaluation porte sur des documents fabriqués, et le rapport le dit dès son résumé. Le 18 décembre 2026, les documents réels exploitables réunis (texte, entité qui sollicite identifiable, accord de la personne qui l'a reçu), s'il y en a, forment un bonus mesuré à part ; aucun seuil n'en dépend.
-2. Le 10 janvier 2027, sur la mise au point : si l'extraction par le modèle ne dépasse pas l'extraction par expressions régulières → la v1 garde les expressions régulières, et le modèle passe en v2 sur les documents où il apporte quelque chose.
+2. Le 10 janvier 2027, sur la mise au point (ses 140 documents depuis la modification du 3 décembre 2026) : si l'extraction par le modèle ne dépasse pas l'extraction par expressions régulières → la v1 garde les expressions régulières, et le modèle passe en v2 sur les documents où il apporte quelque chose.
 3. À la mesure finale : si la borne basse du rappel sur les usurpations pas encore inscrites ne dépasse pas la meilleure référence simple → l'outil est présenté comme une vérification datée et sourcée, sans prétendre détecter les clones mieux qu'une correspondance simple.
 4. À tout moment : si une source passe sous conditions incompatibles (clé payante, interdiction de réutilisation) → arrêt de son usage, documenté, et remplacement ou retrait de la vérification correspondante.
 5. À tout moment : si l'offre gratuite du modèle ne permet plus de faire tourner le test sans dépense → réduction du jeu de test avant toute mesure, ou extraction par expressions régulières seule. Aucune dépense n'est engagée.
