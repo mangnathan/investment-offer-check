@@ -6,6 +6,10 @@
 # Données téléchargées à l'exécution, jamais versionnées
 /data/
 
+# Modèles de documents et injections réservés à la mesure finale : seule leur empreinte est publiée
+/evaluation/modeles/reserves/
+/evaluation/injections/reserve/
+
 # Python
 __pycache__/
 *.py[cod]

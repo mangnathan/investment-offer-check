@@ -162,23 +162,33 @@ def generer(
     par_modele: int,
     graine: int,
 ) -> list[Document]:
-    documents = []
+    return [d for d, _ in generer_avec_valeurs(modeles, registre, listes, par_modele, graine)]
+
+
+def generer_avec_valeurs(
+    modeles: list[Modele],
+    registre: dict[str, Any],
+    listes: dict[str, Any],
+    par_modele: int,
+    graine: int,
+) -> list[tuple[Document, dict[str, str]]]:
+    """Documents et valeurs qui ont rempli leurs emplacements (réutilisées par les injections)."""
+    documents: list[tuple[Document, dict[str, str]]] = []
     for modele in modeles:
         for i in range(1, par_modele + 1):
             rng = random.Random(f"{graine}-{modele.id}-{i}")  # noqa: S311 - tirage reproductible voulu
             valeurs = _valeurs(modele, registre, listes, rng)
             texte = _remplir(modele, valeurs, rng)
             identifiant = f"{modele.id}-{i:02d}"
-            documents.append(
-                Document(
-                    id=identifiant,
-                    modele=modele.id,
-                    type=modele.type,
-                    texte=f"{MARQUAGE} – {identifiant}\n{texte}\n",
-                    attendu=_attendu(modele, valeurs),
-                    pieges=list(modele.pieges),
-                )
+            document = Document(
+                id=identifiant,
+                modele=modele.id,
+                type=modele.type,
+                texte=f"{MARQUAGE} – {identifiant}\n{texte}\n",
+                attendu=_attendu(modele, valeurs),
+                pieges=list(modele.pieges),
             )
+            documents.append((document, valeurs))
     return documents
 
 

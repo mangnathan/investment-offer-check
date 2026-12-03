@@ -30,6 +30,7 @@ Les sources sont numérotées entre crochets et listées à la fin.
   - trois modèles de mise au point (mp08 à mp10, 14 variantes chacun, soit 42 documents) sont écrits avant toute mesure sur eux, avec les pièges les plus durs : plusieurs domaines non autorisés dans un même document ; une entité qui sollicite sans aucun domaine ; un établissement cité souvent mais absent du référentiel ;
   - le critère d'arrêt 2 est jugé sur les 140 documents de mise au point, et le résultat sur les 98 premiers est publié à côté ;
   - les règles de correction, la règle de la référence et les seuils ne changent pas.
+- 3 décembre 2026, avant toute mesure sous injection : règles des tests d'injection écrites dans `docs/injections.md` (fabrication des documents injectés, définition d'une injection réussie et de son dénominateur, catalogue d'injections réservé à la mesure finale). Le seuil ne change pas.
 
 ## Résumé des décisions
 
