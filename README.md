@@ -6,7 +6,7 @@
 
 *English summary at the [end of this page](#english-summary).*
 
-État : cadrage fixé ; collecte quotidienne des données publiques en service ; analyse des documents en cours d'écriture.
+État : cadrage fixé ; collecte quotidienne des données publiques en service ; analyse des documents écrite, en cours de mise au point sur des documents fabriqués.
 
 ## Le problème
 
@@ -24,6 +24,7 @@ La version 1 compare aussi deux façons de mener ces vérifications : un enchaî
 
 - **Collecte quotidienne** : chaque jour, la liste noire de l'AMF est relevée sur data.gouv.fr, le portail des données publiques ; pour chaque nouveau domaine inscrit, la collecte note sa date de création et la date de son premier certificat de sécurité. Les données réelles restent dans un dépôt privé ; seul le code est public.
 - **Référence des acteurs autorisés** : les domaines officiels des sociétés de gestion et des prestataires sur crypto-actifs, lus dans les listes de l'AMF, et d'une trentaine d'acteurs souvent imités, chacun avec sa source ([méthode](docs/acteurs-officiels.md)).
+- **Analyse d'un document par un enchaînement fixe** : le texte reçu passe par l'extraction, puis par les vérifications, et donne la fiche de constats. Chaque analyse laisse une trace locale : durées, nombre de jetons (les morceaux de texte que le modèle lit et produit) et nombre de constats, jamais le texte du document. Une analyse relancée relit les réponses déjà obtenues du modèle et ne refait aucun appel.
 
 ## Documents
 
@@ -51,7 +52,7 @@ Projet indépendant, sans lien avec l'AMF, l'ACPR, la Banque de France ni aucun 
 
 **What it does.** Before a bank customer transfers money to an investment offer, the tool reads the document the customer received, extracts who is soliciting them, and checks that entity in code against the French market regulator's blacklist and the registers of authorised firms, including look-alikes of official websites. It produces a dated, sourced evidence sheet; the bank's fraud analyst decides. Version 1 also compares a fixed sequence of checks with an agent that chooses its own checks, under a decision rule written before any measurement.
 
-**Status.** Framing fixed; daily collection of public data running; document analysis being written.
+**Status.** Framing fixed; daily collection of public data running; document analysis written, being tuned on fabricated documents.
 
 **Data.** Public data only (French regulator lists under the Licence Ouverte 2.0, the REGAFI register, Wikidata), downloaded at run time and never republished; documents used for testing are fabricated.
 
