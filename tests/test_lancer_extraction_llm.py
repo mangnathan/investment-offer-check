@@ -50,5 +50,7 @@ def test_relance_hors_ligne_depuis_le_cache(
     sortie = capsys.readouterr().out
     assert sortie.startswith("1 documents traités sur 2, 0 appels au modèle, 0 sans entité")
     assert "arrêt" in sortie
-    resultats = (donnees / "mesures" / "extraction-jeu-faux-modele.jsonl").read_text("utf-8")
+    resultats = (donnees / "mesures" / "extraction-jeu-faux-modele-consignes2.jsonl").read_text(
+        "utf-8"
+    )
     assert MARQUAGE not in resultats and "Autre version" not in resultats  # jamais le texte

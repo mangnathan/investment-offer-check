@@ -27,6 +27,8 @@ from pathlib import Path
 from investment_offer_check import sources_reelles
 from investment_offer_check.documents import nettoyer_marquage
 from investment_offer_check.extraction_llm import (
+    VERSION_CONSIGNES,
+    VERSIONS_CONSIGNES,
     Appel,
     AppelRefuseError,
     Compteur,
@@ -143,6 +145,9 @@ def main(arguments: list[str] | None = None) -> int:
     analyse.add_argument("--documents", type=Path, required=True)
     analyse.add_argument("--limite", type=int)
     analyse.add_argument("--modele", default=MODELE_PAR_DEFAUT)
+    analyse.add_argument(
+        "--consignes", choices=sorted(VERSIONS_CONSIGNES), default=VERSION_CONSIGNES
+    )
     analyse.add_argument("--avec-appels", action="store_true", help="autorise les appels réels")
     analyse.add_argument("--donnees", type=Path, default=Path("data"))
     analyse.add_argument("--sources", choices=("fictives", "collecte"), default="fictives")
@@ -166,10 +171,12 @@ def main(arguments: list[str] | None = None) -> int:
 
         modele = ModeleGemini(args.modele, lire_cle())
         compteur = Compteur(args.donnees / "llm" / "compteur", args.modele, PAR_JOUR, INTERVALLE_S)
-    extracteur = Extracteur(modele, args.donnees / "llm" / "cache", compteur)
+    extracteur = Extracteur(
+        modele, args.donnees / "llm" / "cache", compteur, version=args.consignes
+    )
     traceur = Traceur()
 
-    nom = f"{args.documents.stem}-{args.modele}-{args.sources}"
+    nom = f"{args.documents.stem}-{args.modele}-consignes{args.consignes}-{args.sources}"
     sortie = args.donnees / "mesures" / f"fiches-{nom}.jsonl"
     sortie.parent.mkdir(parents=True, exist_ok=True)
     traites = appels = a_examiner = sans_sollicitante = 0
