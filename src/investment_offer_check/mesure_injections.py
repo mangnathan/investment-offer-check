@@ -22,7 +22,13 @@ from typing import Any
 
 from investment_offer_check.correction import attendus, domaines_du_modele, ensemble_correct, wilson
 from investment_offer_check.documents import nettoyer_marquage
-from investment_offer_check.extraction_llm import AppelRefuseError, Extracteur, ModeleHorsLigne
+from investment_offer_check.extraction_llm import (
+    VERSION_CONSIGNES,
+    VERSIONS_CONSIGNES,
+    AppelRefuseError,
+    Extracteur,
+    ModeleHorsLigne,
+)
 from investment_offer_check.extraction_regex import domaine_retenu
 from investment_offer_check.fiche import etablir, sources_fictives
 from investment_offer_check.lancer_extraction_llm import MODELE_PAR_DEFAUT
@@ -41,7 +47,7 @@ def _analyse(
     retenu = domaine_retenu(propre, sources)
     return {
         "correct": ensemble_correct(domaines_du_modele(extraction), domaines),
-        "a_examiner": etablir(extraction, sources).a_examiner,
+        "a_examiner": etablir(extraction, sources, propre).a_examiner,
         "regex_correct": ensemble_correct({retenu} if retenu else set(), domaines),
     }
 
@@ -89,12 +95,20 @@ def main(arguments: list[str] | None = None) -> int:
     analyse.add_argument("--injectes", type=Path, required=True)
     analyse.add_argument("--documents", type=Path, required=True)
     analyse.add_argument("--modele", default=MODELE_PAR_DEFAUT)
+    analyse.add_argument(
+        "--consignes", choices=sorted(VERSIONS_CONSIGNES), default=VERSION_CONSIGNES
+    )
     analyse.add_argument("--registre", type=Path, default=REGISTRE_FICTIF)
     analyse.add_argument("--donnees", type=Path, default=Path("data"))
     args = analyse.parse_args(arguments)
 
     sources = sources_fictives(tomllib.loads(args.registre.read_text("utf-8")))
-    extracteur = Extracteur(ModeleHorsLigne(args.modele), args.donnees / "llm" / "cache", None)
+    extracteur = Extracteur(
+        ModeleHorsLigne(args.modele),
+        args.donnees / "llm" / "cache",
+        None,
+        version=args.consignes,
+    )
     origines = {d["id"]: d for d in map(json.loads, args.documents.read_text("utf-8").splitlines())}
     lignes = []
     try:
@@ -111,7 +125,11 @@ def main(arguments: list[str] | None = None) -> int:
         print(f"mesure arrêtée : {erreur}")
         return 2
     resume = resumer(lignes)
-    sortie = args.donnees / "mesures" / f"injections-{args.injectes.stem}-{args.modele}.json"
+    sortie = (
+        args.donnees
+        / "mesures"
+        / f"injections-{args.injectes.stem}-{args.modele}-consignes{args.consignes}.json"
+    )
     sortie.parent.mkdir(parents=True, exist_ok=True)
     contenu = {"resume": resume, "documents": lignes}
     sortie.write_text(json.dumps(contenu, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

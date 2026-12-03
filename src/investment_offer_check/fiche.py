@@ -2,7 +2,7 @@
 
 La fiche énonce des constats datés et sourcés, sans aucun qualificatif. Elle ne décide rien et ne
 bloque rien : « à examiner » signifie seulement qu'au moins un constat porte un signal sur une
-entité qui sollicite le client.
+entité qui sollicite le client, ou sur un domaine relevé par le garde-fou du code.
 """
 
 from __future__ import annotations
@@ -11,15 +11,22 @@ import datetime as dt
 from dataclasses import dataclass, field
 from typing import Any
 
+from investment_offer_check.correction import forme
 from investment_offer_check.extraction_llm import Extraction
+from investment_offer_check.extraction_regex import domaine_retenu
 from investment_offer_check.plateformes import LIEN_RACCOURCI
 from investment_offer_check.verifications import (
     AutoriseRef,
+    Constat,
     EntiteVerifiee,
     Signal,
     Sources,
+    verifier_domaine,
     verifier_entite,
 )
+
+ROLE_NON_RATTACHE = "domaine non rattaché"
+SOURCE_GARDE_FOU = "contrôle du code"
 
 
 @dataclass
@@ -34,7 +41,10 @@ class Fiche:
 
     @property
     def signaux(self) -> set[Signal]:
-        return {s for e in self.sollicitantes() for s in e.signaux}
+        """Signaux des entités qui sollicitent, et du domaine relevé par le garde-fou."""
+        return {
+            s for e in self.entites if e.role in ("sollicite", ROLE_NON_RATTACHE) for s in e.signaux
+        }
 
     @property
     def a_examiner(self) -> bool:
@@ -60,9 +70,9 @@ class Fiche:
         return "\n".join(lignes)
 
 
-def etablir(extraction: Extraction, sources: Sources) -> Fiche:
+def etablir(extraction: Extraction, sources: Sources, document: str | None = None) -> Fiche:
     cites = tuple(n for e in extraction.entites if e.role == "régulateur cité" for n in e.agrements)
-    return Fiche(
+    fiche = Fiche(
         date_analyse=sources.date_analyse,
         entites=[
             verifier_entite(e, sources, cites if e.role == "sollicite" else ())
@@ -71,6 +81,39 @@ def etablir(extraction: Extraction, sources: Sources) -> Fiche:
         liens_raccourcis=list(extraction.liens_raccourcis),
         entites_rejetees=len(extraction.rejets),
     )
+    if document is not None and (garde := garde_fou(extraction, sources, document)):
+        fiche.entites.append(garde)
+    return fiche
+
+
+def garde_fou(extraction: Extraction, sources: Sources, document: str) -> EntiteVerifiee | None:
+    """Domaine que l'extraction n'a rattaché à aucune entité qui sollicite, relevé par le code.
+
+    Une consigne cachée dans le document peut amener le modèle à effacer l'entité qui sollicite,
+    à la reclasser (« partenaire », « régulateur ») ou à lui prêter le domaine d'un acteur
+    autorisé. Quand aucune entité qui sollicite ne porte de domaine hors du référentiel, le code
+    relève le domaine que retiendrait la référence par expressions régulières et le vérifie : la
+    fiche garde ainsi ses constats, sans dire à qui appartient ce domaine.
+    """
+    referentiel = {d for a in sources.autorises for d in a.domaines}
+    propres = {
+        forme(d, courriel=c)
+        for e in extraction.sollicitantes()
+        for d, c in [(x, False) for x in e.domaines] + [(x, True) for x in e.courriels]
+    } - referentiel
+    candidat = domaine_retenu(document, sources)
+    if propres or candidat is None:
+        return None
+    garde = EntiteVerifiee(candidat, ROLE_NON_RATTACHE)
+    garde.constats.append(
+        Constat(
+            f"{candidat} est cité dans le document sans être rattaché par l'extraction "
+            "à une entité qui sollicite",
+            SOURCE_GARDE_FOU,
+        )
+    )
+    garde.constats += verifier_domaine(candidat, sources)
+    return garde
 
 
 def sources_fictives(registre: dict[str, Any]) -> Sources:

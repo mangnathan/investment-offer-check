@@ -148,7 +148,9 @@ def test_mesure_sans_appel(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
     )
     assert code == 0
     resultat = json.loads(
-        (donnees / "mesures" / "comparaison-extraction-jeu-faux-modele.json").read_text("utf-8")
+        (donnees / "mesures" / "comparaison-extraction-jeu-faux-modele-consignes2.json").read_text(
+            "utf-8"
+        )
     )
     ligne = resultat["documents"][0]
     assert ligne["regex_correct"] and not ligne["modele_correct"] and not ligne["nom_correct"]

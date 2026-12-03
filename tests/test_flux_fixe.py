@@ -114,11 +114,13 @@ def test_commande_hors_ligne_par_defaut(tmp_path: Path, capsys: pytest.CaptureFi
     assert "1 documents analysés sur 2, 0 appels au modèle, 1 fiches à examiner" in (
         capsys.readouterr().out
     )
-    fiches = (donnees / "mesures" / "fiches-jeu-faux-modele-fictives.jsonl").read_text("utf-8")
+    fiches = (donnees / "mesures" / "fiches-jeu-faux-modele-consignes2-fictives.jsonl").read_text(
+        "utf-8"
+    )
     assert json.loads(fiches.splitlines()[0])["signaux"] == sorted(
         [Signal.LISTE_NOIRE, Signal.DOMAINE_RECENT]
     )
-    assert (donnees / "traces" / "flux-jeu-faux-modele-fictives.jsonl").exists()
+    assert (donnees / "traces" / "flux-jeu-faux-modele-consignes2-fictives.jsonl").exists()
 
 
 def _entree(nom: str, date: str, genre: str = "domaine", origine: str = "site") -> Entree:
