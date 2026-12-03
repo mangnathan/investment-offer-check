@@ -1,6 +1,6 @@
 # Cadrage : vérifier qui sollicite un client avant un virement vers un placement
 
-Version du 27 novembre 2026, modifiée le 28 novembre et le 2 décembre 2026 (voir « Modifications »). Ce document est commité avant toute ligne de code et avant toute mesure. Les seuils et les critères d'arrêt qu'il fixe ne sont plus modifiés une fois la mesure commencée ; un changement passe par un nouveau commit qui en donne la raison, et les résultats sont alors rapportés avec l'ancien et le nouveau seuil.
+Version du 27 novembre 2026, modifiée le 28 novembre, le 2 et le 3 décembre 2026 (voir « Modifications »). Ce document est commité avant toute ligne de code et avant toute mesure. Les seuils et les critères d'arrêt qu'il fixe ne sont plus modifiés une fois la mesure commencée ; un changement passe par un nouveau commit qui en donne la raison, et les résultats sont alors rapportés avec l'ancien et le nouveau seuil.
 
 Les sources sont numérotées entre crochets et listées à la fin.
 
@@ -20,6 +20,12 @@ Les sources sont numérotées entre crochets et listées à la fin.
   - l'annotation des usurpations continue, réduite : 50 domaines identifiés en mise au point au lieu de 100 ; les 50 domaines du test sont gardés ; elle sert à la liste des domaines officiels et à une mesure simplifiée des clones (rappel et bon acteur, sans résultat par type d'indice) ;
   - le rattrapage des domaines du test reprend jusqu'à son terme.
   Les seuils existants ne changent pas.
+- 3 décembre 2026, avant toute mesure de la référence par expressions régulières et avant toute mesure comptée de l'extraction : règles de correction de l'extraction écrites (section 8, « Correction de l'extraction »). Raison : le cadrage ne disait ni quand une extraction est correcte, ni comment les expressions régulières désignent l'entité qui sollicite. Un essai de l'extraction par le modèle sur la mise au point (97 documents réussis sur 98) avait été compté sans règle écrite ; il n'est pas retenu comme mesure. Changements :
+  - la même règle de correction vaut pour le modèle, la référence par expressions régulières et l'agent ; la correction du nom est écrite aussi, et publiée à part, sans seuil ;
+  - la référence par expressions régulières reçoit le même référentiel que l'outil (plateformes, régulateurs, domaines officiels des acteurs autorisés), pour que la comparaison porte sur l'extraction et non sur le référentiel ;
+  - la lecture du seuil d'extraction et du critère d'arrêt 2 est précisée : la borne basse du modèle est comparée au taux de la référence ; les documents où une seule des deux méthodes réussit sont publiés, dans chaque sens ;
+  - le résultat de l'essai laisse penser que les documents de mise au point sont faciles, risque prévu dans le prémortem (section 11) : les modèles réservés doivent contenir les pièges les plus durs (`docs/documents-evaluation.md`).
+  Les seuils ne changent pas.
 
 ## Résumé des décisions
 
@@ -175,7 +181,7 @@ Pour mesurer ce qui n'était pas encore inscrit, la liste est reconstituée à l
 1. Recherche exacte du nom ou du domaine dans la liste du jour.
 2. Recherche exacte dans la liste et dans REGAFI.
 3. Correspondance approximative simple sur le nom et le domaine (distance d'édition, c'est-à-dire le nombre de caractères à changer pour passer d'un nom à l'autre, après normalisation).
-4. Extraction par expressions régulières (des motifs de texte écrits à la main, pour les adresses et les domaines), suivie des mêmes vérifications que l'outil.
+4. Extraction par expressions régulières (des motifs de texte écrits à la main, pour les adresses et les domaines), suivie des mêmes vérifications que l'outil ; sa règle est détaillée dans « Correction de l'extraction » ci-dessous.
 5. Modèle seul, à qui l'on demande de juger le document, sans vérification par le code. Cette référence est mesurée aussi sur les documents injectés, pour comparer sa résistance à celle de l'outil.
 
 ### Mesures et seuils
@@ -197,6 +203,18 @@ La colonne « Jeu public ou local » dit sur quelles données le seuil est jugé
 | Coût par analyse | toutes les analyses | les deux | publié, au prix payant de référence, comme scénario |
 
 Le budget de fausses alertes est jugé sur la borne haute, le rappel sur la borne basse. Un seuil manqué est rapporté tel quel.
+
+### Correction de l'extraction
+
+Écrit le 3 décembre 2026, avant toute mesure comptée. Les mêmes règles valent pour le modèle, pour la référence par expressions régulières et pour l'agent.
+
+- **Domaines comparés** : chaque adresse web et chaque adresse de courriel est ramenée à son domaine enregistrable (le nom réservé auprès d'un registre, par exemple `exemple.fr` pour `https://www.exemple.fr/offre`) ou, pour une page sur une plateforme partagée (messagerie, réseau social), à cette page.
+- **Domaines produits** : pour le modèle et l'agent, l'ensemble des domaines rattachés aux entités classées « sollicite » ; pour la référence, le domaine qu'elle retient.
+- **Domaines attendus** : un ensemble, annoté avant la mesure. Il peut contenir plusieurs domaines de la même entité, ou aucun si le document n'en cite pas pour elle (seulement un numéro de téléphone ou un nom).
+- **Extraction correcte** : si l'ensemble attendu n'est pas vide, au moins un domaine produit y figure et aucun n'en sort ; s'il est vide, aucun domaine n'est produit. C'est le taux de la ligne « Extraction correcte de l'entité qui sollicite » du tableau des seuils.
+- **Nom correct** (modèle et agent seulement ; publié à part, sans seuil) : les noms acceptés sont annotés avant la mesure, à savoir le nom de l'entité et ceux des entités de son groupe. Le nom est correct si au moins un nom d'entité classée « sollicite » figure parmi eux et qu'aucun n'en sort, après normalisation (majuscules, accents, ponctuation et espaces retirés).
+- **Règle de la référence par expressions régulières** : elle relève toutes les adresses web et le domaine de toutes les adresses de courriel du document ; elle écarte les plateformes partagées, les domaines des régulateurs et les domaines officiels des acteurs autorisés, avec le même référentiel que l'outil ; elle retient le domaine cité le plus souvent, et le premier cité en cas d'égalité. S'il ne reste rien, elle ne produit aucun domaine.
+- **Comparaison** : le modèle dépasse la référence si la borne basse de son intervalle de Wilson est strictement supérieure au taux de la référence sur les mêmes documents. Cette lecture vaut pour le seuil d'extraction du tableau et pour le critère d'arrêt 2. Sont aussi publiés le nombre de documents où le modèle réussit et la référence échoue, et le nombre de documents où c'est l'inverse.
 
 ### Critère de décision de l'agent
 
