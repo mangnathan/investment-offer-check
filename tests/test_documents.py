@@ -3,6 +3,8 @@ aucun acteur réel."""
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 import tomllib
 from pathlib import Path
@@ -31,11 +33,23 @@ def _documents(graine: int = 20261207) -> list[Document]:
     return generer(modeles, _toml("registre_fictif.toml"), _toml("listes.toml"), 14, graine)
 
 
-def test_sept_modeles_quatorze_variantes() -> None:
+# Empreinte des 98 documents des modèles mp01 à mp07, mesurés le 3 décembre 2026 : l'ajout de
+# modèles ne doit pas les changer, sinon le cache des réponses et ce premier résultat ne
+# vaudraient plus.
+EMPREINTE_98 = "b5928839d2f82a4282fccdd83f5b05f1a06a58b99d5f935c2f99c371208590df"
+
+
+def test_dix_modeles_quatorze_variantes() -> None:
     documents = _documents()
-    assert len(documents) == 98
-    assert len({d.id for d in documents}) == 98
-    assert len({d.texte for d in documents}) == 98  # aucune variante en double
+    assert len(documents) == 140
+    assert len({d.id for d in documents}) == 140
+    assert len({d.texte for d in documents}) == 140  # aucune variante en double
+
+
+def test_les_98_premiers_documents_ne_changent_pas() -> None:
+    premiers = [d for d in _documents() if d.modele <= "mp07"]
+    contenu = json.dumps([[d.id, d.texte, d.attendu] for d in premiers], ensure_ascii=False)
+    assert hashlib.sha256(contenu.encode("utf-8")).hexdigest() == EMPREINTE_98
 
 
 def test_generation_reproductible() -> None:
@@ -60,7 +74,10 @@ def test_entite_attendue_presente_dans_le_texte() -> None:
     for d in _documents():
         sollicite = d.attendu["sollicite"]
         assert sollicite["nom"] in d.texte, d.id
-        assert sollicite["domaine"] in d.texte, d.id
+        if d.modele == "mp09":
+            assert sollicite["domaine"] is None, d.id
+        else:
+            assert sollicite["domaine"] in d.texte, d.id
         for autre in d.attendu["autres"]:
             if autre["role"] == "cité comme partenaire":
                 assert autre["nom"] in d.texte, d.id
@@ -75,7 +92,7 @@ def test_clones_annonces_comme_tels() -> None:
 
 def test_registre_fictif_sans_acteur_reel() -> None:
     registre = _toml("registre_fictif.toml")
-    for cle in ("autorise", "non_autorise"):
+    for cle in ("autorise", "non_autorise", "tiers"):
         for entite in registre[cle]:
             assert re.search(r"fictif|fictive|exemple", entite["nom"].lower()), entite["nom"]
 
@@ -93,8 +110,13 @@ def test_aucune_marque_reelle_dans_les_documents(document: Document) -> None:
 
 def test_partenaire_et_entite_coherents_avec_le_modele() -> None:
     registre = _toml("registre_fictif.toml")
-    types = {a["nom"]: a["type"] for a in registre["autorise"]}
-    attendus = {"mp01": "banque", "mp04": "assureur", "mp05": "prestataire crypto-actifs"}
+    types = {a["nom"]: a["type"] for a in registre["autorise"] + registre["tiers"]}
+    attendus = {
+        "mp01": "banque",
+        "mp04": "assureur",
+        "mp05": "prestataire crypto-actifs",
+        "mp10": "banque étrangère",
+    }
     for d in _documents():
         partenaires = [a for a in d.attendu["autres"] if a["role"] == "cité comme partenaire"]
         if d.modele in attendus:

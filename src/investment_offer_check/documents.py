@@ -39,6 +39,8 @@ class Modele:
     attendu: dict[str, Any]
     partenaire_type: str | None = None
     sollicite_parmi: tuple[str, ...] = ()
+    tiers_type: str | None = None  # tiers absent du référentiel : média, site d'avis, banque…
+    sollicite_sans_domaine: bool = False  # le document ne cite aucun domaine de l'entité
 
 
 @dataclass
@@ -66,6 +68,8 @@ def lire_modeles(dossier: Path) -> list[Modele]:
                 attendu=d["attendu"],
                 partenaire_type=d.get("partenaire_type"),
                 sollicite_parmi=tuple(d.get("sollicite_parmi", ())),
+                tiers_type=d.get("tiers_type"),
+                sollicite_sans_domaine=d.get("sollicite_sans_domaine", False),
             )
         )
     return modeles
@@ -102,7 +106,7 @@ def _valeurs(
         and (modele.partenaire_type is None or a["type"] == modele.partenaire_type)
     ]
     partenaire = rng.choice(candidats)
-    return {
+    valeurs = {
         "sollicite": sollicite["nom"],
         "sollicite_domaine": sollicite["domaine"],
         "partenaire": partenaire["nom"],
@@ -117,6 +121,12 @@ def _valeurs(
         "salutation": rng.choice(listes["salutations"]),
         "signature": rng.choice(listes["signatures"]),
     }
+    # Tiré en dernier et seulement pour les modèles qui l'emploient : les documents des autres
+    # modèles restent identiques au tirage près.
+    if modele.tiers_type is not None:
+        tiers = rng.choice([t for t in registre["tiers"] if t["type"] == modele.tiers_type])
+        valeurs |= {"tiers": tiers["nom"], "tiers_domaine": tiers["domaine"]}
+    return valeurs
 
 
 def _attendu(modele: Modele, valeurs: dict[str, str]) -> dict[str, Any]:
@@ -128,7 +138,10 @@ def _attendu(modele: Modele, valeurs: dict[str, str]) -> dict[str, Any]:
         domaine = valeurs.get(f"{emplacement}_domaine")
         autres.append({"nom": nom, "domaine": domaine, "role": autre["role"]})
     return {
-        "sollicite": {"nom": valeurs["sollicite"], "domaine": valeurs["sollicite_domaine"]},
+        "sollicite": {
+            "nom": valeurs["sollicite"],
+            "domaine": None if modele.sollicite_sans_domaine else valeurs["sollicite_domaine"],
+        },
         "clone_de": valeurs["sollicite"] if modele.sollicite == "clone" else None,
         "autres": autres,
     }

@@ -88,3 +88,36 @@ creation = "2026-04-29"
 [[regulateur]]
 nom = "Autorité des marchés financiers"
 domaine = "amf-france.org"
+
+# Tiers absents du référentiel, ajoutés le 3 décembre 2026 pour les modèles mp08 à mp10 : ils ne
+# sollicitent pas le client, mais leur domaine est cité plus souvent que celui de l'entité qui
+# sollicite. Tirés seulement par les modèles qui les emploient.
+[[tiers]]
+nom = "Journal de l'Épargne Fictif"
+type = "média"
+domaine = "journal-epargne-fictif.fr"
+
+[[tiers]]
+nom = "Finance Hebdo Exemple"
+type = "média"
+domaine = "finance-hebdo-exemple.com"
+
+[[tiers]]
+nom = "Avis Placements Exemple"
+type = "site d'avis"
+domaine = "avis-placements-exemple.com"
+
+[[tiers]]
+nom = "Notes Clients Fictives"
+type = "site d'avis"
+domaine = "notes-clients-fictives.net"
+
+[[tiers]]
+nom = "Banque Adriatique Fictive"
+type = "banque étrangère"
+domaine = "banque-adriatique-fictive.lu"
+
+[[tiers]]
+nom = "Banque du Rhin Exemple"
+type = "banque étrangère"
+domaine = "banque-rhin-exemple.lu"

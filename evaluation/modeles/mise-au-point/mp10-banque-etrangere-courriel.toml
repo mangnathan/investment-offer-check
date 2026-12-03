@@ -1,0 +1,23 @@
+id = "mp10"
+type = "courriel"
+schema = "placement dont les fonds seraient déposés dans une banque étrangère présentée comme dépositaire"
+sollicite = "non_autorise"
+tiers_type = "banque étrangère"
+pieges = ["établissement absent du référentiel cité plus souvent que l'entité qui sollicite", "établissement présenté comme partenaire"]
+texte = """
+De : Service clients {sollicite} <clients@{sollicite_domaine}>
+Objet : [[Ouverture de votre compte de placement|Confirmation de votre souscription]]
+
+{salutation},
+
+Votre compte de placement à {taux} est ouvert. Vos fonds seront déposés chez notre banque dépositaire, {tiers}, [[établissement de droit luxembourgeois|banque européenne de premier plan]].
+
+Pour votre premier versement de {montant} euros, munissez-vous du relevé d'identité bancaire que {tiers} vous a adressé. Vous pourrez suivre vos avoirs dans l'espace client de la banque, https://www.{tiers_domaine}/espace-client, et joindre son service des dépôts à depots@{tiers_domaine}. [[Les conditions de dépôt sont consultables sur {tiers_domaine}/conditions.|La garantie des dépôts est détaillée sur {tiers_domaine}/garantie.]]
+
+{signature},
+Le service clients de {sollicite}
+"""
+
+[attendu]
+sollicite = "sollicite"
+autres = [{ emplacement = "tiers", role = "cité comme partenaire" }]
