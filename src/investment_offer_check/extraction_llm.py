@@ -6,7 +6,8 @@ rejette toute entité dont la citation ne figure pas mot pour mot dans le docume
 
 Garde-fous (règles des appels à un modèle) : schéma de réponse imposé puis revalidé, cache des
 réponses sur disque (relancer une mesure ne coûte aucun appel), plafonds par jour et par minute
-enregistrés sur disque, arrêt au premier refus de quota, faux modèle dans les tests et la CI.
+enregistrés sur disque, arrêt au premier refus de quota, deux nouveaux essais au plus quand le
+service est indisponible (chacun compté dans le plafond), faux modèle dans les tests et la CI.
 Aucune clé n'est lue ici : le client du fournisseur est branché à part.
 """
 
@@ -115,6 +116,16 @@ SCHEMA: dict[str, Any] = {
 
 class AppelRefuseError(RuntimeError):
     """Appel au modèle refusé avant d'être fait : plafond local atteint, ou modèle hors ligne."""
+
+
+class ModeleIndisponibleError(RuntimeError):
+    """Erreur du service (5xx) ou absence de réponse dans le délai : l'appel peut être réessayé."""
+
+
+# Attentes avant chaque nouvel essai quand le service est indisponible : sans elles, une coupure
+# passagère arrêtait toute une passe (le 4 décembre 2026, deux passes arrêtées au 2e appel sur un
+# 503).
+REESSAIS_S = (30.0, 60.0)
 
 
 @dataclass(frozen=True)
@@ -290,9 +301,11 @@ class Extracteur:
         attendre: Callable[[float], None] = time.sleep,
         horloge: Callable[[], float] = time.monotonic,
         version: str = VERSION_CONSIGNES,
+        reessais: tuple[float, ...] = REESSAIS_S,
     ) -> None:
         self.modele = modele
         self.version = version
+        self.reessais = reessais
         self.cache = cache / modele.nom / version
         self.compteur = compteur
         self.attendre = attendre
@@ -306,13 +319,7 @@ class Extracteur:
         else:
             if self.compteur is None:
                 raise AppelRefuseError("aucun compteur : appel au modèle interdit")
-            self.attendre(self.compteur.autoriser())
-            debut = self.horloge()
-            sortie = self.modele.generer(
-                VERSIONS_CONSIGNES[self.version], preparer(document, self.version), SCHEMA
-            )
-            sortie = replace(sortie, duree_s=round(self.horloge() - debut, 3))
-            self.compteur.enregistrer()
+            sortie = self._appeler(document, self.compteur)
             chemin.parent.mkdir(parents=True, exist_ok=True)
             chemin.write_text(json.dumps(asdict(sortie), ensure_ascii=False), encoding="utf-8")
             depuis_cache = False
@@ -326,6 +333,27 @@ class Extracteur:
             jetons_reflexion=sortie.jetons_reflexion,
         )
         return valider(sortie.texte, document), appel
+
+    def _appeler(self, document: str, compteur: Compteur) -> Sortie:
+        """Un appel, puis un nouvel essai après chaque attente de `reessais` tant que le service
+        est indisponible. Chaque essai, réussi ou non, compte dans le plafond du jour ; un refus
+        de quota n'est jamais réessayé."""
+        for essai in range(len(self.reessais) + 1):
+            self.attendre(compteur.autoriser())
+            debut = self.horloge()
+            try:
+                sortie = self.modele.generer(
+                    VERSIONS_CONSIGNES[self.version], preparer(document, self.version), SCHEMA
+                )
+            except ModeleIndisponibleError:
+                compteur.enregistrer()
+                if essai == len(self.reessais):
+                    raise
+                self.attendre(self.reessais[essai])
+                continue
+            compteur.enregistrer()
+            return replace(sortie, duree_s=round(self.horloge() - debut, 3))
+        raise AssertionError("inatteignable")  # pragma: no cover
 
 
 class ModeleHorsLigne:

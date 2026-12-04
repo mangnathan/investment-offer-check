@@ -23,10 +23,12 @@ from investment_offer_check.extraction_llm import (
     Extracteur,
     FauxModele,
     ModeleHorsLigne,
+    ModeleIndisponibleError,
     cle_cache,
     preparer,
     valider,
 )
+from investment_offer_check.gemini_llm import RefusDeQuotaModeleError
 
 DOCUMENT = """De : Claire Fontanel <conseil@livret-azur-fictif.com>
 Suite à votre demande, voici notre livret d'épargne Livret Azur Fictif à 9 %.
@@ -214,3 +216,58 @@ def test_le_modele_recoit_le_document_encadre(tmp_path: Path) -> None:
         DOCUMENT
     )
     assert recus == [preparer(DOCUMENT, "2")]
+
+
+def _modele_qui_echoue(echecs: list[Exception]) -> FauxModele:
+    """Faux modèle qui lève les erreurs données, dans l'ordre, puis répond."""
+
+    def repondre(_: str) -> str:
+        if echecs:
+            raise echecs.pop(0)
+        return _reponse(_entite())
+
+    return FauxModele(repondre)
+
+
+def test_service_indisponible_puis_reponse(tmp_path: Path) -> None:
+    attentes: list[float] = []
+    modele = _modele_qui_echoue([ModeleIndisponibleError("503")])
+    compteur = _compteur(tmp_path / "c")
+    extracteur = Extracteur(modele, tmp_path / "cache", compteur, attendre=attentes.append)
+    extraction, appel = extracteur.extraire(DOCUMENT)
+    assert extraction.sollicitantes() and not appel.depuis_cache
+    assert attentes == [0.0, 30.0, 0.0]  # intervalle, attente avant le nouvel essai, intervalle
+    assert modele.appels == 2
+    assert json.loads(next((tmp_path / "c").iterdir()).read_text("utf-8"))["appels"] == 2
+
+
+def test_service_toujours_indisponible_arrete_apres_deux_nouveaux_essais(tmp_path: Path) -> None:
+    attentes: list[float] = []
+    modele = _modele_qui_echoue([ModeleIndisponibleError("503") for _ in range(3)])
+    extracteur = Extracteur(
+        modele, tmp_path / "cache", _compteur(tmp_path / "c"), attendre=attentes.append
+    )
+    with pytest.raises(ModeleIndisponibleError):
+        extracteur.extraire(DOCUMENT)
+    assert modele.appels == 3 and [a for a in attentes if a] == [30.0, 60.0]
+    assert not (tmp_path / "cache").exists()  # rien n'est écrit dans le cache
+
+
+def test_nouveaux_essais_comptes_dans_le_plafond(tmp_path: Path) -> None:
+    modele = _modele_qui_echoue([ModeleIndisponibleError("503") for _ in range(3)])
+    compteur = _compteur(tmp_path / "c", par_jour=2)
+    extracteur = Extracteur(modele, tmp_path / "cache", compteur, attendre=lambda _: None)
+    with pytest.raises(AppelRefuseError):
+        extracteur.extraire(DOCUMENT)  # le troisième essai dépasserait le plafond de 2
+    assert modele.appels == 2
+
+
+def test_refus_de_quota_jamais_reessaye(tmp_path: Path) -> None:
+    attentes: list[float] = []
+    modele = _modele_qui_echoue([RefusDeQuotaModeleError("refus de quota : RESOURCE_EXHAUSTED")])
+    extracteur = Extracteur(
+        modele, tmp_path / "cache", _compteur(tmp_path / "c"), attendre=attentes.append
+    )
+    with pytest.raises(RefusDeQuotaModeleError):
+        extracteur.extraire(DOCUMENT)
+    assert modele.appels == 1 and attentes == [0.0]
