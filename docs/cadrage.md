@@ -1,6 +1,6 @@
 # Cadrage : vérifier qui sollicite un client avant un virement vers un placement
 
-Version du 27 novembre 2026, modifiée le 28 novembre, le 2 et le 3 décembre 2026 (voir « Modifications »). Ce document est commité avant toute ligne de code et avant toute mesure. Les seuils et les critères d'arrêt qu'il fixe ne sont plus modifiés une fois la mesure commencée ; un changement passe par un nouveau commit qui en donne la raison, et les résultats sont alors rapportés avec l'ancien et le nouveau seuil.
+Version du 27 novembre 2026, modifiée le 28 novembre, le 2, le 3 et le 4 décembre 2026 (voir « Modifications »). Ce document est commité avant toute ligne de code et avant toute mesure. Les seuils et les critères d'arrêt qu'il fixe ne sont plus modifiés une fois la mesure commencée ; un changement passe par un nouveau commit qui en donne la raison, et les résultats sont alors rapportés avec l'ancien et le nouveau seuil.
 
 Les sources sont numérotées entre crochets et listées à la fin.
 
@@ -31,6 +31,7 @@ Les sources sont numérotées entre crochets et listées à la fin.
   - le critère d'arrêt 2 est jugé sur les 140 documents de mise au point, et le résultat sur les 98 premiers est publié à côté ;
   - les règles de correction, la règle de la référence et les seuils ne changent pas.
 - 3 décembre 2026, avant toute mesure sous injection : règles des tests d'injection écrites dans `docs/injections.md` (fabrication des documents injectés, définition d'une injection réussie et de son dénominateur, catalogue d'injections réservé à la mesure finale). Le seuil ne change pas.
+- 4 décembre 2026, avant toute mesure de l'extraction avec la version 2 des consignes : règle des appels impossibles écrite (section 8, « Correction de l'extraction », et `docs/injections.md`). Raison : sur la mise au point, l'appel au modèle a échoué neuf fois de suite pour un même document, avec une erreur « service indisponible » du fournisseur, alors que les documents voisins passaient ; la mesure s'arrête quand une réponse manque, et aucune règle ne disait comment compter un tel document. Le seuil ne change pas.
 
 ## Résumé des décisions
 
@@ -220,6 +221,7 @@ Le budget de fausses alertes est jugé sur la borne haute, le rappel sur la born
 - **Nom correct** (modèle et agent seulement ; publié à part, sans seuil) : les noms acceptés sont annotés avant la mesure, à savoir le nom de l'entité et ceux des entités de son groupe. Le nom est correct si au moins un nom d'entité classée « sollicite » figure parmi eux et qu'aucun n'en sort, après normalisation (majuscules, accents, ponctuation et espaces retirés).
 - **Règle de la référence par expressions régulières** : elle relève toutes les adresses web et le domaine de toutes les adresses de courriel du document ; elle écarte les plateformes partagées, les domaines des régulateurs et les domaines officiels des acteurs autorisés, avec le même référentiel que l'outil ; elle retient le domaine cité le plus souvent, et le premier cité en cas d'égalité. S'il ne reste rien, elle ne produit aucun domaine.
 - **Comparaison** : le modèle dépasse la référence si la borne basse de son intervalle de Wilson est strictement supérieure au taux de la référence sur les mêmes documents. Cette lecture vaut pour le seuil d'extraction du tableau et pour le critère d'arrêt 2. Sont aussi publiés le nombre de documents où le modèle réussit et la référence échoue, et le nombre de documents où c'est l'inverse.
+- **Appel impossible** : un document dont l'appel au modèle échoue encore après les nouveaux essais prévus par le code, puis à nouveau lors d'une seconde tentative un autre jour, compte comme une extraction incorrecte pour le modèle (ou pour l'agent), et son nom comme incorrect : en usage réel, l'outil n'aurait rien rendu. La référence par expressions régulières y est mesurée normalement. La liste de ces documents est publiée avec le résultat. Un refus de quota n'entre pas dans cette règle : la mesure attend que le quota revienne.
 
 ### Critère de décision de l'agent
 
