@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from investment_offer_check.extraction_llm import Sortie
+from investment_offer_check.extraction_llm import ModeleIndisponibleError, Sortie
 
 DELAI_MS = 60_000
 NIVEAU_REFLEXION = "MINIMAL"
@@ -20,10 +20,6 @@ NIVEAU_REFLEXION = "MINIMAL"
 
 class RefusDeQuotaModeleError(RuntimeError):
     """L'API a refusé pour quota (429) : arrêt définitif, aucune nouvelle tentative."""
-
-
-class ModeleIndisponibleError(RuntimeError):
-    """Erreur du service (5xx) ou absence de réponse dans le délai."""
 
 
 def lire_cle(dossier: Path = Path(".")) -> str:
@@ -41,10 +37,11 @@ def lire_cle(dossier: Path = Path(".")) -> str:
 
 
 class ModeleGemini:  # pragma: no cover - appelle l'API Gemini
-    """Appel réel : température 0, sortie JSON contrainte par le schéma, aucune nouvelle tentative.
+    """Appel réel : température 0, sortie JSON contrainte par le schéma.
 
-    Le plafond par jour et l'intervalle entre deux appels sont tenus par le Compteur de
-    l'extracteur, avant chaque appel.
+    La bibliothèque ne fait aucune nouvelle tentative d'elle-même : ses essais échapperaient au
+    plafond. Les nouveaux essais après une indisponibilité sont faits par l'extracteur, qui tient
+    le plafond par jour et l'intervalle entre deux appels avant chaque essai.
     """
 
     def __init__(self, nom: str, cle: str) -> None:
