@@ -148,7 +148,7 @@ def test_mesure_sans_appel(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
     )
     assert code == 0
     resultat = json.loads(
-        (donnees / "mesures" / "comparaison-extraction-jeu-faux-modele-consignes2.json").read_text(
+        (donnees / "mesures" / "comparaison-extraction-jeu-faux-modele-consignes3.json").read_text(
             "utf-8"
         )
     )
