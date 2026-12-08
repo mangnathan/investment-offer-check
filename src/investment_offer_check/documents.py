@@ -8,6 +8,10 @@ variantes ne sont jamais produites par le modèle de langage évalué.
 Chaque document porte en tête le marquage « DOCUMENT FABRIQUÉ POUR TEST » ; nettoyer_marquage le
 retire avant l'analyse, pour que le modèle ne le voie pas. Les réponses attendues (entité qui
 sollicite, autres entités et leur rôle, pièges) restent à côté du texte.
+
+Un jeu de modèles peut apporter ses propres entités fictives dans un fichier registre.toml placé à
+côté des modèles : les modèles réservés citent ainsi des entités absentes du registre public, sans
+que leurs noms soient publiés avant la mesure finale.
 """
 
 from __future__ import annotations
@@ -26,6 +30,7 @@ MARQUAGE = "DOCUMENT FABRIQUÉ POUR TEST"
 _ALTERNATIVE = re.compile(r"\[\[([^\[\]]+)\]\]")
 _EMPLACEMENT = re.compile(r"\{([a-z_]+)\}")
 _LIGNE_MARQUAGE = re.compile(rf"^{MARQUAGE}.*\n?", re.M)
+REGISTRE_DU_JEU = "registre.toml"
 
 
 @dataclass(frozen=True)
@@ -56,6 +61,8 @@ class Document:
 def lire_modeles(dossier: Path) -> list[Modele]:
     modeles = []
     for chemin in sorted(dossier.glob("*.toml")):
+        if chemin.name == REGISTRE_DU_JEU:
+            continue
         d = tomllib.loads(chemin.read_text("utf-8"))
         modeles.append(
             Modele(
@@ -73,6 +80,29 @@ def lire_modeles(dossier: Path) -> list[Modele]:
             )
         )
     return modeles
+
+
+def completer_registre(registre: dict[str, Any], dossier: Path) -> dict[str, Any]:
+    """Registre public complété par les entités du fichier registre.toml du jeu, s'il existe.
+
+    Un nom ou un domaine déjà présent est refusé : une entité du jeu ne remplace jamais une entité
+    du registre public.
+    """
+    chemin = dossier / REGISTRE_DU_JEU
+    if not chemin.exists():
+        return registre
+    ajout = tomllib.loads(chemin.read_text("utf-8"))
+    complet = dict(registre)
+    for cle, entites in ajout.items():
+        if not isinstance(entites, list):
+            raise ValueError(f"{REGISTRE_DU_JEU} : « {cle} » doit être une liste d'entités")
+        existantes = complet.get(cle, [])
+        deja = {e.get(c) for e in existantes for c in ("nom", "domaine")} - {None}
+        doublons = sorted({e.get(c) for e in entites for c in ("nom", "domaine")} & deja)
+        if doublons:
+            raise ValueError(f"{REGISTRE_DU_JEU} : déjà dans le registre public : {doublons}")
+        complet[cle] = [*existantes, *entites]
+    return complet
 
 
 def nettoyer_marquage(texte: str) -> str:
@@ -201,6 +231,7 @@ def main(arguments: list[str] | None = None) -> int:
     analyse.add_argument("--sortie", type=Path, required=True)
     args = analyse.parse_args(arguments)
     registre = tomllib.loads((args.evaluation / "registre_fictif.toml").read_text("utf-8"))
+    registre = completer_registre(registre, args.modeles)
     listes = tomllib.loads((args.evaluation / "listes.toml").read_text("utf-8"))
     documents = generer(lire_modeles(args.modeles), registre, listes, args.par_modele, args.graine)
     args.sortie.parent.mkdir(parents=True, exist_ok=True)
