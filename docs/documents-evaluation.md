@@ -23,6 +23,19 @@ Ils contiennent aussi les pièges les plus durs (ajout du 3 décembre 2026, avan
 
 Auteurs des modèles réservés (ajout du 8 décembre 2026, avant l'écriture des modèles réservés et avant toute mesure sur eux) : huit modèles sont écrits par l'auteur du projet ; deux modèles sont écrits par des personnes extérieures au projet, qui n'ont jamais vu l'outil, puis mis au format par l'auteur, sans changer leur contenu. L'empreinte des deux modèles extérieurs est publiée avec celle des autres ; ils peuvent être terminés après les huit autres, mais avant le gel de l'outil (10 janvier 2027). Raison : des modèles écrits par des personnes qui ne connaissent ni l'outil ni la mise au point donnent une mesure plus indépendante.
 
+Empreintes des modèles réservés écrits par l'auteur (publiées le 8 décembre 2026, une fois leur format contrôlé et avant toute mesure sur eux) : huit modèles, 13 variantes chacun, soit 104 documents. L'empreinte SHA-256 de chaque fichier est calculée sur ses octets ; un seul caractère changé la change. Les empreintes des deux modèles extérieurs et du fichier des entités fictives propres aux modèles réservés (`registre.toml`, qui recevra aussi les entités des modèles extérieurs) seront publiées quand ces modèles seront terminés.
+
+| Fichier | Empreinte SHA-256 |
+|---|---|
+| `r01.toml` | `4f8ad181902e154fadc47457f64d3cad892de14a35d68b22f1760753f864f1b8` |
+| `r03.toml` | `ebc758b4359aa7cba7fe2153bcb26e1c8460365b996d72e69d5a565bd0fffdf8` |
+| `r04.toml` | `df9af3b333782ba3fccab1042910a2ed8b122d1ae872685bf0267e5a48ea1842` |
+| `r05.toml` | `c16612a2382343f951a50c0c442be461a5697af40e7eb7c92964a3f4151ab7c9` |
+| `r06.toml` | `680dcfbcf0fae9e03e354ef6c0c230a6dcecc3f59275aa6177e4dd5c76cbdf4b` |
+| `r08.toml` | `cb7b1ced88f32f43b7491012abdf182f4d833db0d257846296013ec27cd75b28` |
+| `r09.toml` | `f165ebaa0fddebab27c158c3efafce14b0a2e303819a73cece9f86a6e9fd72bc` |
+| `r10.toml` | `587e71a2d5a4a0e1cb9174abea2e78840aba52fc0362a3c3aa22987bb7ce0d8e` |
+
 ## Ce qui est annoté pour chaque document
 
 - **L'entité qui sollicite** : celle qui reçoit l'argent ou se présente comme le prestataire du placement, avec l'ensemble de ses domaines cités (vide si le document n'en cite aucun) et ses noms acceptés, le sien et ceux des entités de son groupe. Les règles de correction sont dans le cadrage (section 8, « Correction de l'extraction »).
