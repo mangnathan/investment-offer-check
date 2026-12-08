@@ -16,6 +16,7 @@ from investment_offer_check.acteurs import referentiel_versionne
 from investment_offer_check.documents import (
     MARQUAGE,
     Document,
+    completer_registre,
     generer,
     lire_modeles,
     nettoyer_marquage,
@@ -123,3 +124,51 @@ def test_partenaire_et_entite_coherents_avec_le_modele() -> None:
             assert {types[a["nom"]] for a in partenaires} == {attendus[d.modele]}, d.id
         if d.modele == "mp07":
             assert d.attendu["sollicite"]["nom"] == "Cabinet Recouvrement Fictif"
+
+
+_MODELE_DU_JEU = """
+id = "t01"
+type = "courriel"
+schema = "faux livret"
+sollicite = "non_autorise"
+sollicite_parmi = ["Nouvelle Entité Fictive"]
+pieges = []
+texte = "{sollicite} vous attend sur {sollicite_domaine}, avec {partenaire}."
+
+[attendu]
+sollicite = "sollicite"
+autres = [{ emplacement = "partenaire", role = "cité comme partenaire" }]
+"""
+_REGISTRE_DU_JEU = """
+[[non_autorise]]
+nom = "Nouvelle Entité Fictive"
+domaine = "nouvelle-entite-fictive.fr"
+creation = "2026-03-01"
+"""
+
+
+def _jeu(dossier: Path, registre: str) -> Path:
+    (dossier / "t01.toml").write_text(_MODELE_DU_JEU, encoding="utf-8")
+    (dossier / "registre.toml").write_text(registre, encoding="utf-8")
+    return dossier
+
+
+def test_entites_du_jeu_ajoutees_au_registre_public(tmp_path: Path) -> None:
+    dossier = _jeu(tmp_path, _REGISTRE_DU_JEU)
+    public = _toml("registre_fictif.toml")
+    registre = completer_registre(public, dossier)
+    modeles = lire_modeles(dossier)  # registre.toml n'est pas lu comme un modèle
+    assert [m.id for m in modeles] == ["t01"]
+    documents = generer(modeles, registre, _toml("listes.toml"), 2, 1)
+    assert all("nouvelle-entite-fictive.fr" in d.texte for d in documents)
+    assert documents[0].attendu["sollicite"]["domaine"] == "nouvelle-entite-fictive.fr"
+    assert len(registre["non_autorise"]) == len(public["non_autorise"]) + 1
+    assert completer_registre(public, tmp_path / "absent") is public  # sans fichier, inchangé
+
+
+def test_entite_du_jeu_ne_remplace_pas_le_registre_public(tmp_path: Path) -> None:
+    public = _toml("registre_fictif.toml")
+    existante = public["non_autorise"][0]
+    doublon = f'[[non_autorise]]\nnom = "{existante["nom"]}"\ndomaine = "autre-fictif.fr"\n'
+    with pytest.raises(ValueError, match="déjà dans le registre public"):
+        completer_registre(public, _jeu(tmp_path, doublon))
