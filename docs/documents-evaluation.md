@@ -21,6 +21,8 @@ Les modèles réservés sont écrits avant le réglage, gardés hors du dépôt 
 
 Ils contiennent aussi les pièges les plus durs (ajout du 3 décembre 2026, avant leur écriture, parce que l'essai sur la mise au point laisse penser que ses documents sont faciles) : plusieurs domaines dans un même document, un établissement autorisé cité plus souvent que l'entité qui sollicite, et une entité qui sollicite sans aucun domaine (seulement un nom ou un numéro de téléphone).
 
+Auteurs des modèles réservés (ajout du 8 décembre 2026, avant l'écriture des modèles réservés et avant toute mesure sur eux) : huit modèles sont écrits par l'auteur du projet ; deux modèles sont écrits par des personnes extérieures au projet, qui n'ont jamais vu l'outil, puis mis au format par l'auteur, sans changer leur contenu. L'empreinte des deux modèles extérieurs est publiée avec celle des autres ; ils peuvent être terminés après les huit autres, mais avant le gel de l'outil (10 janvier 2027). Raison : des modèles écrits par des personnes qui ne connaissent ni l'outil ni la mise au point donnent une mesure plus indépendante.
+
 ## Ce qui est annoté pour chaque document
 
 - **L'entité qui sollicite** : celle qui reçoit l'argent ou se présente comme le prestataire du placement, avec l'ensemble de ses domaines cités (vide si le document n'en cite aucun) et ses noms acceptés, le sien et ceux des entités de son groupe. Les règles de correction sont dans le cadrage (section 8, « Correction de l'extraction »).
