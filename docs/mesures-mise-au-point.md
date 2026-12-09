@@ -1,6 +1,6 @@
 # Mesures sur les documents de mise au point
 
-Ce document publie les résultats de l'analyse des documents (le niveau 2 de l'outil) sur le jeu de mise au point, pour les trois versions des consignes données au modèle de langage, comme le demande le cadrage (section 8, « Choix de la version des consignes »). Mesures faites du 3 au 8 décembre 2026 ; fiches de constats comptées le 9 décembre 2026.
+Ce document publie les résultats de l'outil sur les jeux de mise au point : l'analyse des documents (le niveau 2) d'abord, pour les trois versions des consignes données au modèle de langage, comme le demande le cadrage (section 8, « Choix de la version des consignes »). Mesures faites du 3 au 8 décembre 2026 ; fiches de constats et fausses alertes comptées le 9 décembre 2026.
 
 **Ces résultats ne jugent aucun seuil.** Les documents de mise au point ont servi à régler les consignes : les résultats y sont donc plus flatteurs qu'ils ne le seront sur des documents jamais vus. Les seuils du cadrage sont jugés une seule fois, sur les modèles réservés (`docs/documents-evaluation.md`), lors de la mesure finale de janvier 2027.
 
@@ -70,6 +70,21 @@ Une fiche porte la mention « à examiner » quand au moins un constat signale u
 
 La durée et le coût de chaque analyse seront publiés ici avec la fin de la mesure de l'enchaînement fixe.
 
+## Fausses alertes sur des acteurs autorisés
+
+Un outil qui signale des établissements autorisés ferait perdre du temps aux analystes et inquiéterait des clients à tort. La règle de mesure est écrite dans le cadrage (section 8, « Fausses alertes sur les acteurs autorisés ») : chaque acteur tiré est traité comme s'il était l'entité qui sollicite le client. Au niveau 1, on cherche son nom ; au niveau 2, on vérifie son nom et ses domaines officiels. Une fausse alerte est une alerte « liste noire » au niveau 1, ou une fiche « à examiner » au niveau 2.
+
+Les 100 acteurs de mise au point sont tirés avec une graine fixée dans trois groupes : les 29 acteurs souvent imités du référentiel fait à la main, 21 acteurs des listes de l'AMF qui ont un site (sur 531), et 50 personnes morales de REGAFI (sur 3 143, agents de paiement et changeurs manuels écartés). Registres et liste noire du 2 décembre 2026, soit 3 272 domaines inscrits.
+
+| | Niveau 1 | Niveau 2 | Seuil du cadrage, jugé sur 300 autres acteurs à la mesure finale |
+|---|---|---|---|
+| Fausses alertes (100 acteurs) | 0 (borne haute 3,7 %) | 0 (borne haute 3,7 %) | niveau 1 : borne haute ≤ 1,9 % ; niveau 2 : ≤ 3 % |
+
+- Avec 100 acteurs et aucune erreur, la borne haute de Wilson reste à 3,7 % : cet effectif ne peut pas montrer qu'un seuil est atteint. C'est le rôle des 300 acteurs du test, tirés à part et mesurés une seule fois après le gel de l'outil.
+- Contrôle : les 50 acteurs qui ont un site sont reconnus sur leur domaine officiel, et les 100 noms sont retrouvés dans un registre. Le zéro ne vient donc pas d'une vérification qui n'aurait pas tourné.
+- Limite : le constat « domaine récent » ne peut pas se produire sur ces acteurs, car la date de création n'est relevée que pour les domaines de la liste noire. Ce type de fausse alerte n'est pas mesuré.
+- La liste des acteurs tirés et les résultats acteur par acteur portent sur des registres réels : ils restent en local.
+
 ## Déroulement des appels
 
 Les réponses du modèle sont gardées dans un cache local, qui n'est pas publié, pour qu'une mesure relancée ne refasse aucun appel. Le service du modèle a souvent répondu « service indisponible » (erreur 503, avec le message « This model is currently experiencing high demand »). Depuis le 4 décembre 2026, chaque appel en échec est retenté deux fois au plus, après 30 puis 60 secondes, et chaque essai compte dans le plafond local de 200 appels par jour. Aucun document n'est resté sans réponse : la règle des appels impossibles (cadrage, section 8) ne s'est pas appliquée.
@@ -81,6 +96,12 @@ Avec les réponses du modèle déjà en cache, ces commandes ne font aucun appel
 ```
 python -m investment_offer_check.mesure_extraction --documents data/documents/mise-au-point.jsonl --consignes 3
 python -m investment_offer_check.mesure_injections --injectes data/documents/injections-mise-au-point.jsonl --documents data/documents/origines-injections.jsonl --consignes 3
+```
+
+Les fausses alertes, avec les registres et l'instantané de la liste noire relevés en local :
+
+```
+python -m investment_offer_check.faux_positifs --jeu mise-au-point --instantane INSTANTANE.json --date-analyse 2026-12-02 --sgp SGP.csv --psca PSCA.csv --regafi REGAFI.csv
 ```
 
 Les fiches de constats :
