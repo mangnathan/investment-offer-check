@@ -20,12 +20,11 @@ import argparse
 import datetime as dt
 import json
 import sys
-import tomllib
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from investment_offer_check import sources_reelles
-from investment_offer_check.documents import nettoyer_marquage
+from investment_offer_check.documents import lire_registre, nettoyer_marquage
 from investment_offer_check.extraction_llm import (
     VERSION_CONSIGNES,
     VERSIONS_CONSIGNES,
@@ -128,7 +127,7 @@ def _resume(document_id: str, analyse: Analyse) -> dict[str, object]:
 
 def _sources(args: argparse.Namespace) -> Sources:
     if args.sources == "fictives":
-        return sources_fictives(tomllib.loads(args.registre.read_text("utf-8")))
+        return sources_fictives(lire_registre(args.registre, args.jeu))
     if args.instantane is None or args.date_analyse is None:
         raise SystemExit("--sources collecte demande --instantane et --date-analyse")
     return sources_reelles.charger(
@@ -152,6 +151,11 @@ def main(arguments: list[str] | None = None) -> int:
     analyse.add_argument("--donnees", type=Path, default=Path("data"))
     analyse.add_argument("--sources", choices=("fictives", "collecte"), default="fictives")
     analyse.add_argument("--registre", type=Path, default=REGISTRE_FICTIF)
+    analyse.add_argument(
+        "--jeu",
+        type=Path,
+        help="dossier des modèles du jeu : son registre.toml complète le registre public",
+    )
     analyse.add_argument("--instantane", type=Path)
     analyse.add_argument("--releves", type=Path, nargs="*", default=[])
     analyse.add_argument("--sgp", type=Path)
