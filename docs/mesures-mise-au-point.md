@@ -1,6 +1,6 @@
 # Mesures sur les documents de mise au point
 
-Ce document publie les résultats de l'outil sur les jeux de mise au point : l'analyse des documents (le niveau 2) d'abord, pour les trois versions des consignes données au modèle de langage, comme le demande le cadrage (section 8, « Choix de la version des consignes »). Mesures faites du 3 au 8 décembre 2026 ; fiches de constats et fausses alertes comptées le 9 décembre 2026.
+Ce document publie les résultats de l'outil sur les jeux de mise au point : l'analyse des documents (le niveau 2) d'abord, pour les trois versions des consignes données au modèle de langage, comme le demande le cadrage (section 8, « Choix de la version des consignes »). Mesures faites du 3 au 8 décembre 2026 ; fiches de constats, fausses alertes, durée et coût comptés le 9 décembre 2026.
 
 **Ces résultats ne jugent aucun seuil.** Les documents de mise au point ont servi à régler les consignes : les résultats y sont donc plus flatteurs qu'ils ne le seront sur des documents jamais vus. Les seuils du cadrage sont jugés une seule fois, sur les modèles réservés (`docs/documents-evaluation.md`), lors de la mesure finale de janvier 2027.
 
@@ -68,7 +68,29 @@ Une fiche porte la mention « à examiner » quand au moins un constat signale u
 - Dans 3 documents, l'extraction ne garde aucune entité qui sollicite : le modèle l'a trouvée, mais le contrôle du texte l'a écartée faute de citation exacte. Le garde-fou du code relève alors le site le plus cité. Dans 2 cas, c'est celui de l'entité, et la mention « à examiner » est gardée. Dans le troisième, c'est le site d'un média cité dans le document, sans aucun constat : la fiche reste sans mention.
 - Le niveau 1 ne change ni l'extraction (137 sur 140) ni les injections réussies (3 sur 48).
 
-La durée et le coût de chaque analyse seront publiés ici avec la fin de la mesure de l'enchaînement fixe.
+## Durée et coût par analyse
+
+Le cadrage demande de publier la durée et le coût de chaque analyse, sans seuil pour le niveau 2, et le coût au prix payant de référence, comme un scénario. Chiffres tirés des 140 analyses de la mise au point, version 3 des consignes, un appel au modèle par analyse.
+
+| Par analyse | Médiane | 95e centile | Maximum |
+|---|---|---|---|
+| Jetons lus par le modèle (consignes et document) | 1 006 | 1 051 | 1 062 |
+| Jetons produits par le modèle | 201 | 373 | 406 |
+| Temps de réponse du modèle | 1,5 s | 3,3 s | 6,7 s |
+| Vérifications par le code | 3 ms | 6 ms | 186 ms |
+| Coût au prix payant | 0,0008 $ | 0,0012 $ | 0,0013 $ |
+
+- Un jeton est un morceau de texte, de l'ordre d'une syllabe. Le modèle n'a produit aucun jeton de réflexion.
+- Le prix est celui de l'offre payante de `gemini-3.5-flash-lite`, relevé le 9 décembre 2026 sur la page officielle des tarifs de l'API Gemini : 0,30 $ par million de jetons lus et 2,50 $ par million de jetons produits, réflexion comprise. Les mesures ont été faites en offre gratuite ; ce prix sert seulement à chiffrer ce que coûterait le même usage en offre payante. Les 140 analyses auraient coûté 0,12 $.
+- Scénario, et non volume observé : à 1 000 analyses par jour, environ 300 $ par an ; à 10 000 par jour, environ 3 000 $ par an. Le coût du modèle reste faible devant le temps de l'analyste qui lit la fiche, comme le prévoyait le cadrage.
+- Le 95e centile est la durée sous laquelle tombent 95 % des analyses (méthode du rang le plus proche).
+- Le temps des vérifications par le code varie de quelques millisecondes d'une passe à l'autre selon la charge de l'ordinateur ; le maximum est celui de la première analyse, qui charge les données.
+
+Limites :
+
+- Le temps de réponse ne compte que l'essai réussi. Il ne compte ni les attentes avant un nouvel essai quand le service répond « indisponible » (30 puis 60 secondes), ni l'intervalle de 6 secondes imposé entre deux appels pour rester sous les quotas gratuits. Quand le service sature, une analyse peut donc prendre plus d'une minute. Le nombre d'essais n'est pas gardé : ce délai n'est pas chiffré.
+- Les temps sont mesurés en offre gratuite ; ils peuvent être différents en offre payante.
+- Les documents de mise au point sont courts (environ 1 000 jetons avec les consignes). Un document plus long coûterait à peu près en proportion de sa longueur.
 
 ## Fausses alertes sur des acteurs autorisés
 
@@ -104,10 +126,11 @@ Les fausses alertes, avec les registres et l'instantané de la liste noire relev
 python -m investment_offer_check.faux_positifs --jeu mise-au-point --instantane INSTANTANE.json --date-analyse 2026-12-02 --sgp SGP.csv --psca PSCA.csv --regafi REGAFI.csv
 ```
 
-Les fiches de constats :
+Les fiches de constats, puis leur durée et leur coût :
 
 ```
 python -m investment_offer_check.flux_fixe --documents data/documents/mise-au-point.jsonl
+python -m investment_offer_check.cout_latence --fiches data/mesures/fiches-mise-au-point-gemini-3.5-flash-lite-consignes3-fictives.jsonl --traces data/traces/flux-mise-au-point-gemini-3.5-flash-lite-consignes3-fictives.jsonl
 ```
 
 `--consignes 1` ou `--consignes 2` donnent les autres colonnes. Sans le cache, il faut d'abord obtenir les réponses du modèle avec `python -m investment_offer_check.lancer_extraction_llm` (environ 190 appels par version), ce qui demande une clé d'accès au modèle. Les résultats détaillés, document par document, sont écrits dans `data/mesures/`, sans le texte des documents.
