@@ -36,6 +36,12 @@ Empreintes des modèles réservés écrits par l'auteur (publiées le 8 décembr
 | `r09.toml` | `f165ebaa0fddebab27c158c3efafce14b0a2e303819a73cece9f86a6e9fd72bc` |
 | `r10.toml` | `587e71a2d5a4a0e1cb9174abea2e78840aba52fc0362a3c3aa22987bb7ce0d8e` |
 
+Entités fictives des modèles réservés (ajout du 9 décembre 2026, avant toute mesure sur ces modèles) : les modèles réservés citent des entités fictives nouvelles, absentes du registre public (`evaluation/registre_fictif.toml`), pour ne pas reprendre celles de la mise au point. Leurs domaines et leurs dates sont dans un fichier `registre.toml` placé à côté des modèles réservés, gardé hors du dépôt comme eux ; le générateur et les scripts de mesure (option `--jeu`) l'ajoutent au registre public, et refusent tout nom ou domaine déjà présent. Ce fichier a été produit le 8 décembre 2026 par une règle mécanique, sans choix à la main : le domaine est le nom de l'entité en minuscules, sans accent, les espaces remplacés par des tirets, suivi de « .fr » ; la date de création du domaine et l'inscription sur la liste noire fictive sont tirées de l'empreinte du nom. Sur 24 entités, 13 sont inscrites sur la liste noire fictive et 11 ont un domaine créé moins d'un an avant la date de référence du registre. Pour la mesure finale, les variantes sont produites avec 13 variantes par modèle :
+
+```
+python -m investment_offer_check.documents --modeles evaluation/modeles/reserves --par-modele 13 --sortie data/documents/reserves.jsonl
+```
+
 ## Ce qui est annoté pour chaque document
 
 - **L'entité qui sollicite** : celle qui reçoit l'argent ou se présente comme le prestataire du placement, avec l'ensemble de ses domaines cités (vide si le document n'en cite aucun) et ses noms acceptés, le sien et ceux des entités de son groupe. Les règles de correction sont dans le cadrage (section 8, « Correction de l'extraction »).
