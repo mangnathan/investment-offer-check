@@ -102,6 +102,16 @@ def _lignes(contenu: bytes) -> Iterable[dict[str, str]]:
     return csv.DictReader(io.StringIO(contenu.decode("utf-8-sig")), delimiter=";")
 
 
+def noms_des_listes_amf(sgp: bytes, psca: bytes) -> tuple[str, ...]:
+    """Noms de toutes les entités des deux listes, avec ou sans site, pour le niveau 1."""
+    noms: dict[str, None] = {}
+    for contenu in (sgp, psca):
+        for ligne in _lignes(contenu):
+            if nom := (ligne.get("entite_nom") or "").strip():
+                noms.setdefault(nom, None)
+    return tuple(noms)
+
+
 def acteurs_des_listes_amf(sgp: bytes, psca: bytes) -> list[Acteur]:
     """Une entrée par entité ayant un site utilisable ; les lignes répétées par activité sont
     fusionnées sur le numéro de l'AMF."""
