@@ -6,7 +6,7 @@
 
 *English summary at the [end of this page](#english-summary).*
 
-État : cadrage fixé ; collecte quotidienne des données publiques en service ; analyse des documents réglée sur des documents fabriqués (version des consignes choisie le 8 décembre 2026) ; documents réservés à la mesure finale en cours d'écriture ; mesure finale prévue en janvier 2027.
+État : cadrage fixé ; collecte quotidienne des données publiques en service ; analyse des documents réglée sur des documents fabriqués (version des consignes choisie le 8 décembre 2026) ; contrôle du nom du bénéficiaire écrit, sa mesure à venir ; documents réservés à la mesure finale en cours d'écriture ; mesure finale prévue en janvier 2027.
 
 ## Le problème
 
@@ -25,6 +25,7 @@ La version 1 compare aussi deux façons de mener ces vérifications : un enchaî
 - **Collecte quotidienne** : chaque jour, la liste noire de l'AMF est relevée sur data.gouv.fr, le portail des données publiques ; pour chaque nouveau domaine inscrit, la collecte note sa date de création et la date de son premier certificat de sécurité. Les données réelles restent dans un dépôt privé ; seul le code est public.
 - **Référence des acteurs autorisés** : les domaines officiels des sociétés de gestion et des prestataires sur crypto-actifs, lus dans les listes de l'AMF, et d'une trentaine d'acteurs souvent imités, chacun avec sa source ([méthode](docs/acteurs-officiels.md)).
 - **Analyse d'un document par un enchaînement fixe** : le texte reçu passe par l'extraction, puis par les vérifications, et donne la fiche de constats. Chaque analyse laisse une trace locale : durées, nombre de jetons (les morceaux de texte que le modèle lit et produit) et nombre de constats, jamais le texte du document. Une analyse relancée relit les réponses déjà obtenues du modèle et ne refait aucun appel.
+- **Contrôle du nom du bénéficiaire** (niveau 1) : le nom saisi pour le virement est cherché, sans modèle de langage, parmi les sites de la liste noire de l'AMF et dans les registres des acteurs autorisés. Un nom d'acteur autorisé ne vaut pas feu vert, car ces noms sont souvent usurpés. L'analyse d'un document s'en sert quand l'entité qui sollicite ne cite aucun site ([règle](docs/cadrage.md#règle-du-niveau-1)).
 
 ## Premiers résultats, sur les documents de mise au point
 
@@ -47,7 +48,7 @@ La version 1 est en cours. Son contenu, son calendrier et ses critères d'arrêt
 | Données | Collecte quotidienne de la liste noire de l'AMF, domaines officiels des acteurs autorisés | [Domaines officiels](docs/acteurs-officiels.md), [domaines retirés du test](docs/exclusions-test.md) | en service |
 | Jeux d'évaluation | Documents fabriqués : 140 pour la mise au point, et des modèles réservés à la mesure finale, dont l'empreinte est publiée ; annotation à la main des sites qui imitent un acteur autorisé | [Documents fabriqués](docs/documents-evaluation.md), [règles d'annotation](docs/annotation-usurpations.md) | en cours : 8 modèles réservés sur 10 écrits |
 | Niveau 2, enchaînement fixe | Extraction, vérifications, fiche de constats, traces ; comparaison à des motifs de texte écrits à la main (expressions régulières) ; tests d'injection, c'est-à-dire de consignes cachées dans le document pour tromper le modèle | [Mesures sur la mise au point](docs/mesures-mise-au-point.md), [tests d'injection](docs/injections.md) | réglé sur la mise au point ; mesure finale à venir |
-| Niveau 1 | Recherche du nom du bénéficiaire dans les listes et les registres | | à venir |
+| Niveau 1 | Recherche du nom du bénéficiaire dans les listes et les registres | [Règle du niveau 1](docs/cadrage.md#règle-du-niveau-1) | écrit ; mesure des fausses alertes à venir |
 | Agent | Un modèle qui choisit lui-même ses vérifications, comparé à l'enchaînement fixe | | à venir, si l'enchaînement fixe est prêt à temps |
 | Version 1 | Mesure finale sur le test, ouvert une seule fois ; démo publique sur des acteurs fictifs | rapport en PDF et note de décision technique | à venir |
 | Version 2 | Reste du niveau 1, inscriptions relevées au jour le jour, captures d'écran | | prévue |
@@ -71,7 +72,7 @@ Projet indépendant, sans lien avec l'AMF, l'ACPR, la Banque de France ni aucun 
 
 **What it does.** Before a bank customer transfers money to an investment offer, the tool reads the document the customer received, extracts who is soliciting them, and checks that entity in code against the French market regulator's blacklist and the registers of authorised firms, including look-alikes of official websites. It produces a dated, sourced evidence sheet; the bank's fraud analyst decides. Version 1 also compares a fixed sequence of checks with an agent that chooses its own checks, under a decision rule written before any measurement.
 
-**Status.** Framing fixed; daily collection of public data running. Document analysis tuned on 140 fabricated documents: the soliciting entity's domain is found in 137 of 140 (95 % Wilson interval 93.9 % to 99.3 %), against 98 for a hand-written regular-expression baseline; 3 of 48 hidden-instruction (prompt-injection) attempts still succeed, so the 5.5 % upper-bound target is not met. These tuning-set figures judge no threshold. Next: held-out document templates (8 of 10 written, fingerprints published), a fast name lookup at transfer time, then, if time allows, the agent comparison, and a single final measure in January 2027.
+**Status.** Framing fixed; daily collection of public data running. Document analysis tuned on 140 fabricated documents: the soliciting entity's domain is found in 137 of 140 (95 % Wilson interval 93.9 % to 99.3 %), against 98 for a hand-written regular-expression baseline; 3 of 48 hidden-instruction (prompt-injection) attempts still succeed, so the 5.5 % upper-bound target is not met. These tuning-set figures judge no threshold. A fast payee-name lookup at transfer time, with no language model, is written; its false-alert measure is pending. Next: held-out document templates (8 of 10 written, fingerprints published), then, if time allows, the agent comparison, and a single final measure in January 2027.
 
 **Data.** Public data only (French regulator lists under the Licence Ouverte 2.0, the REGAFI register, Wikidata), downloaded at run time and never republished; documents used for testing are fabricated.
 

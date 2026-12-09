@@ -2,7 +2,8 @@
 
 1. Le marquage « document fabriqué » est retiré.
 2. Le modèle extrait les entités ; le code rejette celles que le document ne contient pas.
-3. Le code vérifie chaque entité dans les sources et établit la fiche.
+3. Le code vérifie chaque entité dans les sources et établit la fiche ; pour une entité qui
+   sollicite sans domaine ni adresse, il cherche son nom comme au niveau 1 (niveau1.py).
 
 Chaque analyse laisse une trace locale (traces.py) : durées, jetons, nombre d'entités et de
 signaux ; jamais le texte du document.
@@ -136,6 +137,7 @@ def _sources(args: argparse.Namespace) -> Sources:
         args.releves,
         args.sgp,
         args.psca,
+        args.regafi,
     )
 
 
@@ -160,6 +162,7 @@ def main(arguments: list[str] | None = None) -> int:
     analyse.add_argument("--releves", type=Path, nargs="*", default=[])
     analyse.add_argument("--sgp", type=Path)
     analyse.add_argument("--psca", type=Path)
+    analyse.add_argument("--regafi", type=Path, help="extraction de REGAFI, pour le niveau 1")
     analyse.add_argument("--date-analyse")
     args = analyse.parse_args(arguments)
 

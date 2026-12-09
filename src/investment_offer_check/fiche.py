@@ -14,6 +14,7 @@ from typing import Any
 from investment_offer_check.correction import forme
 from investment_offer_check.extraction_llm import Extraction
 from investment_offer_check.extraction_regex import domaine_retenu
+from investment_offer_check.niveau1 import verifier_nom
 from investment_offer_check.plateformes import LIEN_RACCOURCI
 from investment_offer_check.verifications import (
     AutoriseRef,
@@ -81,6 +82,10 @@ def etablir(extraction: Extraction, sources: Sources, document: str | None = Non
         liens_raccourcis=list(extraction.liens_raccourcis),
         entites_rejetees=len(extraction.rejets),
     )
+    # Sans domaine ni adresse, seul le nom de l'entité qui sollicite peut être cherché (niveau 1).
+    for entite, verifiee in zip(extraction.entites, fiche.entites, strict=True):
+        if entite.role == "sollicite" and not entite.domaines and not entite.courriels:
+            verifiee.constats += verifier_nom(entite.nom, sources)
     if document is not None and (garde := garde_fou(extraction, sources, document)):
         fiche.entites.append(garde)
     return fiche

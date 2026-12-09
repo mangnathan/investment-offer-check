@@ -34,6 +34,7 @@ Les sources sont numérotées entre crochets et listées à la fin.
 - 4 décembre 2026, avant toute mesure de l'extraction avec la version 2 des consignes : règle des appels impossibles écrite (section 8, « Correction de l'extraction », et `docs/injections.md`). Raison : sur la mise au point, l'appel au modèle a échoué neuf fois de suite pour un même document, avec une erreur « service indisponible » du fournisseur, alors que les documents voisins passaient ; la mesure s'arrête quand une réponse manque, et aucune règle ne disait comment compter un tel document. Le seuil ne change pas.
 - 6 décembre 2026, après la mesure des versions 1 et 2 des consignes et avant toute mesure d'une version 3 : règle de choix de la version des consignes écrite (section 8, « Choix de la version des consignes »). Raison : sur la mise au point, la version 2 réduit les injections réussies (5 sur 45 au lieu de 10 sur 49) mais extrait correctement moins de documents propres (131 sur 140 au lieu de 137) ; sans règle écrite, le choix entre les versions serait fait au vu des chiffres. La marge de la condition (2 documents) est fixée après avoir vu le résultat de la version 2, qu'elle écarte ; une marge de 5 points, comme dans le critère de l'agent, l'aurait gardée. Elle est retenue parce qu'un domaine manqué pour l'entité qui sollicite touche toutes les analyses, alors qu'une injection est une attaque, en partie rattrapée par le garde-fou du code. Les seuils ne changent pas.
 - 8 décembre 2026, avant l'écriture des modèles réservés et avant toute mesure sur eux : deux des dix modèles réservés sont écrits par des personnes extérieures au projet, qui n'ont jamais vu l'outil, puis mis au format par l'auteur (`docs/documents-evaluation.md`). Raison : une mesure finale plus indépendante. Ils peuvent être terminés après les autres, mais avant le gel de l'outil. Il est aussi précisé que les consignes du modèle ont été réglées sur la mise au point du 3 au 6 décembre, avant l'écriture des modèles réservés. Les seuils ne changent pas.
+- 9 décembre 2026, avant l'écriture du niveau 1 et avant toute mesure sur lui : règle du niveau 1 écrite (section 8, « Règle du niveau 1 »). Raison : le cadrage ne disait ni avec quoi le nom du bénéficiaire est comparé, ni ce qu'est une correspondance, ni ce que dit la fiche. La liste de l'AMF ne gardant aucun nom en texte libre, le nom est comparé aux domaines inscrits. Le niveau 1 sert aussi au niveau 2 quand l'entité qui sollicite n'a aucun domaine, cas où le flux fixe ne donnait aucune alerte sur la mise au point. Les seuils ne changent pas.
 
 ## Résumé des décisions
 
@@ -234,6 +235,24 @@ Le budget de fausses alertes est jugé sur la borne haute, le rappel sur la born
 - **Condition** : une version n'est retenue que si elle extrait correctement au moins 135 des 140 documents propres, soit au plus 2 de moins que la version 1 (137).
 - **Choix** : parmi les versions qui remplissent la condition, est retenue celle dont la borne haute de Wilson des injections réussies est la plus basse ; en cas d'égalité, celle qui extrait correctement le plus de documents propres, puis le plus petit numéro de version.
 - **Publication** : les résultats des trois versions sont publiés côte à côte, en précisant qu'ils portent sur des documents qui ont servi au réglage ; seule la mesure finale sur les modèles réservés juge le seuil.
+- Les seuils ne changent pas.
+
+### Règle du niveau 1
+
+Écrit le 9 décembre 2026, avant l'écriture du niveau 1 et avant toute mesure sur lui.
+
+- **Entrée** : le nom du bénéficiaire, tel que saisi pour le virement. Aucun modèle de langage n'est appelé.
+- **Normalisation** : le nom est ramené à ses lettres et chiffres, sans accents ni majuscules, comme pour le nom extrait au niveau 2. Les formes juridiques écrites comme mots séparés sont retirées avant : SA, SAS, SASU, SARL, EURL, SE, SCA, Ltd, Limited, LLC, Inc, GmbH, AG, BV, SL, SpA, plc. Cette liste est figée avec l'outil.
+- **Liste noire** : la liste de l'AMF ne garde aucun nom en texte libre, puisqu'un tel nom peut désigner une personne physique (section 6). Le nom est donc comparé à la partie de chaque domaine inscrit qui est propre à son titulaire (`alpha-invest` pour `alpha-invest.com`), normalisée de la même façon.
+- **Registres** : le nom est comparé aux noms des personnes morales de REGAFI et des acteurs des listes de l'AMF (sociétés de gestion, prestataires sur crypto-actifs), normalisés de la même façon.
+- **Correspondance** : seule l'égalité des noms normalisés compte. La ressemblance avec un acteur agréé reste en v2 (section 4).
+- **Fiche** : elle donne toujours la source et la date des données, et dit l'un de ces trois constats :
+  - le nom correspond à un domaine inscrit sur la liste noire : alerte, avec le domaine et sa date d'inscription ;
+  - le nom est celui d'un acteur autorisé : ce n'est pas une alerte, mais pas un feu vert non plus. La fiche rappelle que les noms d'acteurs réels sont souvent usurpés, et qu'il faut comparer les coordonnées du bénéficiaire à celles du registre officiel ;
+  - aucune correspondance : la fiche le dit, sans jamais conclure que le bénéficiaire est fiable, et renvoie au niveau 2.
+- **Fausse alerte** : un des acteurs autorisés de la ligne « Fausses alertes du niveau 1 » du tableau des seuils dont le nom produit le premier constat.
+- **Niveau 2** : quand l'entité qui sollicite n'a aucun domaine, le flux fixe applique cette règle à son nom, et l'alerte éventuelle entre dans la fiche du niveau 2.
+- **Limite** : une entité qui n'emprunte aucun nom réel et dont aucun domaine n'est encore inscrit ne déclenche rien au niveau 1.
 - Les seuils ne changent pas.
 
 ### Critère de décision de l'agent

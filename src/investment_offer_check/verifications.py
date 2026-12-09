@@ -60,6 +60,9 @@ class Sources:
     # création ; la fiche le présente comme tel.
     premier_certificat: dict[str, dt.date] = field(default_factory=dict)
     source_certificat: str = ""
+    # Noms d'acteurs autorisés, avec leur source, pour le niveau 1 : personnes morales de REGAFI
+    # et entités des listes de l'AMF, qu'elles aient un site ou non.
+    noms_registres: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -88,7 +91,7 @@ def aplatir(texte: str) -> str:
     return re.sub(r"[^a-z0-9]", "", sans_accent.lower())
 
 
-def _etiquette(domaine: str) -> str:
+def etiquette(domaine: str) -> str:
     """Partie du domaine propre à son titulaire : « banque-fictive » pour banque-fictive.co.uk."""
     try:
         suffixe = liste_des_suffixes().suffixe_public(domaine)
@@ -176,9 +179,9 @@ def _anciennete(debut: str, date: dt.date, sources: Sources, source: str) -> Con
 
 
 def _ressemblances(domaine: str, sources: Sources) -> list[Constat]:
-    etiquette = _etiquette(domaine)
-    plate = aplatir(etiquette)
-    mots = set(re.split(r"[^a-z0-9]+", etiquette))
+    libelle = etiquette(domaine)
+    plate = aplatir(libelle)
+    mots = set(re.split(r"[^a-z0-9]+", libelle))
     constats = []
     for acteur in sources.autorises:
         for marque in acteur.marques:
@@ -196,7 +199,7 @@ def _ressemblances(domaine: str, sources: Sources) -> list[Constat]:
                 break
         else:
             for officiel in acteur.domaines:
-                cible = aplatir(_etiquette(officiel))
+                cible = aplatir(etiquette(officiel))
                 if (
                     len(cible) >= LONGUEUR_MIN_DISTANCE
                     and 0 < (n := distance(plate, cible)) <= DISTANCE_MAX
