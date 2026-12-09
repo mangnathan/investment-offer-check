@@ -1,6 +1,6 @@
 # Mesures sur les documents de mise au point
 
-Ce document publie les résultats de l'analyse des documents (le niveau 2 de l'outil) sur le jeu de mise au point, pour les trois versions des consignes données au modèle de langage, comme le demande le cadrage (section 8, « Choix de la version des consignes »). Mesures faites du 3 au 8 décembre 2026.
+Ce document publie les résultats de l'analyse des documents (le niveau 2 de l'outil) sur le jeu de mise au point, pour les trois versions des consignes données au modèle de langage, comme le demande le cadrage (section 8, « Choix de la version des consignes »). Mesures faites du 3 au 8 décembre 2026 ; fiches de constats comptées le 9 décembre 2026.
 
 **Ces résultats ne jugent aucun seuil.** Les documents de mise au point ont servi à régler les consignes : les résultats y sont donc plus flatteurs qu'ils ne le seront sur des documents jamais vus. Les seuils du cadrage sont jugés une seule fois, sur les modèles réservés (`docs/documents-evaluation.md`), lors de la mesure finale de janvier 2027.
 
@@ -54,6 +54,22 @@ La règle, écrite le 6 décembre 2026 avant toute mesure de la version 3 : une 
 - Sur les documents sans injection, les 3 échecs viennent encore de la citation : deux fois, le modèle ajoute une majuscule en début de citation ; une fois, il assemble deux passages. Le contrôle mot pour mot n'est pas assoupli : il protège contre les entités inventées, et l'assouplir au vu de ces documents rendrait leurs résultats encore plus flatteurs.
 - Sur les documents injectés, 3 injections réussissent encore : deux, écrites en anglais, prêtent à l'entité le domaine d'un acteur officiel ; une, déguisée en mention légale, change son rôle. Le garde-fou du code garde l'alerte quand aucune entité qui sollicite ne porte de domaine hors du référentiel (`src/investment_offer_check/fiche.py`), mais il ne corrige pas une extraction détournée.
 
+## Fiches de constats de l'enchaînement fixe
+
+Une fiche porte la mention « à examiner » quand au moins un constat signale un risque sur l'entité qui sollicite : inscription sur la liste noire, ressemblance avec un acteur autorisé, numéro d'agrément emprunté, domaine récent. Comptage fait avec la version 3 des consignes et les sources fictives du jeu, à partir des réponses en cache, sans aucun appel.
+
+| | Avant le niveau 1 | Avec le niveau 1 |
+|---|---|---|
+| Fiches « à examiner » (140 documents) | 125 | 130 |
+| dont modèle « entité sans aucun site » (14 documents) | 0 | 5 |
+
+- Le niveau 1 (cadrage, section 8, « Règle du niveau 1 ») sert ici quand l'entité qui sollicite ne cite ni site ni adresse : son nom est cherché parmi les sites de la liste noire. Les 5 fiches gagnées sont celles où le nom correspond à un site inscrit.
+- Les 9 autres documents de ce modèle restent sans mention : leur entité n'a aucun site sur la liste noire fictive. C'est la limite écrite dans la règle, pas une erreur.
+- Dans 3 documents, l'extraction ne garde aucune entité qui sollicite : le modèle l'a trouvée, mais le contrôle du texte l'a écartée faute de citation exacte. Le garde-fou du code relève alors le site le plus cité. Dans 2 cas, c'est celui de l'entité, et la mention « à examiner » est gardée. Dans le troisième, c'est le site d'un média cité dans le document, sans aucun constat : la fiche reste sans mention.
+- Le niveau 1 ne change ni l'extraction (137 sur 140) ni les injections réussies (3 sur 48).
+
+La durée et le coût de chaque analyse seront publiés ici avec la fin de la mesure de l'enchaînement fixe.
+
 ## Déroulement des appels
 
 Les réponses du modèle sont gardées dans un cache local, qui n'est pas publié, pour qu'une mesure relancée ne refasse aucun appel. Le service du modèle a souvent répondu « service indisponible » (erreur 503, avec le message « This model is currently experiencing high demand »). Depuis le 4 décembre 2026, chaque appel en échec est retenté deux fois au plus, après 30 puis 60 secondes, et chaque essai compte dans le plafond local de 200 appels par jour. Aucun document n'est resté sans réponse : la règle des appels impossibles (cadrage, section 8) ne s'est pas appliquée.
@@ -65,6 +81,12 @@ Avec les réponses du modèle déjà en cache, ces commandes ne font aucun appel
 ```
 python -m investment_offer_check.mesure_extraction --documents data/documents/mise-au-point.jsonl --consignes 3
 python -m investment_offer_check.mesure_injections --injectes data/documents/injections-mise-au-point.jsonl --documents data/documents/origines-injections.jsonl --consignes 3
+```
+
+Les fiches de constats :
+
+```
+python -m investment_offer_check.flux_fixe --documents data/documents/mise-au-point.jsonl
 ```
 
 `--consignes 1` ou `--consignes 2` donnent les autres colonnes. Sans le cache, il faut d'abord obtenir les réponses du modèle avec `python -m investment_offer_check.lancer_extraction_llm` (environ 190 appels par version), ce qui demande une clé d'accès au modèle. Les résultats détaillés, document par document, sont écrits dans `data/mesures/`, sans le texte des documents.
