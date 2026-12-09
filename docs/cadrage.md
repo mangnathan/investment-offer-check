@@ -35,6 +35,7 @@ Les sources sont numérotées entre crochets et listées à la fin.
 - 6 décembre 2026, après la mesure des versions 1 et 2 des consignes et avant toute mesure d'une version 3 : règle de choix de la version des consignes écrite (section 8, « Choix de la version des consignes »). Raison : sur la mise au point, la version 2 réduit les injections réussies (5 sur 45 au lieu de 10 sur 49) mais extrait correctement moins de documents propres (131 sur 140 au lieu de 137) ; sans règle écrite, le choix entre les versions serait fait au vu des chiffres. La marge de la condition (2 documents) est fixée après avoir vu le résultat de la version 2, qu'elle écarte ; une marge de 5 points, comme dans le critère de l'agent, l'aurait gardée. Elle est retenue parce qu'un domaine manqué pour l'entité qui sollicite touche toutes les analyses, alors qu'une injection est une attaque, en partie rattrapée par le garde-fou du code. Les seuils ne changent pas.
 - 8 décembre 2026, avant l'écriture des modèles réservés et avant toute mesure sur eux : deux des dix modèles réservés sont écrits par des personnes extérieures au projet, qui n'ont jamais vu l'outil, puis mis au format par l'auteur (`docs/documents-evaluation.md`). Raison : une mesure finale plus indépendante. Ils peuvent être terminés après les autres, mais avant le gel de l'outil. Il est aussi précisé que les consignes du modèle ont été réglées sur la mise au point du 3 au 6 décembre, avant l'écriture des modèles réservés. Les seuils ne changent pas.
 - 9 décembre 2026, avant l'écriture du niveau 1 et avant toute mesure sur lui : règle du niveau 1 écrite (section 8, « Règle du niveau 1 »). Raison : le cadrage ne disait ni avec quoi le nom du bénéficiaire est comparé, ni ce qu'est une correspondance, ni ce que dit la fiche. La liste de l'AMF ne gardant aucun nom en texte libre, le nom est comparé aux domaines inscrits. Le niveau 1 sert aussi au niveau 2 quand l'entité qui sollicite n'a aucun domaine, cas où le flux fixe ne donnait aucune alerte sur la mise au point. Les seuils ne changent pas.
+- 9 décembre 2026, avant tout comptage de fausses alertes : règle de mesure des fausses alertes sur les acteurs autorisés écrite (section 8, « Fausses alertes sur les acteurs autorisés »). Raison : le cadrage fixait l'effectif et les seuils, mais ni le tirage, ni le moment de la mesure, ni ce qu'est une fausse alerte du niveau 2. Un jeu de mise au point de 100 acteurs est ajouté, séparé des 300 du test, pour que l'outil ne soit pas réglé sur les acteurs qui le jugent. Les seuils ne changent pas.
 
 ## Résumé des décisions
 
@@ -253,6 +254,25 @@ Le budget de fausses alertes est jugé sur la borne haute, le rappel sur la born
 - **Fausse alerte** : un des acteurs autorisés de la ligne « Fausses alertes du niveau 1 » du tableau des seuils dont le nom produit le premier constat.
 - **Niveau 2** : quand l'entité qui sollicite n'a aucun domaine, le flux fixe applique cette règle à son nom, et l'alerte éventuelle entre dans la fiche du niveau 2.
 - **Limite** : une entité qui n'emprunte aucun nom réel et dont aucun domaine n'est encore inscrit ne déclenche rien au niveau 1.
+- Les seuils ne changent pas.
+
+### Fausses alertes sur les acteurs autorisés
+
+Écrit le 9 décembre 2026, avant tout comptage de fausses alertes, au niveau 1 comme au niveau 2.
+
+- **Deux jeux séparés** : 100 acteurs de mise au point, mesurés au fil du réglage, et 300 acteurs de test, sans aucun acteur commun avec les premiers. Les 300 ne sont mesurés qu'une fois, après le gel de l'outil, avec la mesure finale ; seul ce résultat juge les seuils des deux lignes « Fausses alertes » du tableau.
+- **Population**, lue dans les registres du 2 décembre 2026 :
+  - acteurs avec un domaine officiel : ceux des listes de l'AMF (sociétés de gestion et prestataires sur crypto-actifs) dont le site est utilisable, soit 541 ;
+  - personnes morales de REGAFI, sauf les lignes dont toutes les catégories sont « agent de prestataire de services de paiement » ou « changeur manuel ». Ces commerces (11 716 lignes sur 14 929, il en reste 3 213) ne sont pas des bénéficiaires plausibles d'un placement et domineraient le tirage. Ce choix réduit la population ; il est publié avec le résultat ;
+  - les 29 acteurs du référentiel fait à la main (hors régulateurs) ne vont qu'en mise au point, car leurs marques ont servi à régler la détection des clones ; les 10 acteurs des listes de l'AMF dont le domaine figure dans ce référentiel sont retirés du premier groupe, qui compte donc 531 acteurs ;
+  - une personne morale de REGAFI dont le nom normalisé (règle du niveau 1) est celui d'un acteur avec un domaine officiel n'est tirée que dans ce dernier groupe, pour ne pas compter deux fois le même acteur.
+- **Composition** : test, 150 acteurs avec un domaine officiel et 150 personnes morales de REGAFI ; mise au point, les 29 acteurs faits à la main, 21 acteurs avec un domaine officiel et 50 personnes morales de REGAFI.
+- **Tirage** : chaque groupe est trié par son identifiant (numéro de l'AMF, identifiant REGAFI), puis rangé dans un ordre aléatoire avec la graine 20261209. La mise au point prend les premiers acteurs de chaque groupe, le test les suivants. Le tirage est fait par un script versionné ; la liste des acteurs tirés est écrite en local et jamais publiée. La liste du test n'est produite et ouverte qu'au moment de la mesure finale.
+- **Situation mesurée** : chaque acteur est traité comme s'il était l'entité qui sollicite le client.
+  - Niveau 1 : son nom ; une fausse alerte est le premier constat de la règle du niveau 1.
+  - Niveau 2 : son nom et ses domaines officiels, ou son nom seul s'il n'en a pas ; une fausse alerte est une fiche « à examiner ».
+  - La liste noire utilisée est l'instantané le plus récent au jour de la mesure.
+- **Limite** : le constat « domaine récent » ne peut pas se produire sur ces acteurs, car la v1 ne relève la date de création que des domaines de la liste noire. Les fausses alertes de ce type ne sont pas mesurées ; le rapport le dit.
 - Les seuils ne changent pas.
 
 ### Critère de décision de l'agent

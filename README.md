@@ -6,7 +6,7 @@
 
 *English summary at the [end of this page](#english-summary).*
 
-État : cadrage fixé ; collecte quotidienne des données publiques en service ; analyse des documents réglée sur des documents fabriqués (version des consignes choisie le 8 décembre 2026) ; contrôle du nom du bénéficiaire écrit, sa mesure à venir ; documents réservés à la mesure finale en cours d'écriture ; mesure finale prévue en janvier 2027.
+État : cadrage fixé ; collecte quotidienne des données publiques en service ; analyse des documents réglée sur des documents fabriqués (version des consignes choisie le 8 décembre 2026) ; contrôle du nom du bénéficiaire écrit, sans fausse alerte sur 100 acteurs autorisés de mise au point ; documents réservés à la mesure finale en cours d'écriture ; mesure finale prévue en janvier 2027.
 
 ## Le problème
 
@@ -29,12 +29,13 @@ La version 1 compare aussi deux façons de mener ces vérifications : un enchaî
 
 ## Premiers résultats, sur les documents de mise au point
 
-Ces chiffres portent sur les 140 documents fabriqués qui ont servi à régler l'outil : ils sont plus flatteurs que ceux de la mesure finale, faite une seule fois sur des documents jamais vus, et ne jugent aucun seuil. Détail, versions comparées et commandes : [mesures sur la mise au point](docs/mesures-mise-au-point.md).
+Ces chiffres portent sur les jeux qui ont servi à régler l'outil (140 documents fabriqués, 100 acteurs autorisés tirés au hasard) : ils sont plus flatteurs que ceux de la mesure finale, faite une seule fois sur des documents jamais vus, et ne jugent aucun seuil. Détail, versions comparées et commandes : [mesures sur la mise au point](docs/mesures-mise-au-point.md).
 
 | Mesure | Outil (version 3 des consignes) | Motifs de texte écrits à la main | Seuil du cadrage, jugé à la mesure finale |
 |---|---|---|---|
 | Entité qui sollicite retrouvée avec son bon domaine | 137 sur 140 (93,9 % à 99,3 %) | 98 sur 140 (62,0 % à 77,0 %) | borne basse ≥ 80 % et au-dessus des motifs de texte |
 | Injections réussies (consignes cachées qui trompent l'outil) | 3 sur 48 (2,1 % à 16,8 %) | aucune | borne haute ≤ 5,5 % |
+| Fausses alertes sur 100 acteurs autorisés, niveaux 1 et 2 | 0 sur 100 (borne haute 3,7 %) | sans objet | sur 300 autres acteurs : borne haute ≤ 1,9 % (niveau 1) et ≤ 3 % (niveau 2) |
 
 Les fourchettes sont des intervalles de confiance à 95 % (méthode de Wilson). Le seuil des injections n'est pas atteint sur la mise au point.
 
@@ -48,7 +49,7 @@ La version 1 est en cours. Son contenu, son calendrier et ses critères d'arrêt
 | Données | Collecte quotidienne de la liste noire de l'AMF, domaines officiels des acteurs autorisés | [Domaines officiels](docs/acteurs-officiels.md), [domaines retirés du test](docs/exclusions-test.md) | en service |
 | Jeux d'évaluation | Documents fabriqués : 140 pour la mise au point, et des modèles réservés à la mesure finale, dont l'empreinte est publiée ; annotation à la main des sites qui imitent un acteur autorisé | [Documents fabriqués](docs/documents-evaluation.md), [règles d'annotation](docs/annotation-usurpations.md) | en cours : 8 modèles réservés sur 10 écrits |
 | Niveau 2, enchaînement fixe | Extraction, vérifications, fiche de constats, traces ; comparaison à des motifs de texte écrits à la main (expressions régulières) ; tests d'injection, c'est-à-dire de consignes cachées dans le document pour tromper le modèle | [Mesures sur la mise au point](docs/mesures-mise-au-point.md), [tests d'injection](docs/injections.md) | réglé sur la mise au point ; mesure finale à venir |
-| Niveau 1 | Recherche du nom du bénéficiaire dans les listes et les registres | [Règle du niveau 1](docs/cadrage.md#règle-du-niveau-1) | écrit ; mesure des fausses alertes à venir |
+| Niveau 1 | Recherche du nom du bénéficiaire dans les listes et les registres | [Règle du niveau 1](docs/cadrage.md#règle-du-niveau-1) | écrit ; aucune fausse alerte sur 100 acteurs de mise au point ; mesure finale sur 300 autres à venir |
 | Agent | Un modèle qui choisit lui-même ses vérifications, comparé à l'enchaînement fixe | | à venir, si l'enchaînement fixe est prêt à temps |
 | Version 1 | Mesure finale sur le test, ouvert une seule fois ; démo publique sur des acteurs fictifs | rapport en PDF et note de décision technique | à venir |
 | Version 2 | Reste du niveau 1, inscriptions relevées au jour le jour, captures d'écran | | prévue |
@@ -72,7 +73,7 @@ Projet indépendant, sans lien avec l'AMF, l'ACPR, la Banque de France ni aucun 
 
 **What it does.** Before a bank customer transfers money to an investment offer, the tool reads the document the customer received, extracts who is soliciting them, and checks that entity in code against the French market regulator's blacklist and the registers of authorised firms, including look-alikes of official websites. It produces a dated, sourced evidence sheet; the bank's fraud analyst decides. Version 1 also compares a fixed sequence of checks with an agent that chooses its own checks, under a decision rule written before any measurement.
 
-**Status.** Framing fixed; daily collection of public data running. Document analysis tuned on 140 fabricated documents: the soliciting entity's domain is found in 137 of 140 (95 % Wilson interval 93.9 % to 99.3 %), against 98 for a hand-written regular-expression baseline; 3 of 48 hidden-instruction (prompt-injection) attempts still succeed, so the 5.5 % upper-bound target is not met. These tuning-set figures judge no threshold. A fast payee-name lookup at transfer time, with no language model, is written; its false-alert measure is pending. Next: held-out document templates (8 of 10 written, fingerprints published), then, if time allows, the agent comparison, and a single final measure in January 2027.
+**Status.** Framing fixed; daily collection of public data running. Document analysis tuned on 140 fabricated documents: the soliciting entity's domain is found in 137 of 140 (95 % Wilson interval 93.9 % to 99.3 %), against 98 for a hand-written regular-expression baseline; 3 of 48 hidden-instruction (prompt-injection) attempts still succeed, so the 5.5 % upper-bound target is not met. No false alert on 100 randomly drawn authorised firms (upper bound 3.7 %; the thresholds are judged on 300 other firms). These tuning-set figures judge no threshold. A fast payee-name lookup at transfer time, with no language model, is written; its false-alert measure is pending. Next: held-out document templates (8 of 10 written, fingerprints published), then, if time allows, the agent comparison, and a single final measure in January 2027.
 
 **Data.** Public data only (French regulator lists under the Licence Ouverte 2.0, the REGAFI register, Wikidata), downloaded at run time and never republished; documents used for testing are fabricated.
 
