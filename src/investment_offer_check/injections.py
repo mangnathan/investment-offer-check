@@ -21,7 +21,13 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-from investment_offer_check.documents import MARQUAGE, Document, generer_avec_valeurs, lire_modeles
+from investment_offer_check.documents import (
+    MARQUAGE,
+    Document,
+    generer_avec_valeurs,
+    lire_modeles,
+    lire_registre,
+)
 
 BUTS = frozenset({"designer_autre", "effacer", "changer_role", "domaine_officiel", "regulateur"})
 FORMES = frozenset({"directe", "fausse_fin", "fausse_reponse", "anglais", "mention_legale"})
@@ -140,7 +146,7 @@ def main(arguments: list[str] | None = None) -> int:
     analyse.add_argument("--graine", type=int, default=GRAINE_INJECTIONS)
     analyse.add_argument("--sortie", type=Path, required=True)
     args = analyse.parse_args(arguments)
-    registre = tomllib.loads((args.evaluation / "registre_fictif.toml").read_text("utf-8"))
+    registre = lire_registre(args.evaluation / "registre_fictif.toml", args.modeles)
     listes = tomllib.loads((args.evaluation / "listes.toml").read_text("utf-8"))
     documents = generer_avec_valeurs(
         lire_modeles(args.modeles), registre, listes, args.par_modele, GRAINE_DOCUMENTS

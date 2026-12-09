@@ -15,13 +15,12 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import tomllib
 from collections import Counter
 from pathlib import Path
 from typing import Any
 
 from investment_offer_check.correction import attendus, domaines_du_modele, ensemble_correct, wilson
-from investment_offer_check.documents import nettoyer_marquage
+from investment_offer_check.documents import lire_registre, nettoyer_marquage
 from investment_offer_check.extraction_llm import (
     VERSION_CONSIGNES,
     VERSIONS_CONSIGNES,
@@ -99,10 +98,15 @@ def main(arguments: list[str] | None = None) -> int:
         "--consignes", choices=sorted(VERSIONS_CONSIGNES), default=VERSION_CONSIGNES
     )
     analyse.add_argument("--registre", type=Path, default=REGISTRE_FICTIF)
+    analyse.add_argument(
+        "--jeu",
+        type=Path,
+        help="dossier des modèles du jeu : son registre.toml complète le registre public",
+    )
     analyse.add_argument("--donnees", type=Path, default=Path("data"))
     args = analyse.parse_args(arguments)
 
-    sources = sources_fictives(tomllib.loads(args.registre.read_text("utf-8")))
+    sources = sources_fictives(lire_registre(args.registre, args.jeu))
     extracteur = Extracteur(
         ModeleHorsLigne(args.modele),
         args.donnees / "llm" / "cache",

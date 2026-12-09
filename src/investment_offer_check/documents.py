@@ -105,6 +105,12 @@ def completer_registre(registre: dict[str, Any], dossier: Path) -> dict[str, Any
     return complet
 
 
+def lire_registre(chemin: Path, jeu: Path | None = None) -> dict[str, Any]:
+    """Registre public, complété par le registre.toml du dossier de modèles `jeu` s'il est donné."""
+    registre = tomllib.loads(chemin.read_text("utf-8"))
+    return registre if jeu is None else completer_registre(registre, jeu)
+
+
 def nettoyer_marquage(texte: str) -> str:
     """Retire la ligne de marquage, pour que le modèle évalué ne la voie jamais."""
     return _LIGNE_MARQUAGE.sub("", texte)
