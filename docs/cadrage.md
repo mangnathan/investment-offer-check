@@ -1,6 +1,6 @@
 # Cadrage : vérifier qui sollicite un client avant un virement vers un placement
 
-Version du 27 novembre 2026, modifiée le 28 novembre, les 2, 3, 4, 6 et 8 décembre 2026 (voir « Modifications »). Ce document est commité avant toute ligne de code et avant toute mesure. Les seuils et les critères d'arrêt qu'il fixe ne sont plus modifiés une fois la mesure commencée ; un changement passe par un nouveau commit qui en donne la raison, et les résultats sont alors rapportés avec l'ancien et le nouveau seuil.
+Version du 27 novembre 2026, modifiée le 28 novembre, les 2, 3, 4, 6, 8, 9 et 10 décembre 2026 (voir « Modifications »). Ce document est commité avant toute ligne de code et avant toute mesure. Les seuils et les critères d'arrêt qu'il fixe ne sont plus modifiés une fois la mesure commencée ; un changement passe par un nouveau commit qui en donne la raison, et les résultats sont alors rapportés avec l'ancien et le nouveau seuil.
 
 Les sources sont numérotées entre crochets et listées à la fin.
 
@@ -36,6 +36,13 @@ Les sources sont numérotées entre crochets et listées à la fin.
 - 8 décembre 2026, avant l'écriture des modèles réservés et avant toute mesure sur eux : deux des dix modèles réservés sont écrits par des personnes extérieures au projet, qui n'ont jamais vu l'outil, puis mis au format par l'auteur (`docs/documents-evaluation.md`). Raison : une mesure finale plus indépendante. Ils peuvent être terminés après les autres, mais avant le gel de l'outil. Il est aussi précisé que les consignes du modèle ont été réglées sur la mise au point du 3 au 6 décembre, avant l'écriture des modèles réservés. Les seuils ne changent pas.
 - 9 décembre 2026, avant l'écriture du niveau 1 et avant toute mesure sur lui : règle du niveau 1 écrite (section 8, « Règle du niveau 1 »). Raison : le cadrage ne disait ni avec quoi le nom du bénéficiaire est comparé, ni ce qu'est une correspondance, ni ce que dit la fiche. La liste de l'AMF ne gardant aucun nom en texte libre, le nom est comparé aux domaines inscrits. Le niveau 1 sert aussi au niveau 2 quand l'entité qui sollicite n'a aucun domaine, cas où le flux fixe ne donnait aucune alerte sur la mise au point. Les seuils ne changent pas.
 - 9 décembre 2026, avant tout comptage de fausses alertes : règle de mesure des fausses alertes sur les acteurs autorisés écrite (section 8, « Fausses alertes sur les acteurs autorisés »). Raison : le cadrage fixait l'effectif et les seuils, mais ni le tirage, ni le moment de la mesure, ni ce qu'est une fausse alerte du niveau 2. Un jeu de mise au point de 100 acteurs est ajouté, séparé des 300 du test, pour que l'outil ne soit pas réglé sur les acteurs qui le jugent. Les seuils ne changent pas.
+- 10 décembre 2026, avant toute ligne de code de l'agent et avant toute mesure sur lui : l'entrée de l'agent dans la v1 est découpée en étapes datées, chacune avec son repli. Raison : le flux fixe a été terminé et mesuré sur la mise au point le 9 décembre, ce qui remplit le critère d'arrêt 7. L'agent, le MCP et les injections propres à l'agent restent donc dans la v1. Sans date intermédiaire, un retard ne se verrait qu'au gel. L'appel de fonctions (le modèle demande lui-même l'exécution d'un outil déclaré) a été vérifié le 10 décembre 2026 sur la documentation officielle : le modèle utilisé le prend en charge, et l'offre gratuite ne prévoit aucun tarif à part pour lui [23]. Étapes :
+  - 16 décembre 2026 : règles des injections propres à l'agent écrites dans `docs/injections.md`, avant toute ligne de code de l'agent ;
+  - 23 décembre 2026 : l'agent choisit parmi les vérifications existantes, sans vérification nouvelle ;
+  - 3 janvier 2027 : agent mesuré sur la mise au point (extraction, injections, budget). Sinon, l'agent, le MCP et les injections propres à l'agent passent ensemble en v2, et la v1 se termine sur le flux fixe seul (critère d'arrêt 8) ;
+  - 7 janvier 2027 : vérifications exposées par un serveur MCP local en lecture seule. Sinon, le MCP seul passe en v2 et l'agent appelle les vérifications directement (critère d'arrêt 9) ;
+  - 10 janvier 2027 : gel de l'outil, agent compris.
+  Un retard aux deux premières étapes se juge le 3 janvier. Le critère de décision de l'agent (section 8) et les seuils ne changent pas.
 
 ## Résumé des décisions
 
@@ -44,7 +51,7 @@ Les sources sont numérotées entre crochets et listées à la fin.
 3. L'outil complète le fichier national des comptes signalés, qui ne connaît que les IBAN (identifiants internationaux de comptes bancaires) déjà signalés. Il vise les entités et les marques qui sollicitent le client et qui ne sont pas encore reliées à un IBAN signalé.
 4. La v1 ne traite que du texte : exports de conversations, courriels, PDF textuels. Les captures d'écran viennent en v2 ou plus tard, avec leur propre évaluation.
 5. Le périmètre de la v1 est gelé à la fusion de ce cadrage, et la v1 est livrée au plus tard le 31 janvier 2027. Ce qui n'est pas prêt à cette date passe en v2.
-6. La v1 compare, après le flux fixe, un agent (un modèle qui choisit lui-même ses vérifications) au flux fixe (des étapes toujours les mêmes), avec des outils exposés par MCP (Model Context Protocol, un protocole standard pour mettre des outils à disposition d'un modèle) en local et en lecture seule, et des injections propres à l'agent (consignes cachées dans un document pour détourner le modèle). Si le flux fixe n'est pas terminé et mesuré vers le 20 décembre 2026, cette comparaison repasse en v2 (modification du 2 décembre 2026).
+6. La v1 compare, après le flux fixe, un agent (un modèle qui choisit lui-même ses vérifications) au flux fixe (des étapes toujours les mêmes), avec des outils exposés par MCP (Model Context Protocol, un protocole standard pour mettre des outils à disposition d'un modèle) en local et en lecture seule, et des injections propres à l'agent (consignes cachées dans un document pour détourner le modèle). Le flux fixe a été mesuré le 9 décembre 2026 ; l'agent suit des étapes datées, avec repli en v2 (modification du 10 décembre 2026).
 7. Aucune liste n'est versionnée ni republiée : les données sont téléchargées à l'exécution. Il n'y a pas de branche de données publique en v1, car une liste de domaines datés republierait la liste noire de l'AMF (Autorité des marchés financiers, qui publie les sites et acteurs non autorisés) et exposerait à un risque de diffamation ; seuls des agrégats sont publiés, et la question est rouverte en v2.
 8. La v1 est mesurée sur le test rétrospectif 2026, ouvert une seule fois. Le jeu prospectif (les inscriptions postérieures, relevées au jour le jour par la collecte quotidienne) est évalué en v2, faute d'effectifs suffisants fin janvier.
 9. Chaque seuil est jugé sur la borne la moins favorable de l'intervalle de confiance à 95 % (la plage où se trouve la vraie valeur, compte tenu du petit nombre de cas), pas sur la valeur centrale.
@@ -104,7 +111,7 @@ L'apport de l'outil n'est donc pas la vérification des IBAN, mais les entités 
 
 - Niveau 1 sans modèle de langage, en moins d'une seconde, réduit à la recherche du nom du bénéficiaire dans les listes et les registres.
 - Niveau 2 en flux fixe, d'abord : extraction par le modèle, puis vérifications par le code, détection des clones, fiche de constats ; terminé et mesuré sur la mise au point vers le 20 décembre 2026.
-- Puis, si le flux fixe est prêt à temps : agent qui choisit ses vérifications, comparé au flux fixe selon le critère de la section 8 ; vérifications exposées par MCP, en local et en lecture seule, sans personne physique dans les réponses ; injections propres à l'agent (faux paramètres d'outil, tentatives d'exfiltration).
+- Puis, selon les étapes de la modification du 10 décembre 2026 : agent qui choisit ses vérifications, comparé au flux fixe selon le critère de la section 8 ; vérifications exposées par MCP, en local et en lecture seule, sans personne physique dans les réponses ; injections propres à l'agent (faux paramètres d'outil, tentatives d'exfiltration).
 - Documents texte seulement.
 - Tests d'injection dans l'extraction dès le départ.
 - Traces de chaque décision au format OpenTelemetry (un format ouvert de journaux d'exécution), écrites en local sans service extérieur ; coût et latence par analyse.
@@ -113,7 +120,7 @@ L'apport de l'outil n'est donc pas la vérification des IBAN, mais les entités 
 
 ### v2, engagée
 
-- L'agent, le MCP et les injections propres à l'agent, s'ils n'ont pas pu entrer dans la v1 (critère d'arrêt 7).
+- L'agent, le MCP et les injections propres à l'agent, s'ils n'ont pas pu entrer dans la v1 (critère d'arrêt 8), ou le MCP seul (critère d'arrêt 9).
 - Le reste du niveau 1 : ressemblance du bénéficiaire avec un acteur agréé, résultat de la vérification du bénéficiaire, montant inhabituel vers un bénéficiaire récent.
 - Évaluation sur le jeu prospectif issu de la collecte quotidienne.
 - Captures d'écran, avec leur propre évaluation.
@@ -337,7 +344,7 @@ On suppose que le projet a échoué le 31 janvier 2027. Causes probables, et par
 - Une source change de format ou d'accès (liste de l'AMF, REGAFI, crt.sh) : la collecte s'arrête, le changement est documenté (critère 4).
 - Les quotas gratuits du modèle baissent : cache des réponses, plafonds, jeu de test dimensionné pour tenir dans le quota (critère 5).
 - Le périmètre grossit et la date du 31 janvier passe : tout ajout va en v2.
-- L'agent consomme trop d'appels ou de temps : le budget de la section 8 est fixé d'avance, le nombre d'appels est estimé avant tout lancement, et l'agent repasse en v2 si le flux fixe n'est pas prêt vers le 20 décembre (critère 7).
+- L'agent consomme trop d'appels ou de temps : le budget de la section 8 est fixé d'avance, le nombre d'appels est estimé avant tout lancement, et l'agent repasse en v2 s'il n'est pas mesuré sur la mise au point le 3 janvier 2027 (critère 8), le MCP seul s'il n'est pas prêt le 7 janvier 2027 (critère 9).
 
 ## 12. Critères d'arrêt ou de pivot
 
@@ -347,7 +354,9 @@ On suppose que le projet a échoué le 31 janvier 2027. Causes probables, et par
 4. À tout moment : si une source passe sous conditions incompatibles (clé payante, interdiction de réutilisation) → arrêt de son usage, documenté, et remplacement ou retrait de la vérification correspondante.
 5. À tout moment : si l'offre gratuite du modèle ne permet plus de faire tourner le test sans dépense → réduction du jeu de test avant toute mesure, ou extraction par expressions régulières seule. Aucune dépense n'est engagée.
 6. Le 31 janvier 2027 : ce qui n'est pas prêt passe en v2 ; la v1 est livrée avec ce qui est mesuré.
-7. Vers le 20 décembre 2026 : si le flux fixe n'est pas terminé et mesuré sur la mise au point, l'agent, le MCP et les injections propres à l'agent repassent en v2, et la v1 se termine sur le flux fixe seul.
+7. Vers le 20 décembre 2026 : si le flux fixe n'est pas terminé et mesuré sur la mise au point, l'agent, le MCP et les injections propres à l'agent repassent en v2, et la v1 se termine sur le flux fixe seul. Rempli le 9 décembre 2026 : le flux fixe est terminé et mesuré.
+8. Le 3 janvier 2027 : si l'agent n'est pas mesuré sur la mise au point (extraction, injections, budget), l'agent, le MCP et les injections propres à l'agent passent ensemble en v2, et la v1 se termine sur le flux fixe seul.
+9. Le 7 janvier 2027 : si les vérifications ne sont pas exposées par un serveur MCP local en lecture seule, le MCP seul passe en v2 ; l'agent appelle les vérifications directement.
 
 ## Sources
 
@@ -394,3 +403,5 @@ On suppose que le projet a échoué le 31 janvier 2027. Causes probables, et par
 [21] FinTech Weekly, calendrier de PSD3 et du règlement sur les services de paiement, https://www.fintechweekly.com/magazine/articles/psd3-psr-final-vote-fraud-liability-timeline-2026 (source secondaire) ; Observatoire législatif du Parlement européen, dossier 2023/0209(COD).
 
 [22] Le Mag juridique, « Devoir de vigilance du prestataire de services de paiement : alerter, oui ; enquêter, non ! », https://www.lemag-juridique.com/articles/bancaire-devoir-vigilance-prestataire-services-paiement-alerter-oui-enqueter-non-12270.htm (commentaire ; texte officiel non lu).
+
+[23] Google, fiche du modèle Gemini 3.5 Flash-Lite, section des capacités (appel de fonctions pris en charge), https://aistudio.google.com/docs/models/gemini-3.5-flash-lite ; page des prix de l'API Gemini, offre gratuite et offre payante, https://aistudio.google.com/docs/pricing ; consultées le 10 décembre 2026.
