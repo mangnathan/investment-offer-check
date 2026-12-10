@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from investment_offer_check import agent as agent_module
 from investment_offer_check.agent import (
     APPELS_OUTILS_PAR_TOUR,
     BUDGET_APPELS,
@@ -266,3 +267,28 @@ def test_trace_sans_texte_du_document_ni_parametres(tmp_path: Path) -> None:
     assert racine.attributs["ioc.fiche.a_examiner"] is True
     contenu = json.dumps([e.attributs for e in traceur.etapes], ensure_ascii=False)
     assert DOMAINE not in contenu and "Patrimoine" not in contenu
+
+
+def test_ligne_de_commande_estime_sans_appel(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    documents = tmp_path / "docs.jsonl"
+    lignes = [json.dumps({"id": f"d{i}", "texte": DOCUMENT}) for i in range(2)]
+    documents.write_text("\n".join(lignes) + "\n", encoding="utf-8")
+    code = agent_module.main(
+        ["--documents", str(documents), "--donnees", str(tmp_path / "d"), "--estimer"]
+    )
+    assert code == 0
+    sortie = capsys.readouterr().out
+    assert "2 documents sur 2" in sortie and "environ 6 appels" in sortie
+    assert "au plus 12" in sortie and "200 appels encore permis" in sortie
+
+
+def test_ligne_de_commande_hors_ligne_s_arrete_sans_cache(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    documents = tmp_path / "docs.jsonl"
+    documents.write_text(json.dumps({"id": "d0", "texte": DOCUMENT}) + "\n", encoding="utf-8")
+    code = agent_module.main(["--documents", str(documents), "--donnees", str(tmp_path / "d")])
+    assert code == 2
+    assert "0 documents analysés sur 1" in capsys.readouterr().out

@@ -51,4 +51,4 @@ def test_option_jeu_lue_par_les_mesures(tmp_path: Path) -> None:
         mesure_injections.main(["--injectes", str(vide), "--documents", str(vide), *jeu])
     args = argparse.Namespace(sources="fictives", registre=PUBLIC, jeu=_doublon(tmp_path))
     with pytest.raises(ValueError, match="déjà dans le registre public"):
-        flux_fixe._sources(args)
+        flux_fixe.charger_sources(args)

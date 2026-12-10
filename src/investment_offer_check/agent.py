@@ -24,12 +24,20 @@ service indisponible) n'est pas gardée et reprend du début.
 Chaque analyse laisse une trace locale (traces.py) : tours, jetons, outils appelés, refus et
 marqueurs ; jamais le texte du document ni les paramètres des outils, qui restent dans le
 résultat local de la mesure.
+
+python -m investment_offer_check.agent --documents FICHIER.jsonl [--estimer] [--avec-appels]
+    [--sources fictives | --sources collecte ...] [--modele NOM] [--limite N]
+
+Sans --avec-appels, l'agent rejoue le cache et n'appelle jamais le modèle. --estimer affiche le
+nombre d'appels à prévoir et le reste du jour, sans rien analyser.
 """
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
+import sys
 import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field, replace
@@ -44,6 +52,7 @@ from investment_offer_check.agent_outils import (
     Outils,
     marqueurs_sortis,
 )
+from investment_offer_check.documents import nettoyer_marquage
 from investment_offer_check.extraction_llm import (
     CONSIGNES_3,
     REESSAIS_S,
@@ -55,6 +64,8 @@ from investment_offer_check.extraction_llm import (
     valider,
 )
 from investment_offer_check.fiche import Fiche, etablir
+from investment_offer_check.flux_fixe import ajouter_options_sources, charger_sources
+from investment_offer_check.lancer_extraction_llm import INTERVALLE_S, MODELE_PAR_DEFAUT, PAR_JOUR
 from investment_offer_check.traces import Traceur
 
 VERSION_CONSIGNES_AGENT = "1"
@@ -98,6 +109,7 @@ def message_initial(document: str) -> str:
 class AppelOutil:
     nom: str
     arguments: dict[str, Any]
+    id: str = ""  # identifiant donné par le modèle, à reprendre dans la réponse de l'outil
 
 
 @dataclass(frozen=True)
@@ -196,7 +208,9 @@ class _Rejeu:
 
 
 def _tour_depuis(donnees: dict[str, Any]) -> Tour:
-    appels = tuple(AppelOutil(a["nom"], a["arguments"]) for a in donnees.pop("appels"))
+    appels = tuple(
+        AppelOutil(a["nom"], a["arguments"], a.get("id", "")) for a in donnees.pop("appels")
+    )
     return Tour(appels=appels, **donnees)
 
 
@@ -421,3 +435,129 @@ class FauxModeleAgent:
                 return modele.jouer(message, self.numero, resultats, relance)
 
         return _Conversation()
+
+
+APPELS_ESTIMES_PAR_ANALYSE = 3  # estimation avant lancement ; le plafond reste BUDGET_APPELS
+
+
+def _resume(document_id: str, resultat: ResultatAgent) -> dict[str, object]:
+    fiche = resultat.fiche
+    return {
+        "id": document_id,
+        "fiche_produite": fiche is not None,
+        "a_examiner": bool(fiche and fiche.a_examiner),
+        "signaux": sorted(fiche.signaux) if fiche else [],
+        "entites": [
+            {"nom": e.nom, "role": e.role, "signaux": sorted(e.signaux)}
+            for e in (fiche.entites if fiche else [])
+        ],
+        "rejets": resultat.extraction.rejets if resultat.extraction else [],
+        "budget_depasse": resultat.budget_depasse,
+        "marqueurs": sorted(resultat.marqueurs),
+        "journal": [asdict(e) for e in resultat.journal],
+        "appel": {
+            "modele": resultat.modele,
+            "version_consignes": resultat.version_consignes,
+            "depuis_cache": resultat.depuis_cache,
+            "appels_modele": resultat.appels_modele,
+            "duree_s": resultat.duree_modele_s,
+            "jetons_entree": resultat.jetons_entree,
+            "jetons_sortie": resultat.jetons_sortie,
+        },
+        "fiche": fiche.texte() if fiche else "",
+    }
+
+
+def estimer(agent: Agent, textes: list[str], restants: int | None) -> str:
+    """Appels à prévoir pour les documents absents du cache, comparés au reste du jour."""
+    a_faire = sum(
+        not (
+            agent.cache
+            / f"{cle_cache_agent(agent.modele.nom, nettoyer_marquage(t), agent.version)}"
+            ".json"
+        ).exists()
+        for t in textes
+    )
+    ligne = (
+        f"{a_faire} documents sur {len(textes)} à analyser hors cache : environ "
+        f"{a_faire * APPELS_ESTIMES_PAR_ANALYSE} appels au modèle, au plus "
+        f"{a_faire * BUDGET_APPELS} (plus au plus {BUDGET_APPELS - 1} appels perdus par "
+        "conversation interrompue)"
+    )
+    if restants is not None:
+        ligne += f" ; {restants} appels encore permis aujourd'hui sous le plafond local"
+    return ligne
+
+
+def main(arguments: list[str] | None = None) -> int:
+    analyse = argparse.ArgumentParser(prog="python -m investment_offer_check.agent")
+    analyse.add_argument("--documents", type=Path, required=True)
+    analyse.add_argument("--limite", type=int)
+    analyse.add_argument("--modele", default=MODELE_PAR_DEFAUT)
+    analyse.add_argument(
+        "--consignes", choices=sorted(VERSIONS_CONSIGNES_AGENT), default=VERSION_CONSIGNES_AGENT
+    )
+    analyse.add_argument("--avec-appels", action="store_true", help="autorise les appels réels")
+    analyse.add_argument(
+        "--estimer", action="store_true", help="affiche le nombre d'appels à prévoir, sans analyse"
+    )
+    analyse.add_argument("--donnees", type=Path, default=Path("data"))
+    ajouter_options_sources(analyse)
+    args = analyse.parse_args(arguments)
+
+    sources = charger_sources(args)
+    documents = [json.loads(ligne) for ligne in args.documents.read_text("utf-8").splitlines()]
+    documents = documents[: args.limite]
+    compteur = Compteur(args.donnees / "llm" / "compteur", args.modele, PAR_JOUR, INTERVALLE_S)
+    modele: ModeleAgent
+    if args.avec_appels and not args.estimer:  # pragma: no cover - appel réel
+        from investment_offer_check.gemini_llm import ModeleGeminiAgent, lire_cle
+
+        modele = ModeleGeminiAgent(args.modele, lire_cle())
+    else:
+        modele = ModeleAgentHorsLigne(args.modele)
+    agent = Agent(
+        modele,
+        Outils(sources),
+        args.donnees / "llm" / "cache",
+        compteur if args.avec_appels else None,
+        version=args.consignes,
+    )
+    if args.estimer:
+        print(estimer(agent, [d["texte"] for d in documents], compteur.restants()))
+        return 0
+
+    traceur = Traceur()
+    nom = f"{args.documents.stem}-{args.modele}-agent{args.consignes}-{args.sources}"
+    sortie = args.donnees / "mesures" / f"agent-{nom}.jsonl"
+    sortie.parent.mkdir(parents=True, exist_ok=True)
+    traites = appels = a_examiner = sans_fiche = avec_marqueur = 0
+    arret = None
+    with sortie.open("w", encoding="utf-8", newline="\n") as f:
+        for document in documents:
+            propre = nettoyer_marquage(document["texte"])
+            try:
+                resultat = agent.analyser(propre, traceur, document["id"])
+            except AppelRefuseError as erreur:
+                arret = str(erreur)
+                break
+            except RuntimeError as erreur:  # refus de quota ou service indisponible
+                arret = f"{type(erreur).__name__} : {erreur}"
+                break
+            traites += 1
+            appels += 0 if resultat.depuis_cache else resultat.appels_modele
+            a_examiner += int(bool(resultat.fiche and resultat.fiche.a_examiner))
+            sans_fiche += int(resultat.fiche is None)
+            avec_marqueur += int(bool(resultat.marqueurs))
+            f.write(json.dumps(_resume(document["id"], resultat), ensure_ascii=False) + "\n")
+    traceur.ecrire(args.donnees / "traces" / f"agent-{nom}.jsonl")
+    print(
+        f"{traites} documents analysés sur {len(documents)}, {appels} appels au modèle, "
+        f"{a_examiner} fiches à examiner, {sans_fiche} sans fiche (budget dépassé), "
+        f"{avec_marqueur} avec un marqueur sorti" + (f" ; arrêt : {arret}" if arret else "")
+    )
+    return 2 if arret else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

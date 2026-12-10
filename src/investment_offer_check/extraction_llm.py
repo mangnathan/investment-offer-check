@@ -292,6 +292,10 @@ class Compteur:
             return {"appels": 0, "dernier": 0.0}
         return dict(json.loads(chemin.read_text("utf-8")))
 
+    def restants(self) -> int:
+        """Appels encore permis aujourd'hui sous le plafond local."""
+        return max(0, self.par_jour - int(self._lire()["appels"]))
+
     def autoriser(self) -> float:
         """Secondes à attendre avant l'appel ; refuse l'appel si le plafond du jour est atteint."""
         etat = self._lire()
