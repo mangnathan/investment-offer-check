@@ -9,6 +9,7 @@
 # Modèles de documents et injections réservés à la mesure finale : seule leur empreinte est publiée
 /evaluation/modeles/reserves/
 /evaluation/injections/reserve/
+/evaluation/injections-agent/reserve/
 
 # Python
 __pycache__/
