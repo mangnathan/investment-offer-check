@@ -229,15 +229,22 @@ def test_service_indisponible_reessaye_et_compte(tmp_path: Path) -> None:
     assert json.loads(next((tmp_path / "compteur").iterdir()).read_text())["appels"] == 2
 
 
-def test_conversation_interrompue_non_gardee(tmp_path: Path) -> None:
+def test_conversation_interrompue_non_gardee_et_comptee(tmp_path: Path) -> None:
     def coupe(message: str, numero: int, *_: object) -> Tour:
         if numero == 1:
             return Tour(appels=(AppelOutil(VERIFIER_DOMAINE, {"domaine": DOMAINE}),))
         raise ModeleIndisponibleError("503")
 
+    compteur = _compteur(tmp_path)
     with pytest.raises(ModeleIndisponibleError):
-        _agent(FauxModeleAgent(coupe), tmp_path).analyser(DOCUMENT, Traceur())
+        _agent(FauxModeleAgent(coupe), tmp_path, compteur).analyser(DOCUMENT, Traceur())
     assert not list((tmp_path / "cache").rglob("*.json"))
+    fichier = next((tmp_path / "compteur").iterdir())
+    # 1er tour réussi, puis le 2e tour essayé 3 fois (2 nouveaux essais) : 4 appels comptés.
+    assert json.loads(fichier.read_text())["appels"] == 4
+    # La reprise repart du début et ses appels s'ajoutent au même compteur du jour.
+    _agent(FauxModeleAgent(_verifie_puis_rend), tmp_path, compteur).analyser(DOCUMENT, Traceur())
+    assert json.loads(fichier.read_text())["appels"] == 6
 
 
 def test_plafond_du_jour(tmp_path: Path) -> None:

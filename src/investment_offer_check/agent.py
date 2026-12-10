@@ -6,6 +6,13 @@ vérification (agent_outils.py) ou rend son analyse. Le code garde la décision 
 passe par le même contrôle du texte (extraction_llm.valider) et la même fiche (fiche.etablir,
 garde-fou compris) que le flux fixe ; l'agent n'écrit jamais un constat.
 
+Ce que mesure la comparaison avec le flux fixe : le code refait toutes les vérifications sur
+les entités que l'agent rend. Les vérifications choisies par l'agent ne changent donc la fiche
+qu'à travers son extraction, par exemple quand il reclasse une entité après avoir appris qu'un
+domaine est officiel. La comparaison oppose l'extraction rendue avec l'aide des vérifications
+(et des consignes de l'agent, qui ajoutent un paragraphe sur les outils) à l'extraction seule du
+flux fixe ; elle ne compare pas deux façons de conclure.
+
 Budget (cadrage, section 8) : au plus 6 appels au modèle par analyse. Une analyse qui n'a pas
 rendu sa réponse au 6e appel s'arrête sans fiche. Un tour sans appel d'outil reçoit une relance,
 qui compte comme un appel.
