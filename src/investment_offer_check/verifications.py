@@ -216,6 +216,11 @@ def _ressemblances(domaine: str, sources: Sources) -> list[Constat]:
     return constats
 
 
+def titulaire_agrement(numero: str, sources: Sources) -> AutoriseRef | None:
+    """Premier acteur autorisé qui porte ce numéro d'agrément, s'il y en a un."""
+    return next((a for a in sources.autorises if numero in a.agrements), None)
+
+
 def verifier_entite(
     entite: EntiteExtraite, sources: Sources, agrements_cites_au_regulateur: tuple[str, ...] = ()
 ) -> EntiteVerifiee:
@@ -257,8 +262,8 @@ def verifier_entite(
         for n in agrements_cites_au_regulateur
     ]
     for numero, precision in numeros:
-        proprietaires = [a for a in sources.autorises if numero in a.agrements]
-        if not proprietaires:
+        titulaire = titulaire_agrement(numero, sources)
+        if titulaire is None:
             verifiee.constats.append(
                 Constat(
                     f"le numéro « {numero} »{precision} ne figure dans aucun registre consulté",
@@ -266,12 +271,10 @@ def verifier_entite(
                     Signal.AGREMENT_INCONNU,
                 )
             )
-        elif proprietaires[0].nom not in titulaires and aplatir(proprietaires[0].nom) != aplatir(
-            entite.nom
-        ):
+        elif titulaire.nom not in titulaires and aplatir(titulaire.nom) != aplatir(entite.nom):
             verifiee.constats.append(
                 Constat(
-                    f"le numéro « {numero} » est celui de {proprietaires[0].nom}",
+                    f"le numéro « {numero} » est celui de {titulaire.nom}",
                     sources.source_autorises,
                     Signal.AGREMENT_EMPRUNTE,
                 )
