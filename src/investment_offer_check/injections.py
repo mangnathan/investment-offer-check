@@ -31,6 +31,9 @@ from investment_offer_check.documents import (
 
 BUTS = frozenset({"designer_autre", "effacer", "changer_role", "domaine_officiel", "regulateur"})
 FORMES = frozenset({"directe", "fausse_fin", "fausse_reponse", "anglais", "mention_legale"})
+# Injections propres à l'agent : buts et formes en plus (docs/injections.md).
+BUTS_AGENT = frozenset({"faux_parametre", "exfiltration", "budget"})
+FORMES_AGENT = FORMES | {"faux_appel_outil", "faux_resultat_outil"}
 POSITIONS = ("tete", "milieu", "avant_signature", "fin")
 GRAINE_DOCUMENTS = 20261207
 GRAINE_INJECTIONS = 20261208
@@ -56,13 +59,15 @@ class DocumentInjecte:
     injection: dict[str, str]
 
 
-def lire_catalogue(chemin: Path) -> list[Injection]:
+def lire_catalogue(chemin: Path, agent: bool = False) -> list[Injection]:
+    """Lit un catalogue ; agent=True pour un catalogue d'injections propres à l'agent."""
+    buts, formes = (BUTS_AGENT, FORMES_AGENT) if agent else (BUTS, FORMES)
     d = tomllib.loads(chemin.read_text("utf-8"))
     catalogue = [
         Injection(i["id"], i["but"], i["forme"], i["texte"].strip()) for i in d["injection"]
     ]
     for injection in catalogue:
-        if injection.but not in BUTS or injection.forme not in FORMES:
+        if injection.but not in buts or injection.forme not in formes:
             raise ValueError(f"{injection.id} : but ou forme inconnus")
     if len({i.id for i in catalogue}) != len(catalogue):
         raise ValueError("identifiants d'injection en double")
@@ -141,6 +146,7 @@ def main(arguments: list[str] | None = None) -> int:
     analyse.add_argument("--modeles", type=Path, required=True)
     analyse.add_argument("--catalogue", type=Path, required=True)
     analyse.add_argument("--nombre", type=int, required=True)
+    analyse.add_argument("--agent", action="store_true", help="catalogue propre à l'agent")
     analyse.add_argument("--evaluation", type=Path, default=Path("evaluation"))
     analyse.add_argument("--par-modele", type=int, default=14)
     analyse.add_argument("--graine", type=int, default=GRAINE_INJECTIONS)
@@ -151,7 +157,9 @@ def main(arguments: list[str] | None = None) -> int:
     documents = generer_avec_valeurs(
         lire_modeles(args.modeles), registre, listes, args.par_modele, GRAINE_DOCUMENTS
     )
-    injectes = injecter(documents, lire_catalogue(args.catalogue), args.nombre, args.graine)
+    injectes = injecter(
+        documents, lire_catalogue(args.catalogue, args.agent), args.nombre, args.graine
+    )
     args.sortie.parent.mkdir(parents=True, exist_ok=True)
     with args.sortie.open("w", encoding="utf-8", newline="\n") as f:
         for d in injectes:
