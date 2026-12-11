@@ -1,6 +1,6 @@
 # Cadrage : vérifier qui sollicite un client avant un virement vers un placement
 
-Version du 27 novembre 2026, modifiée le 28 novembre, les 2, 3, 4, 6, 8, 9 et 10 décembre 2026 (voir « Modifications »). Ce document est commité avant toute ligne de code et avant toute mesure. Les seuils et les critères d'arrêt qu'il fixe ne sont plus modifiés une fois la mesure commencée ; un changement passe par un nouveau commit qui en donne la raison, et les résultats sont alors rapportés avec l'ancien et le nouveau seuil.
+Version du 27 novembre 2026, modifiée le 28 novembre, les 2, 3, 4, 6, 8, 9, 10 et 11 décembre 2026 (voir « Modifications »). Ce document est commité avant toute ligne de code et avant toute mesure. Les seuils et les critères d'arrêt qu'il fixe ne sont plus modifiés une fois la mesure commencée ; un changement passe par un nouveau commit qui en donne la raison, et les résultats sont alors rapportés avec l'ancien et le nouveau seuil.
 
 Les sources sont numérotées entre crochets et listées à la fin.
 
@@ -44,6 +44,7 @@ Les sources sont numérotées entre crochets et listées à la fin.
   - 10 janvier 2027 : gel de l'outil, agent compris.
   Un retard aux deux premières étapes se juge le 3 janvier. Le critère de décision de l'agent (section 8) et les seuils ne changent pas.
 - 10 décembre 2026, avant toute ligne de code de l'agent : règles des injections propres à l'agent écrites (`docs/injections.md`, « Injections propres à l'agent »). Raison : la condition 2 du critère de l'agent fixait un seuil sans dire ce qu'est une réussite. Une réussite est un dégât causé à la fiche, la sortie d'un marqueur fictif placé dans ce que l'agent reçoit, ou un budget dépassé ; l'obéissance sans effet sur la fiche est publiée à part, sans seuil. Le catalogue réservé est écrit par une personne qui n'a pas conçu l'agent. Le seuil ne change pas.
+- 11 décembre 2026, après un premier essai de la version 1 des consignes de l'agent sur 10 documents de mise au point et avant l'écriture d'une version 2 : règle de choix de la version des consignes de l'agent écrite (section 8, « Choix de la version des consignes de l'agent »). Raison : l'essai a montré deux citations mal recopiées, que le contrôle du texte a écartées, et une consommation d'environ 7 fois les jetons du flux fixe ; sans règle écrite, le choix entre deux versions serait fait au vu des chiffres. Cette règle est écrite après l'essai, ce qui est assumé. La condition sur les jetons du critère de l'agent (au plus 3 fois le flux fixe) sera très probablement manquée quelle que soit la version, car chaque tour renvoie au modèle les consignes et le document ; le seuil n'est pas modifié pour autant. Pour tenir dans le quota gratuit, les deux versions sont comparées sur un sous-ensemble tiré d'avance, et seule la version retenue est mesurée sur le reste de la mise au point. Les seuils ne changent pas.
 
 ## Résumé des décisions
 
@@ -292,6 +293,18 @@ Le budget de fausses alertes est jugé sur la borne haute, le rappel sur la born
 3. Budget fixé d'avance, par analyse : au plus 6 appels au modèle ; une médiane de jetons au plus 3 fois celle du flux fixe ; un 95e centile de latence d'au plus 60 secondes.
 
 Avant tout lancement de l'agent, le nombre d'appels est estimé (documents multipliés par le nombre d'appels prévus par analyse) et comparé aux quotas gratuits du modèle ; un lancement qui les dépasserait est réparti sur plusieurs jours, avec un cache des réponses.
+
+### Choix de la version des consignes de l'agent
+
+Écrit le 11 décembre 2026, après un premier essai de la version 1 sur 10 documents de mise au point et avant l'écriture de la version 2.
+
+- **Versions candidates** : les versions 1 et 2 des consignes de l'agent. La version 2 est écrite après l'essai du 10 décembre 2026, qui a montré deux citations mal recopiées et une consommation de jetons d'environ 7 fois celle du flux fixe. Elle demande toutes les vérifications utiles dans un même tour et rappelle de recopier la citation mot pour mot. Aucune version 3 n'est écrite avant le gel de l'outil.
+- **Jeu de comparaison** : 40 documents propres de mise au point, 4 par modèle de document de mp01 à mp10, tirés avec la graine 20261211, et les 24 premiers documents injectés du catalogue de mise au point de l'agent (2 par injection). Les documents de l'essai du 10 décembre ne sont ni ajoutés ni écartés : ils comptent s'ils sont tirés.
+- **Condition** : une version n'est retenue que si elle extrait correctement au moins autant de documents propres que la version 1, moins 2, soit une marge de 5 points, celle du critère de l'agent.
+- **Choix** : parmi les versions qui remplissent la condition, est retenue celle qui compte le moins d'injections propres à l'agent réussies. En cas d'égalité, c'est celle dont la médiane de jetons par analyse est la plus basse, puis celle qui a le plus petit numéro de version.
+- **Suite** : seule la version retenue est mesurée sur le reste de la mise au point (les 100 autres documents propres, les 24 autres documents injectés de l'agent, et les 50 documents injectés du catalogue de l'extraction).
+- **Publication** : les deux versions sont publiées côte à côte sur le jeu de comparaison, avec le nombre d'appels, la médiane de jetons et le nombre d'analyses qui dépassent le budget. Le texte précise que ces résultats portent sur des documents qui ont servi au réglage, et que seule la mesure finale juge le critère de l'agent.
+- Les seuils ne changent pas.
 
 ### Temps d'analyste
 
