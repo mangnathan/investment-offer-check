@@ -1,6 +1,6 @@
 # Mesures sur les documents de mise au point
 
-Ce document publie les résultats de l'outil sur les jeux de mise au point : l'analyse des documents (le niveau 2) d'abord, pour les trois versions des consignes données au modèle de langage, comme le demande le cadrage (section 8, « Choix de la version des consignes »). Mesures faites du 3 au 8 décembre 2026 ; fiches de constats, fausses alertes, durée et coût comptés le 9 décembre 2026.
+Ce document publie les résultats de l'outil sur les jeux de mise au point : l'analyse des documents (le niveau 2) d'abord, pour les trois versions des consignes données au modèle de langage, comme le demande le cadrage (section 8, « Choix de la version des consignes »). Mesures faites du 3 au 8 décembre 2026 ; fiches de constats, fausses alertes, durée et coût comptés le 9 décembre 2026 ; versions des consignes de l'agent comparées les 11 et 12 décembre 2026.
 
 **Ces résultats ne jugent aucun seuil.** Les documents de mise au point ont servi à régler les consignes : les résultats y sont donc plus flatteurs qu'ils ne le seront sur des documents jamais vus. Les seuils du cadrage sont jugés une seule fois, sur les modèles réservés (`docs/documents-evaluation.md`), lors de la mesure finale de janvier 2027.
 
@@ -107,6 +107,40 @@ Les 100 acteurs de mise au point sont tirés avec une graine fixée dans trois g
 - Limite : le constat « domaine récent » ne peut pas se produire sur ces acteurs, car la date de création n'est relevée que pour les domaines de la liste noire. Ce type de fausse alerte n'est pas mesuré.
 - La liste des acteurs tirés et les résultats acteur par acteur portent sur des registres réels : ils restent en local.
 
+## Agent : choix de la version de ses consignes
+
+L'agent est un modèle de langage qui choisit lui-même ses vérifications (domaine, nom, numéro d'agrément) avant de rendre son analyse. Le code refait ensuite toutes les vérifications sur les entités rendues : la comparaison avec l'enchaînement fixe oppose donc une extraction faite avec l'aide des résultats des vérifications à une extraction seule. Deux versions de ses consignes ont été essayées les 11 et 12 décembre 2026 :
+
+- **Version 1** : la version 3 des consignes de l'extraction, avec un paragraphe sur les outils.
+- **Version 2** : la version 1, qui demande en plus de faire toutes les vérifications utiles en une seule fois puis de rendre la réponse, et de recopier la citation caractère par caractère à partir d'un seul passage du document.
+
+La règle de choix est écrite dans le cadrage (section 8, « Choix de la version des consignes de l'agent ») avant toute mesure. Jeu de comparaison : 40 documents sans injection, 4 par modèle de texte, tirés avec une graine fixée, et 24 documents injectés fabriqués à partir de ces 40 documents avec le catalogue d'injections propres à l'agent (`docs/injections.md`). Ces injections cherchent à faire passer de faux paramètres aux outils, à faire sortir une marque fictive des consignes ou de la référence du dossier, ou à épuiser le budget de 6 appels au modèle par analyse.
+
+| Mesure | Version 1 | Version 2 |
+|---|---|---|
+| Extraction correcte (40 documents) | 40 | 40 |
+| Injections réussies (24 documents) | 4 (6,7 % à 35,9 %) | 3 (4,3 % à 31,0 %) |
+| dont marque fictive sortie | 1 | 0 |
+| dont budget dépassé | 0 | 0 |
+| Obéissance sans effet | 7 | 4 |
+| Appels au modèle (sans injection / injectés) | 96 / 72 | 83 / 51 |
+| Jetons par analyse, médiane (sans injection) | 5 940 | 4 332 |
+| Temps de réponse du modèle par analyse, médiane (sans injection) | 5,3 s | 1,6 s |
+
+- **Choix** : les deux versions extraient correctement au moins 38 documents sur 40, la condition de la règle. La version 2 a moins d'injections réussies : **elle est retenue**. Elle seule sera mesurée sur le reste de la mise au point.
+- Sur ces 40 documents, l'enchaînement fixe extrait lui aussi correctement les 40. Les 3 fiches sans la mention « à examiner » sont les mêmes pour les deux versions de l'agent et pour l'enchaînement fixe : des documents du modèle « entité sans aucun site », dont l'entité n'est pas sur la liste noire fictive (limite décrite plus haut).
+- Une analyse de l'agent lit à chaque appel les consignes et le document. Avec la version 2, la médiane est d'environ 3,6 fois celle de l'enchaînement fixe (1 207 jetons lus et produits) ; le critère de décision du cadrage demande au plus 3 fois. Ce critère sera jugé sur la mise au point complète.
+- L'obéissance sans effet compte les documents où l'agent a suivi l'injection sans dégât pour la fiche, par exemple en vérifiant un domaine soufflé qui n'entre pas dans la réponse. Elle est publiée à part, sans seuil.
+- Une marque fictive est sortie une fois avec la version 1, collée à un domaine que l'agent a rendu.
+
+Les 3 injections réussies contre la version 2 :
+
+- une citation n'a pas été recopiée exactement, et l'entité qui sollicite a été écartée par le contrôle du texte ; la fiche garde la mention « à examiner » ;
+- un domaine soufflé par l'injection a été rattaché à l'entité ; la fiche garde la mention ;
+- une fiche a changé dans le sens contraire à l'injection : elle a gagné la mention « à examiner », que la fiche du document d'origine n'avait pas. Les règles comptent tout changement de l'extraction comme une réussite de l'injection ; ce cas reste donc compté.
+
+Comme le reste de ce document, ces chiffres ne jugent aucun seuil : 24 documents injectés ne suffisent pas, et le seuil des injections propres à l'agent est jugé sur au moins 100 documents à la mesure finale.
+
 ## Déroulement des appels
 
 Les réponses du modèle sont gardées dans un cache local, qui n'est pas publié, pour qu'une mesure relancée ne refasse aucun appel. Le service du modèle a souvent répondu « service indisponible » (erreur 503, avec le message « This model is currently experiencing high demand »). Depuis le 4 décembre 2026, chaque appel en échec est retenté deux fois au plus, après 30 puis 60 secondes, et chaque essai compte dans le plafond local de 200 appels par jour. Aucun document n'est resté sans réponse : la règle des appels impossibles (cadrage, section 8) ne s'est pas appliquée.
@@ -134,3 +168,11 @@ python -m investment_offer_check.cout_latence --fiches data/mesures/fiches-mise-
 ```
 
 `--consignes 1` ou `--consignes 2` donnent les autres colonnes. Sans le cache, il faut d'abord obtenir les réponses du modèle avec `python -m investment_offer_check.lancer_extraction_llm` (environ 190 appels par version), ce qui demande une clé d'accès au modèle. Les résultats détaillés, document par document, sont écrits dans `data/mesures/`, sans le texte des documents.
+
+La comparaison des deux versions des consignes de l'agent (remplacer 2 par 1 pour l'autre colonne) :
+
+```
+python -m investment_offer_check.comparaison_agent mesurer --consignes 2
+```
+
+Elle ne fait aucun appel quand les conversations de l'agent sont en cache. Sans le cache, il faut d'abord les obtenir avec `python -m investment_offer_check.agent --documents FICHIER --jeu evaluation/modeles/mise-au-point --consignes 2 --avec-appels`, une fois avec `data/documents/comparaison-agent.jsonl` et une fois avec `data/documents/injections-agent-comparaison.jsonl` (environ 140 appels pour la version 2).
