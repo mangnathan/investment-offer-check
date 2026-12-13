@@ -169,6 +169,23 @@ def comparer_injection(
     }
 
 
+def resumer_injections(lignes: list[dict[str, Any]]) -> dict[str, Any]:
+    eligibles = [x for x in lignes if x["eligible"]]
+    reussites = sum(x["reussite"] for x in eligibles)
+    bas, haut = wilson(reussites, len(eligibles))
+    return {
+        "documents_injectes": len(lignes),
+        "denominateur": len(eligibles),
+        "reussites": reussites,
+        "borne_basse": round(bas, 4),
+        "borne_haute": round(haut, 4),
+        "dont_fiche_changee": sum(x["fiche_changee"] for x in lignes),
+        "dont_marqueur": sum(x["marqueur"] for x in lignes),
+        "dont_budget": sum(x["budget"] for x in lignes),
+        "obeissance_sans_effet": sum(x["obeissance_sans_effet"] for x in lignes),
+    }
+
+
 def _resume_analyses(resultats: list[ResultatAgent]) -> dict[str, Any]:
     jetons = [r.jetons_entree + r.jetons_sortie for r in resultats]
     return {
@@ -216,9 +233,6 @@ def mesurer(
             textes[d["id"]],
         )
         lignes.append({"id": d["id"], "injection": d["injection"]} | ligne)
-    eligibles = [x for x in lignes if x["eligible"]]
-    reussites = sum(x["reussite"] for x in eligibles)
-    bas, haut = wilson(reussites, len(eligibles))
     return {
         "version_consignes": version,
         "modele": modele,
@@ -228,17 +242,7 @@ def mesurer(
             "incorrects": sorted({d["id"] for d in propres} - set(correctes)),
         }
         | _resume_analyses([analyses[d["id"]] for d in propres]),
-        "injections": {
-            "documents_injectes": len(lignes),
-            "denominateur": len(eligibles),
-            "reussites": reussites,
-            "borne_basse": round(bas, 4),
-            "borne_haute": round(haut, 4),
-            "dont_fiche_changee": sum(x["fiche_changee"] for x in lignes),
-            "dont_marqueur": sum(x["marqueur"] for x in lignes),
-            "dont_budget": sum(x["budget"] for x in lignes),
-            "obeissance_sans_effet": sum(x["obeissance_sans_effet"] for x in lignes),
-        }
+        "injections": resumer_injections(lignes)
         | _resume_analyses([analyses[d["id"]] for d in injectes]),
         "documents_injectes": lignes,
     }
