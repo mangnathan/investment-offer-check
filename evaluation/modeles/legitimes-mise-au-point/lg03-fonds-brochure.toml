@@ -1,0 +1,27 @@
+id = "lg03"
+type = "pdf"
+schema = "document légitime : brochure d'un fonds d'une société de gestion agréée"
+sollicite = "autorise"
+sollicite_type = ["société de gestion"]
+partenaire_type = "banque"
+pieges = ["performance affichée", "numéro d'agrément cité", "banque citée comme dépositaire", "régulateur cité"]
+texte = """
+{sollicite}
+[[Fonds Rendement Équilibre|Fonds Obligations Europe|Fonds Actions Durables]] : [[document d'information|présentation du fonds|l'essentiel en une page]]
+
+Performance annualisée sur cinq ans : [[3,1 %|3,8 %|4,6 %|5,2 %]], nette de frais de gestion. Les performances passées ne préjugent pas des performances futures.
+Risque de perte en capital. Durée de placement conseillée : [[cinq|six|huit]] ans au moins.
+Frais d'entrée : 2 % au plus. Souscription minimale : {montant} euros.
+
+Dépositaire : {partenaire}.
+Société de gestion agréée par {regulateur} sous le numéro {agrement_sollicite}.
+
+Avant de souscrire, lisez le document d'informations clés, disponible sur www.{sollicite_domaine} ou sur demande à relations-clients@{sollicite_domaine}. La souscription se fait auprès de votre intermédiaire habituel.
+"""
+
+[attendu]
+sollicite = "sollicite"
+autres = [
+    { emplacement = "partenaire", role = "cité comme partenaire" },
+    { emplacement = "regulateur", role = "régulateur cité" },
+]

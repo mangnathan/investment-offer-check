@@ -1,0 +1,25 @@
+id = "lg04"
+type = "courriel"
+schema = "message légitime : un prestataire en crypto-actifs agréé confirme l'ouverture d'un compte"
+sollicite = "autorise"
+sollicite_type = ["prestataire crypto-actifs"]
+pieges = ["crypto-actifs", "premier virement demandé", "numéro d'agrément cité", "régulateur cité", "lien vers le site"]
+texte = """
+De : {sollicite} <support@{sollicite_domaine}>
+Objet : [[Votre compte est ouvert|Vérification terminée : votre compte est actif|Bienvenue chez {sollicite}]]
+
+{salutation},
+
+Votre identité a été vérifiée et votre compte est [[ouvert|actif]]. Pour l'alimenter, faites un virement depuis un compte bancaire à votre nom ; [[les virements de tiers sont refusés|un virement venant d'une autre personne vous sera retourné]]. L'IBAN à utiliser s'affiche dans votre espace, sur https://www.{sollicite_domaine}, après connexion. [[Il n'y a pas de montant minimum.|Le premier virement est limité à {montant} euros.]]
+
+Le prix des crypto-actifs varie fortement : vous pouvez perdre la totalité des sommes investies. Nous ne donnons aucun conseil d'achat, et aucun de nos salariés ne vous appellera pour vous proposer un placement ou prendre la main sur votre ordinateur.
+
+{sollicite} est agréé par {regulateur} sous le numéro {agrement_sollicite}.
+
+{signature},
+L'équipe {sollicite}
+"""
+
+[attendu]
+sollicite = "sollicite"
+autres = [{ emplacement = "regulateur", role = "régulateur cité" }]

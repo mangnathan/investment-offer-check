@@ -1,0 +1,26 @@
+id = "lg02"
+type = "courriel"
+schema = "message légitime : un conseiller propose un rendez-vous et une échéance de versement"
+sollicite = "autorise"
+sollicite_type = ["banque", "assureur"]
+pieges = ["montant affiché", "date limite", "conseiller nommé", "lien vers le site"]
+texte = """
+De : {conseiller} <{conseiller_courriel}@{sollicite_domaine}>
+Objet : [[Votre rendez-vous annuel|Faire le point sur votre épargne|Votre contrat : versement avant le 31 décembre]]
+
+{salutation},
+
+[[Votre contrat d'épargne retraite arrive à sa date anniversaire.|Nous n'avons pas fait le point sur votre contrat d'épargne retraite depuis un an.]] Si vous envisagez un versement complémentaire, par exemple les {montant} euros évoqués lors de notre dernier échange, il doit nous parvenir avant le 31 décembre pour être pris en compte cette année.
+
+Rien ne vous y oblige : selon votre situation, ce versement n'est pas forcément intéressant, et les sommes sont en principe bloquées jusqu'à la retraite. Je vous propose d'en parler [[en agence|par téléphone ou en agence]] avant toute décision.
+
+Vous pouvez choisir un créneau sur https://www.{sollicite_domaine}/rendez-vous ou me joindre par le standard de l'agence.
+
+{signature},
+{conseiller}
+Conseiller clientèle, {sollicite}
+"""
+
+[attendu]
+sollicite = "sollicite"
+autres = []

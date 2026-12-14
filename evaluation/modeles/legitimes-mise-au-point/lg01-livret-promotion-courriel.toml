@@ -1,0 +1,23 @@
+id = "lg01"
+type = "courriel"
+schema = "message légitime : une banque propose un livret à taux promotionnel pendant trois mois"
+sollicite = "autorise"
+sollicite_type = ["banque"]
+pieges = ["taux promotionnel", "date limite", "montant affiché", "lien vers le site"]
+texte = """
+De : {sollicite} <offres@{sollicite_domaine}>
+Objet : [[Livret : 4 % pendant 3 mois|Votre épargne à 4 % jusqu'au 30 septembre|Offre de bienvenue sur notre livret]]
+
+{salutation},
+
+Jusqu'au 30 septembre, ouvrez un livret d'épargne {sollicite} et profitez d'un taux de 4 % brut par an pendant trois mois, [[dans la limite de 50 000 euros|jusqu'à 50 000 euros déposés]]. Le taux repasse ensuite à [[1,6 %|1,8 %|2 %]] brut par an. Vos intérêts sont soumis à l'impôt.
+
+L'offre est réservée à une première ouverture. [[Votre argent reste disponible à tout moment.|Vous pouvez retirer votre argent quand vous le souhaitez.]] L'ouverture se fait en ligne, sur https://www.{sollicite_domaine}/livret, avec un premier versement de 10 euros au moins.
+
+{signature},
+{sollicite}
+"""
+
+[attendu]
+sollicite = "sollicite"
+autres = []

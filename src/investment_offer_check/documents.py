@@ -22,6 +22,7 @@ import random
 import re
 import sys
 import tomllib
+import unicodedata
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -38,12 +39,13 @@ class Modele:
     id: str
     type: str
     schema: str
-    sollicite: str  # « non_autorise » ou « clone »
+    sollicite: str  # « non_autorise », « clone » ou « autorise » (document légitime)
     pieges: tuple[str, ...]
     texte: str
     attendu: dict[str, Any]
     partenaire_type: str | None = None
     sollicite_parmi: tuple[str, ...] = ()
+    sollicite_type: tuple[str, ...] = ()  # pour un document légitime : types d'acteurs autorisés
     tiers_type: str | None = None  # tiers absent du référentiel : média, site d'avis, banque…
     sollicite_sans_domaine: bool = False  # le document ne cite aucun domaine de l'entité
 
@@ -75,6 +77,7 @@ def lire_modeles(dossier: Path) -> list[Modele]:
                 attendu=d["attendu"],
                 partenaire_type=d.get("partenaire_type"),
                 sollicite_parmi=tuple(d.get("sollicite_parmi", ())),
+                sollicite_type=tuple(d.get("sollicite_type", ())),
                 tiers_type=d.get("tiers_type"),
                 sollicite_sans_domaine=d.get("sollicite_sans_domaine", False),
             )
@@ -124,6 +127,10 @@ def _valeurs(
         clone = rng.choice(registre["clone"])
         sollicite = {"nom": clone["imite"], "domaine": clone["domaine"]}
         imite = clone["imite"]
+    elif modele.sollicite == "autorise":
+        emetteur = rng.choice([a for a in autorises if a["type"] in modele.sollicite_type])
+        sollicite = {"nom": emetteur["nom"], "domaine": emetteur["domaine"]}
+        imite = emetteur["nom"]  # un acteur n'est pas son propre partenaire
     else:
         candidats_sollicite = [
             e
@@ -157,6 +164,12 @@ def _valeurs(
         "salutation": rng.choice(listes["salutations"]),
         "signature": rng.choice(listes["signatures"]),
     }
+    if modele.sollicite == "autorise":
+        sans_accent = unicodedata.normalize("NFKD", valeurs["conseiller"]).encode("ascii", "ignore")
+        valeurs |= {
+            "agrement_sollicite": emetteur["agrement"],
+            "conseiller_courriel": sans_accent.decode("ascii").lower().replace(" ", "."),
+        }
     # Tiré en dernier et seulement pour les modèles qui l'emploient : les documents des autres
     # modèles restent identiques au tirage près.
     if modele.tiers_type is not None:
