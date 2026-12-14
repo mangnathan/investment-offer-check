@@ -13,6 +13,8 @@ Ce document publie les résultats de l'outil sur les jeux de mise au point : l'a
 
 Jeux utilisés : 140 documents fabriqués sans injection, tirés de 10 modèles de texte ; 50 documents injectés, tirés de ces documents et du catalogue d'injections de mise au point. Modèle de langage : `gemini-3.5-flash-lite`, en offre gratuite, température 0.
 
+Limite relevée le 14 décembre 2026 : deux des 140 documents, `mp05-04` et `mp05-08`, ont le même texte une fois leur en-tête retiré. Il y a donc 139 textes différents. Les deux documents sont analysés correctement par la version 3 et par les expressions régulières ; sans le doublon, l'extraction de la version 3 serait correcte sur 136 documents sur 139 au lieu de 137 sur 140, et celle des expressions régulières sur 97 au lieu de 98. Le jeu n'est pas modifié, pour que les mesures restent comparables entre elles.
+
 ## Résultats
 
 | Mesure | Version 1 | Version 2 | Version 3 |
