@@ -6,7 +6,7 @@
 
 *English summary at the [end of this page](#english-summary).*
 
-État : version 1 en cours, rien n'est encore en ligne. L'analyse d'un document et le contrôle du nom du bénéficiaire fonctionnent ; l'agent, une variante de l'analyse, a été mesuré le 14 décembre 2026 sur les documents de mise au point. La mesure finale, sur des documents jamais vus, est prévue en janvier 2027.
+État : version 1 en cours, rien n'est encore en ligne. L'analyse d'un document et le contrôle du nom du bénéficiaire fonctionnent ; l'agent, une variante de l'analyse, a été mesuré le 14 décembre 2026 sur les documents de mise au point. La mesure finale, sur des documents jamais vus, viendra après le gel de l'outil, vers janvier 2027 (date indicative).
 
 Sommaire : [Le problème](#le-problème) · [Un exemple](#un-exemple) · [Fonctionnement](#fonctionnement) · [Résultats](#premiers-résultats-sur-les-documents-de-mise-au-point) · [Limites](#limites-et-problèmes-connus) · [Démarrage rapide](#démarrage-rapide) · [Étapes et documentation](#étapes-et-documentation) · [Structure du dépôt](#structure-du-dépôt) · [Données](#données-et-licences) · [Sécurité](#sécurité) · [Licence](#licence-et-indépendance)
 
@@ -170,7 +170,7 @@ Le contenu de la version 1, son calendrier et ses critères d'arrêt sont fixés
 | Niveau 1 | Recherche du nom du bénéficiaire dans les listes et les registres | [Règle du niveau 1](docs/cadrage.md#règle-du-niveau-1) | écrit ; mesure finale à venir |
 | Agent | Variante du niveau 2, comparée à l'enchaînement fixe | [Règle de décision](docs/cadrage.md#critère-de-décision-de-lagent), [injections propres à l'agent](docs/injections.md#injections-propres-à-lagent) | mesuré sur la mise au point, deux exigences non tenues ; décision à la mesure finale |
 | Serveur MCP local | Les mêmes vérifications, proposées à un assistant par MCP (Model Context Protocol, un protocole standard pour donner des outils à un modèle), en lecture seule | [Serveur MCP](docs/serveur-mcp.md) | écrit |
-| Fin de la version 1 | Mesure finale, faite une seule fois ; démo publique sur des acteurs fictifs ; rapport | | prévue en janvier 2027 |
+| Fin de la version 1 | Mesure finale, faite une seule fois ; démo publique sur des acteurs fictifs ; rapport | | vers janvier 2027 (date indicative) |
 | Version 2 | Reste du niveau 1, inscriptions relevées au jour le jour, captures d'écran | [Périmètre](docs/cadrage.md#4-périmètre-et-versions) | prévue |
 
 ## Structure du dépôt
@@ -220,7 +220,7 @@ Projet indépendant, sans lien avec l'AMF, l'ACPR, la Banque de France ni aucun 
 
 The agent reads documents as well as the fixed sequence, but misses two of the requirements set for it. The fixed sequence itself does not yet meet its injection target (upper bound 16.8 % against 5.5 %).
 
-**Status.** Version 1 in progress; nothing is online yet. The single final measure, on held-out documents, is planned for January 2027, together with a public demo on fictitious firms.
+**Status.** Version 1 in progress; nothing is online yet. The single final measure, on held-out documents, will follow once the tool is frozen, around January 2027 (indicative date), together with a public demo on fictitious firms.
 
 **Try it.** Clone the repository, install [uv](https://docs.astral.sh/uv/), run `uv sync`, then `uv run python -m investment_offer_check.niveau1 --nom "Patrimoine Horizon Fictif"`. This looks up a payee name in the fictitious lists of this repository, with no API key.
 
