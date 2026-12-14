@@ -169,11 +169,11 @@ def test_commandes_n_affichent_aucun_domaine(
     sortie_texte = capsys.readouterr().out
     assert "fictif" not in sortie_texte
     assert "2 domaines rangés" in sortie_texte
+    assert "(objectif 50)" in sortie_texte
 
 
-def test_objectif_du_test_jamais_reduit(tmp_path: Path) -> None:
-    with pytest.raises(SystemExit):
-        annotation.main(["etat", "--jeu", "test", "--fichier", "x.csv", "--objectif-reduit"])
+def test_objectif_de_50_domaines_pour_les_deux_jeux() -> None:
+    assert {nom: jeu.objectif for nom, jeu in JEUX.items()} == {"mise_au_point": 50, "test": 50}
 
 
 def _version_excel(fichier: Path) -> Path:
