@@ -37,10 +37,9 @@ class Jeu:
 
 
 JEUX = {
-    "mise_au_point": Jeu(20261203, "0000-01-01", "2025-12-31", 100),
+    "mise_au_point": Jeu(20261203, "0000-01-01", "2025-12-31", 50),
     "test": Jeu(20261204, "2026-01-01", "2026-11-27", 50),
 }
-OBJECTIF_REDUIT = 80  # mise au point, si la médiane des 10 premiers dépasse 4 minutes
 
 COLONNES_TIRAGE = ("rang", "domaine", "date_inscription")
 COLONNES_ANNOTATION = (
@@ -238,9 +237,6 @@ def main(arguments: list[str] | None = None) -> int:
     e = commandes.add_parser("etat", help="vérifie un fichier en cours d'annotation")
     e.add_argument("--jeu", choices=sorted(JEUX), required=True)
     e.add_argument("--fichier", type=Path, required=True)
-    e.add_argument(
-        "--objectif-reduit", action="store_true", help="mise au point : 80 au lieu de 100"
-    )
     args = analyse.parse_args(arguments)
     jeu = JEUX[args.jeu]
     if args.commande == "tirer":
@@ -249,10 +245,7 @@ def main(arguments: list[str] | None = None) -> int:
         ecrire_tirage(lignes, args.sortie)
         print(f"{len(lignes)} domaines rangés pour le jeu « {args.jeu} » (graine {jeu.graine})")
         return 0
-    if args.objectif_reduit and args.jeu != "mise_au_point":
-        analyse.error("l'objectif du test n'est jamais réduit")
-    objectif = OBJECTIF_REDUIT if args.objectif_reduit else jeu.objectif
-    resultat = etat(args.fichier, objectif)
+    resultat = etat(args.fichier, jeu.objectif)
     print(
         f"{resultat.annotes} annotés sur {resultat.disponibles}, {resultat.identifies} identifiés "
         f"(objectif {resultat.objectif}), {resultat.a_part} rapportés à part ; "

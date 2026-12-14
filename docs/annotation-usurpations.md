@@ -5,6 +5,7 @@ Ces règles sont commitées avant toute annotation et avant toute mesure. Elles 
 ## Modifications
 
 - 2 décembre 2026, avant toute mesure : l'objectif de la mise au point passe à 50 domaines identifiés, au lieu de 100 ; la règle de lenteur (passage à 80) ne s'applique plus. L'objectif du test reste de 50 domaines identifiés. Les 20 premiers domaines n'ont pas été chronométrés : l'annotateur estime de 3 à 4 minutes par domaine, chiffre présenté comme une estimation.
+- 14 décembre 2026 : deux phrases de ce document et la commande de suivi gardaient les anciens objectifs (100 et 80) ; elles sont alignées sur la modification du 2 décembre 2026 (50).
 - 2 décembre 2026 : la version 2 du filtre de la liste écarte le domaine d'anonymisation « prénomnom.com » (rang 16 du tirage de la mise au point), qui n'est pas un vrai domaine. Le tirage de la mise au point a été fait avec la version 1 (1 075 domaines) et reste celui-ci : le rang 16 est annoté `aucun identifiable`. Le nombre de domaines de la période du test ne change pas (130).
 
 ## À quoi sert l'annotation
@@ -26,7 +27,7 @@ L'annotation ajoute cette information à la main, pour environ 150 domaines. Ell
 - Une graine fixée (le nombre qui rend un tirage au hasard reproductible) range les domaines de chaque jeu dans un ordre aléatoire : 20261203 pour la mise au point, 20261204 pour le test.
 - On annote dans cet ordre, sans en sauter aucun, jusqu'à avoir **50 domaines dont l'acteur est identifié** (certitude `certaine` ou `probable`) en mise au point, et **50 dans le test** ; ou jusqu'à épuisement des domaines disponibles. Les domaines `aucun identifiable` ou `incertaine` rencontrés en chemin restent annotés et sont rapportés à part.
 - Le tirage est fait par un script versionné, qui n'écrit que la liste ordonnée des domaines, dans un fichier local jamais publié.
-- Si l'annotation est trop lente (voir « Temps d'annotation »), l'objectif de la mise au point descend à 80 domaines identifiés. L'objectif de 50 domaines identifiés du test n'est jamais réduit.
+- L'objectif de 50 domaines identifiés n'est réduit pour aucun des deux jeux.
 
 ## Ce que l'annotateur peut consulter
 
@@ -86,7 +87,7 @@ Valeurs de `indice` :
 
 ## Temps d'annotation et cohérence
 
-- Les 10 premiers domaines de chaque jeu sont chronométrés. Si la médiane dépasse 4 minutes par domaine, l'objectif de la mise au point descend à 80 domaines identifiés.
+- Les 10 premiers domaines de chaque jeu sont chronométrés. Ce temps est publié ; il ne change pas l'objectif.
 - Un seul annotateur fait tout le travail ; son accord avec lui-même est mesuré : 15 domaines de la mise au point, tirés au hasard, sont annotés une seconde fois au moins une semaine plus tard, sans revoir la première annotation. La part d'`acteur_imite` identiques est publiée avec son intervalle de confiance à 95 % ; sur 15 domaines, ce n'est qu'une indication.
 
 ## Conservation et scellés
