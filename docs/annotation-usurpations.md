@@ -35,6 +35,8 @@ L'annotation ajoute cette information à la main, pour environ 150 domaines. Ell
 - Les registres publics des acteurs autorisés : REGAFI (la liste officielle des établissements financiers autorisés en France), les listes blanches de l'AMF, les sites officiels des acteurs.
 - Un moteur de recherche, sur le nom de l'acteur supposé, jamais sur le domaine inscrit.
 
+La commande `python -m investment_offer_check.annotation chercher "NOM DE L'ACTEUR"` retrouve le nom exact et les références d'un acteur dans REGAFI et les listes de l'AMF, sans appel réseau (ajout du 14 décembre 2026). Elle part du nom que l'annotateur a déjà identifié et refuse un nom de domaine. Elle ne lit ni la liste noire, ni les règles de ressemblance de l'outil.
+
 Il ne consulte jamais :
 
 - **le site inscrit lui-même**, ni aucun lien qui y mène : la règle de sécurité du projet interdit de visiter un lien suspect, et l'annotateur la suit aussi ;
@@ -53,7 +55,7 @@ Annoter le test tôt ferait courir un risque : en cherchant l'acteur imité, l'a
 | Champ | Contenu |
 |---|---|
 | `acteur_imite` | Nom de l'acteur autorisé imité, tel qu'il apparaît dans son registre ; ou `aucun identifiable` |
-| `reference_acteur` | Identifiant dans le registre consulté (REGAFI, liste blanche de l'AMF) ou domaine officiel de l'acteur ; vide si aucun |
+| `reference_acteur` | Identifiant dans le registre consulté (REGAFI, liste blanche de l'AMF) ou domaine officiel de l'acteur ; vide si aucun. Plusieurs références du même acteur sont séparées par « + » |
 | `type_acteur` | `banque`, `assureur`, `société de gestion`, `prestataire crypto-actifs`, `autre acteur financier`, `étranger hors registre français` |
 | `indice` | Ce qui révèle l'imitation, une valeur parmi celles de la liste ci-dessous |
 | `certitude` | `certaine`, `probable` ou `incertaine` |
