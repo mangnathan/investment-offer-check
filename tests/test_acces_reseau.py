@@ -17,7 +17,17 @@ CLIENT = SRC / "reseau.py"
 # Seule exception : le client Gemini joint l'API du modèle par la bibliothèque de Google.
 CLIENT_MODELE = SRC / "gemini_llm.py"
 PERMIS_AU_CLIENT_MODELE = {"google", "google.genai", "httpx"}
-MODULES_INTERDITS = ("urllib.request", "requests", "httpx", "http.client", "google")
+# Le serveur MCP n'utilise que la partie serveur de la bibliothèque, par l'entrée standard.
+MODULES_INTERDITS = (
+    "urllib.request",
+    "requests",
+    "httpx",
+    "httpx2",
+    "http.client",
+    "google",
+    "mcp.client",
+    "mcp.Client",
+)
 
 
 def _interdit(nom: str) -> bool:
