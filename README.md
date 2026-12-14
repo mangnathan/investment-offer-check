@@ -155,6 +155,8 @@ Les fiches sont écrites dans `data/mesures/`. L'outil s'arrête à 200 appels p
 
 </details>
 
+Pour interroger les vérifications depuis un assistant compatible, voir le [serveur MCP local](docs/serveur-mcp.md).
+
 ## Étapes et documentation
 
 Le contenu de la version 1, son calendrier et ses critères d'arrêt sont fixés dans le cadrage.
@@ -167,7 +169,7 @@ Le contenu de la version 1, son calendrier et ses critères d'arrêt sont fixés
 | Niveau 2, enchaînement fixe | Extraction, vérifications, fiche de constats, tests d'injection | [Mesures](docs/mesures-mise-au-point.md), [tests d'injection](docs/injections.md) | réglé ; mesure finale à venir |
 | Niveau 1 | Recherche du nom du bénéficiaire dans les listes et les registres | [Règle du niveau 1](docs/cadrage.md#règle-du-niveau-1) | écrit ; mesure finale à venir |
 | Agent | Variante du niveau 2, comparée à l'enchaînement fixe | [Règle de décision](docs/cadrage.md#critère-de-décision-de-lagent), [injections propres à l'agent](docs/injections.md#injections-propres-à-lagent) | mesuré sur la mise au point, deux exigences non tenues ; décision à la mesure finale |
-| Serveur d'outils local | Les vérifications proposées à un assistant, en lecture seule, par MCP (Model Context Protocol, un protocole standard pour donner des outils à un modèle) | [Cadrage](docs/cadrage.md#12-critères-darrêt-ou-de-pivot) | à écrire avant le 7 janvier 2027, sinon reporté en version 2 |
+| Serveur MCP local | Les mêmes vérifications, proposées à un assistant par MCP (Model Context Protocol, un protocole standard pour donner des outils à un modèle), en lecture seule | [Serveur MCP](docs/serveur-mcp.md) | écrit |
 | Fin de la version 1 | Mesure finale, faite une seule fois ; démo publique sur des acteurs fictifs ; rapport | | prévue en janvier 2027 |
 | Version 2 | Reste du niveau 1, inscriptions relevées au jour le jour, captures d'écran | [Périmètre](docs/cadrage.md#4-périmètre-et-versions) | prévue |
 
@@ -181,7 +183,7 @@ Le contenu de la version 1, son calendrier et ses critères d'arrêt sont fixés
 | `tests/` | tests, sans aucun appel réseau |
 | `scripts/docs/` | génération du schéma de cette page |
 
-Le code est en Python 3.12, sans bibliothèque extérieure à l'exécution, sauf le client du modèle de langage (`gemini-3.5-flash-lite`), installé à part. Le style, les types et les tests sont contrôlés à chaque proposition de modification.
+Le code est en Python 3.12, sans bibliothèque extérieure à l'exécution, sauf pour deux parties facultatives : le client du modèle de langage (`gemini-3.5-flash-lite`) et le serveur MCP. Le style, les types et les tests sont contrôlés à chaque proposition de modification.
 
 ## Données et licences
 
@@ -221,6 +223,8 @@ The agent reads documents as well as the fixed sequence, but misses two of the r
 **Status.** Version 1 in progress; nothing is online yet. The single final measure, on held-out documents, is planned for January 2027, together with a public demo on fictitious firms.
 
 **Try it.** Clone the repository, install [uv](https://docs.astral.sh/uv/), run `uv sync`, then `uv run python -m investment_offer_check.niveau1 --nom "Patrimoine Horizon Fictif"`. This looks up a payee name in the fictitious lists of this repository, with no API key.
+
+**Use it from an assistant.** A local, read-only MCP (Model Context Protocol) server exposes the same checks to any compatible assistant ([guide, in French](docs/serveur-mcp.md)).
 
 **Data.** Public data only (AMF lists under the French open licence Licence Ouverte 2.0, the REGAFI register of authorised financial firms, Wikidata), downloaded at run time and never republished. Test documents are fabricated.
 

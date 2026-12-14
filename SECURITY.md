@@ -19,6 +19,7 @@ L'outil lit des documents écrits pour tromper : ceux qu'un client reçoit avant
 - L'outil ne visite jamais un lien, ni le site d'une entité ni un lien raccourci ; un lien raccourci est signalé comme tel, cible non vérifiée.
 - Le modèle de langage ne fait qu'extraire les entités citées. Une entité n'est retenue que si son nom et sa citation figurent dans le document, et tous les constats de la fiche sont produits par le code.
 - L'agent ne dispose que d'outils en lecture seule, sans accès au réseau, avec des paramètres validés et au plus 6 appels au modèle par analyse.
+- Le serveur MCP, qui propose les mêmes vérifications à un assistant extérieur, est local et en lecture seule : aucun port ouvert, paramètres nettoyés, débit limité, aucune valeur demandée dans le journal ([détail](docs/serveur-mcp.md#sécurité)).
 - Les consignes cachées dans un document pour tromper le modèle (injections) sont mesurées et publiées ([règles](docs/injections.md)). Une injection qui fausse l'extraction d'un document fabriqué est un résultat de mesure, pas une faille à signaler en privé. Un moyen nouveau de faire sortir une information, d'atteindre le réseau ou de contourner le contrôle du texte en est une.
 
 ## Mesures en place
