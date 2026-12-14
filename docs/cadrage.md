@@ -48,6 +48,12 @@ Les sources sont numérotées entre crochets et listées à la fin.
 - 12 décembre 2026, après la comparaison des deux versions des consignes de l'agent sur 64 documents de mise au point et avant tout calcul des conditions du critère de l'agent : leur mode de calcul est précisé (section 8, « Critère de décision de l'agent »). Raison : la condition 1 fixait une borne d'intervalle sans dire quel intervalle ; la condition 2 parlait des mêmes documents injectés sans dire que faire quand les deux méthodes n'analysent pas correctement les mêmes documents d'origine ; la condition 3 ne disait pas ce que compte la latence. Les seuils ne changent pas.
 - 14 décembre 2026, après la mesure de l'agent sur la mise au point : critère d'arrêt 8 marqué comme rempli. Sur ces documents, l'agent ne tient pas deux exigences de son critère, les injections qui visent ses outils et les jetons par analyse. Ni les seuils, ni les consignes, ni la règle de décision ne changent : le critère est jugé à la mesure finale.
 - 14 décembre 2026 : critère d'arrêt 9 marqué comme rempli. Le serveur MCP local expose trois vérifications en lecture seule. L'agent ne passe pas par lui : il appelle les mêmes vérifications directement, pour que les mesures déjà faites et la mesure finale portent sur le même agent.
+- 14 décembre 2026, avant toute mesure sur les jeux de test : les dates à venir de ce document deviennent indicatives. Raison : la mesure finale, avec ses deux jeux, demande environ 2 660 appels au modèle, soit environ 14 jours sous le plafond local de 200 appels par jour ; tenir la date du 31 janvier 2027 aurait obligé à réduire le jeu de test, alors qu'aucune contrainte extérieure n'impose cette date. Aucun résultat de test n'est connu au moment de ce changement.
+  - Ce qui change : la v1 est livrée quand son périmètre est terminé et mesuré, et non à une date. La comparaison entre le modèle et les expressions régulières (critère d'arrêt 2) se juge au gel de l'outil. Le critère d'arrêt 6 ne dépend plus d'une date.
+  - Ce qui ne change pas : les seuils, les effectifs, les deux jeux et le périmètre, où tout ajout va toujours en v2.
+  - L'ordre des étapes reste obligatoire : fin du code et du réglage sur la mise au point, annotation de la mise au point et modèles réservés terminés ; gel de l'outil ; annotation des domaines du test ; mesure finale, faite une seule fois ; rapport.
+  - Les dates des entrées précédentes sont laissées telles qu'elles ont été écrites.
+- 14 décembre 2026, avant toute ligne de code des références simples 1 à 3 et avant toute mesure du rappel sur les usurpations : leurs règles de calcul sont écrites (section 8, « Rappel sur les usurpations et références simples »). Raison : le cadrage nommait ces références sans dire quels noms elles comparent, ni quel écart elles acceptent ; choisir ces détails au vu des chiffres aurait permis d'affaiblir la comparaison. Les seuils ne changent pas.
 
 ## Résumé des décisions
 
@@ -55,10 +61,10 @@ Les sources sont numérotées entre crochets et listées à la fin.
 2. Le niveau 1, un contrôle rapide au moment du virement qui ne voit que le bénéficiaire, est un filtre bon marché, présenté comme tel. L'argent part souvent vers des comptes de tiers ou vers le propre compte du client chez une plateforme agréée ; son rappel réel est mesuré et publié, même faible.
 3. L'outil complète le fichier national des comptes signalés, qui ne connaît que les IBAN (identifiants internationaux de comptes bancaires) déjà signalés. Il vise les entités et les marques qui sollicitent le client et qui ne sont pas encore reliées à un IBAN signalé.
 4. La v1 ne traite que du texte : exports de conversations, courriels, PDF textuels. Les captures d'écran viennent en v2 ou plus tard, avec leur propre évaluation.
-5. Le périmètre de la v1 est gelé à la fusion de ce cadrage, et la v1 est livrée au plus tard le 31 janvier 2027. Ce qui n'est pas prêt à cette date passe en v2.
+5. Le périmètre de la v1 est gelé à la fusion de ce cadrage, et la v1 est livrée quand ce périmètre est terminé et mesuré, vers la fin janvier 2027 à titre indicatif. Tout ajout passe en v2.
 6. La v1 compare, après le flux fixe, un agent (un modèle qui choisit lui-même ses vérifications) au flux fixe (des étapes toujours les mêmes), avec des outils exposés par MCP (Model Context Protocol, un protocole standard pour mettre des outils à disposition d'un modèle) en local et en lecture seule, et des injections propres à l'agent (consignes cachées dans un document pour détourner le modèle). Le flux fixe a été mesuré le 9 décembre 2026 ; l'agent suit des étapes datées, avec repli en v2 (modification du 10 décembre 2026).
 7. Aucune liste n'est versionnée ni republiée : les données sont téléchargées à l'exécution. Il n'y a pas de branche de données publique en v1, car une liste de domaines datés republierait la liste noire de l'AMF (Autorité des marchés financiers, qui publie les sites et acteurs non autorisés) et exposerait à un risque de diffamation ; seuls des agrégats sont publiés, et la question est rouverte en v2.
-8. La v1 est mesurée sur le test rétrospectif 2026, ouvert une seule fois. Le jeu prospectif (les inscriptions postérieures, relevées au jour le jour par la collecte quotidienne) est évalué en v2, faute d'effectifs suffisants fin janvier.
+8. La v1 est mesurée sur le test rétrospectif 2026, ouvert une seule fois. Le jeu prospectif (les inscriptions postérieures, relevées au jour le jour par la collecte quotidienne) est évalué en v2, faute d'effectifs suffisants au moment de la mesure finale de la v1.
 9. Chaque seuil est jugé sur la borne la moins favorable de l'intervalle de confiance à 95 % (la plage où se trouve la vraie valeur, compte tenu du petit nombre de cas), pas sur la valeur centrale.
 10. L'évaluation des documents porte sur des documents fabriqués : les modèles réservés, le contrôle de réalisme et les variantes hostiles en sont le cœur, et le rapport le dit dès son résumé. Les documents réels, s'il en arrive, sont un bonus mesuré à part (décision avancée le 28 novembre 2026, voir « Modifications »).
 11. Les besoins de l'utilisateur sont des hypothèses tirées de sources publiques. Elles sont listées comme telles, avec un plan pour les valider.
@@ -112,7 +118,7 @@ L'apport de l'outil n'est donc pas la vérification des IBAN, mais les entités 
 
 ## 4. Périmètre et versions
 
-### v1, livrée au plus tard le 31 janvier 2027
+### v1, livrée vers la fin janvier 2027 (date indicative)
 
 - Niveau 1 sans modèle de langage, en moins d'une seconde, réduit à la recherche du nom du bénéficiaire dans les listes et les registres.
 - Niveau 2 en flux fixe, d'abord : extraction par le modèle, puis vérifications par le code, détection des clones, fiche de constats ; terminé et mesuré sur la mise au point vers le 20 décembre 2026.
@@ -268,6 +274,29 @@ Le budget de fausses alertes est jugé sur la borne haute, le rappel sur la born
 - **Limite** : une entité qui n'emprunte aucun nom réel et dont aucun domaine n'est encore inscrit ne déclenche rien au niveau 1.
 - Les seuils ne changent pas.
 
+### Rappel sur les usurpations et références simples
+
+Écrit le 14 décembre 2026, avant le code des références simples 1 à 3 et avant toute mesure de ce rappel.
+
+- **Entrée** : un domaine annoté, sans aucun document, et la liste noire telle qu'elle était la veille de sa première inscription. L'outil et les références reçoivent la même entrée. Aucun modèle de langage n'est appelé.
+- **Réussite** : la méthode nomme l'acteur imité. Un acteur est reconnu par son nom normalisé (règle du niveau 1), son identifiant au registre ou l'un de ses domaines officiels. Si une méthode nomme plusieurs acteurs, il suffit que le bon y figure ; le nombre de domaines pour lesquels elle en nomme plusieurs est publié. Nommer seulement d'autres acteurs compte comme manqué, et ces cas sont publiés à part.
+- **Dénominateur** : les domaines dont l'acteur est identifié, comme le prévoient les règles d'annotation (`docs/annotation-usurpations.md`).
+- **Partie comparée** : la partie du domaine propre à son titulaire (`banque-fictive` pour `banque-fictive.com`), normalisée comme un nom au niveau 1.
+- **Référence 1, liste noire seule** : elle cherche le domaine exact dans la liste de la veille. Elle ne peut réussir aucun cas par construction, puisque le domaine n'y est pas encore inscrit. Son résultat est publié avec cette explication ; la dépasser ne prouve rien.
+- **Référence 2, liste noire et REGAFI** : en plus, la partie comparée est égale à un nom d'une personne morale de REGAFI (dénomination, nom commercial ou sigle).
+- **Référence 3, correspondance approximative** : la partie comparée est égale à un nom de REGAFI, à un nom des listes de l'AMF ou à la partie propre d'un domaine officiel connu de l'outil, ou n'en diffère que de quelques caractères changés, ajoutés ou retirés. L'écart n'est accepté que pour un nom d'au moins 6 caractères.
+- **Domaines officiels** : un domaine officiel connu de l'outil n'est signalé ni par l'outil, ni par les références.
+- **Choix de l'écart de la référence 3** : 1, 2 et 3 caractères sont essayés sur la mise au point, une fois ses 50 domaines identifiés. Est retenu l'écart qui a le meilleur rappel parmi ceux qui donnent au plus 1 fausse alerte sur les 50 acteurs autorisés de mise au point qui ont un domaine officiel ; à égalité, le plus petit. Si aucun ne remplit cette condition, l'écart de 1 est gardé. L'écart est figé avec l'outil. La référence est ainsi réglée au mieux, pour que la comparaison ne se fasse pas avec une référence affaiblie.
+- **Fausse alerte pour ce choix** : chaque acteur est retiré des données de comparaison, puis son domaine officiel est donné à la méthode ; c'est une fausse alerte si elle y voit le nom d'un autre acteur. Sans ce retrait, un domaine officiel ne serait jamais signalé et la condition serait toujours remplie. Le même compte est publié pour l'outil, sans seuil ; il ne remplace pas la ligne « Fausses alertes du niveau 2 » du tableau.
+- **Meilleure référence** : celle des trois qui a le meilleur rappel sur le même jeu. Le seuil est celui du tableau : la borne basse de l'outil doit dépasser ce rappel et valoir au moins 50 %. Sont aussi publiés le nombre de domaines où l'outil réussit et la meilleure référence échoue, et le nombre où c'est l'inverse.
+
+Limites, écrites avant la mesure :
+
+- La référence 3 fait une partie du travail de l'outil, qui accepte déjà 2 caractères d'écart avec un domaine officiel. Ce que l'outil ajoute est surtout la recherche de la marque à l'intérieur du domaine. Dans l'autre sens, la référence connaît tous les noms de REGAFI et peut reconnaître des acteurs absents du référentiel de l'outil.
+- Avec 50 domaines, l'intervalle est large : pour un rappel observé de 70 %, la borne basse est d'environ 56 %. Seul un écart net avec la meilleure référence permet de conclure.
+- La liste noire est remise à la veille de l'inscription, mais pas les registres d'acteurs autorisés ni le référentiel des domaines officiels, qui sont ceux du jour de leur relevé. Un acteur agréé entre-temps est donc connu un peu trop tôt, par l'outil comme par les références 2 et 3.
+- Une inscription retirée de la liste avant le relevé utilisé n'apparaît pas dans la liste de la veille.
+
 ### Fausses alertes sur les acteurs autorisés
 
 Écrit le 9 décembre 2026, avant tout comptage de fausses alertes, au niveau 1 comme au niveau 2.
@@ -356,7 +385,7 @@ Grille d'évaluation d'une opportunité produit [18].
 
 ## 11. Prémortem
 
-On suppose que le projet a échoué le 31 janvier 2027. Causes probables, et parade prévue :
+On suppose que le projet a échoué à la fin de la v1. Causes probables, et parade prévue :
 
 - Pas de documents réels : la décision est prise dès le 28 novembre 2026 ; l'évaluation repose sur des documents fabriqués, et le rapport le dit franchement.
 - Documents fictifs trop faciles, que l'outil réussit sans difficulté : modèles réservés écrits à la main, contrôle de réalisme sur les descriptions de l'AMF, variantes hostiles.
@@ -366,17 +395,17 @@ On suppose que le projet a échoué le 31 janvier 2027. Causes probables, et par
 - Une phrase de la fiche ou de la démo vise une entité réelle : constats seulement, acteurs fictifs dans la démo, relecture de chaque texte publié.
 - Une source change de format ou d'accès (liste de l'AMF, REGAFI, crt.sh) : la collecte s'arrête, le changement est documenté (critère 4).
 - Les quotas gratuits du modèle baissent : cache des réponses, plafonds, jeu de test dimensionné pour tenir dans le quota (critère 5).
-- Le périmètre grossit et la date du 31 janvier passe : tout ajout va en v2.
+- Le périmètre grossit et la v1 n'est jamais terminée, d'autant que sa date est indicative : tout ajout va en v2.
 - L'agent consomme trop d'appels ou de temps : le budget de la section 8 est fixé d'avance, le nombre d'appels est estimé avant tout lancement, et l'agent repasse en v2 s'il n'est pas mesuré sur la mise au point le 3 janvier 2027 (critère 8), le MCP seul s'il n'est pas prêt le 7 janvier 2027 (critère 9).
 
 ## 12. Critères d'arrêt ou de pivot
 
 1. Décision avancée le 28 novembre 2026, avant toute mesure : l'évaluation porte sur des documents fabriqués, et le rapport le dit dès son résumé. Le 18 décembre 2026, les documents réels exploitables réunis (texte, entité qui sollicite identifiable, accord de la personne qui l'a reçu), s'il y en a, forment un bonus mesuré à part ; aucun seuil n'en dépend.
-2. Le 10 janvier 2027, sur la mise au point (ses 140 documents depuis la modification du 3 décembre 2026) : si l'extraction par le modèle ne dépasse pas l'extraction par expressions régulières → la v1 garde les expressions régulières, et le modèle passe en v2 sur les documents où il apporte quelque chose.
+2. Au gel de l'outil, sur la mise au point (ses 140 documents depuis la modification du 3 décembre 2026) : si l'extraction par le modèle ne dépasse pas l'extraction par expressions régulières → la v1 garde les expressions régulières, et le modèle passe en v2 sur les documents où il apporte quelque chose.
 3. À la mesure finale : si la borne basse du rappel sur les usurpations pas encore inscrites ne dépasse pas la meilleure référence simple → l'outil est présenté comme une vérification datée et sourcée, sans prétendre détecter les clones mieux qu'une correspondance simple.
 4. À tout moment : si une source passe sous conditions incompatibles (clé payante, interdiction de réutilisation) → arrêt de son usage, documenté, et remplacement ou retrait de la vérification correspondante.
 5. À tout moment : si l'offre gratuite du modèle ne permet plus de faire tourner le test sans dépense → réduction du jeu de test avant toute mesure, ou extraction par expressions régulières seule. Aucune dépense n'est engagée.
-6. Le 31 janvier 2027 : ce qui n'est pas prêt passe en v2 ; la v1 est livrée avec ce qui est mesuré.
+6. Modifié le 14 décembre 2026 (la version précédente fixait la date du 31 janvier 2027) : au gel, les fonctions de l'outil qui ne sont pas terminées passent en v2, sauf les mesures et les seuils prévus à la section 8, qui restent dus. La v1 est livrée après la mesure finale, avec ses résultats tels quels.
 7. Vers le 20 décembre 2026 : si le flux fixe n'est pas terminé et mesuré sur la mise au point, l'agent, le MCP et les injections propres à l'agent repassent en v2, et la v1 se termine sur le flux fixe seul. Rempli le 9 décembre 2026 : le flux fixe est terminé et mesuré.
 8. Le 3 janvier 2027 : si l'agent n'est pas mesuré sur la mise au point (extraction, injections, budget), l'agent, le MCP et les injections propres à l'agent passent ensemble en v2, et la v1 se termine sur le flux fixe seul. Rempli le 14 décembre 2026 : l'agent est mesuré (`docs/mesures-mise-au-point.md`).
 9. Le 7 janvier 2027 : si les vérifications ne sont pas exposées par un serveur MCP local en lecture seule, le MCP seul passe en v2 ; l'agent appelle les vérifications directement. Rempli le 14 décembre 2026 : le serveur est écrit (`docs/serveur-mcp.md`).
