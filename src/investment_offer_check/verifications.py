@@ -7,7 +7,8 @@ sourcé ; aucun ne porte de qualificatif.
 
 Règles de ressemblance (réglées sur la mise au point, gelées avant le test) :
 - la marque d'un acteur autorisé figure dans le nom du domaine, qui n'est pas le sien ;
-- le nom du domaine diffère de celui d'un domaine officiel d'au plus 2 caractères ;
+- le nom du domaine est celui d'un domaine officiel, avec une autre extension, ou en diffère d'au
+  plus 2 caractères ;
 - le nom de l'entité est celui d'un acteur autorisé, mais son domaine n'est pas officiel.
 """
 
@@ -202,6 +203,13 @@ def ressemblances(domaine: str, autorises: Iterable[AutoriseRef]) -> list[tuple[
         else:
             for officiel in acteur.domaines:
                 cible = aplatir(etiquette(officiel))
+                if plate == cible and domaine != officiel:
+                    raison = (
+                        f"{domaine} a le même nom que le domaine officiel "
+                        f"de {acteur.nom} ({officiel}), avec une autre extension"
+                    )
+                    trouves.append((acteur, raison))
+                    break
                 if (
                     len(cible) >= LONGUEUR_MIN_DISTANCE
                     and 0 < (n := distance(plate, cible)) <= DISTANCE_MAX

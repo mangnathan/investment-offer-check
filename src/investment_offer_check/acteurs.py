@@ -19,6 +19,7 @@ from functools import cache
 from importlib.resources import files
 
 from investment_offer_check.noms import NomInvalideError, liste_des_suffixes, normaliser_hote
+from investment_offer_check.verifications import aplatir, etiquette
 
 STATUTS = frozenset(
     {
@@ -37,6 +38,58 @@ TYPES = frozenset(
         "prestataire crypto-actifs",
         "autre acteur financier",
         "régulateur",
+    }
+)
+
+# Marques des listes de l'AMF qui ne sont pas cherchées à l'intérieur d'un domaine, parce qu'un
+# site de placement peut les contenir sans viser cet acteur. Un domaine identique, ou presque, au
+# domaine officiel reste signalé (docs/acteurs-officiels.md, « Marques des listes de l'AMF »).
+MARQUES_COURANTES = frozenset(
+    {
+        # Mots du dictionnaire ou du métier.
+        "capitalcroissance",
+        "circle",
+        "conquest",
+        "conservateur",
+        "crypto",
+        "fundpartner",
+        "initiativefinance",
+        "intergestion",
+        "meanings",
+        "newfund",
+        "nextstage",
+        "pristine",
+        "raise",
+        "regular",
+        "shares",
+        "singular",
+        "vivid",
+        # Morceaux de mots courants.
+        "althe",  # wealthedge
+        "ambra",  # chambray
+        "ardian",  # guardian
+        "argos",  # cargos
+        "aster",  # master
+        "cerea",  # céréales
+        "fluence",  # influence
+        "merge",  # émergence
+        "moneta",  # monétaire
+        "perial",  # impérial
+        "relai",  # relais
+        "slate",  # translate
+        # Assemblages dus au hasard : la fin d'un mot suivie d'un mot du métier.
+        "21invest",  # 2021-invest
+        "agestion",  # alpha-gestion
+        "alphacap",  # alpha-capital
+        "comgest",  # telecom-gestion
+        "domfinance",  # freedom-finance
+        "equigest",  # equi-gestion
+        "fondinvest",  # fond-investissement
+        "gocapital",  # indigo-capital
+        "hicapital",  # delphi-capital
+        "ideam",  # idea-management
+        "ltcapital",  # volt-capital
+        "mcapital",  # premium-capital
     }
 )
 
@@ -114,7 +167,7 @@ def noms_des_listes_amf(sgp: bytes, psca: bytes) -> tuple[str, ...]:
 
 def acteurs_des_listes_amf(sgp: bytes, psca: bytes) -> list[Acteur]:
     """Une entrée par entité ayant un site utilisable ; les lignes répétées par activité sont
-    fusionnées sur le numéro de l'AMF."""
+    fusionnées sur le numéro de l'AMF. La marque est la partie propre du domaine officiel."""
     acteurs: dict[str, Acteur] = {}
     for contenu, type_acteur in ((sgp, "société de gestion"), (psca, "prestataire crypto-actifs")):
         for ligne in _lignes(contenu):
@@ -122,11 +175,12 @@ def acteurs_des_listes_amf(sgp: bytes, psca: bytes) -> list[Acteur]:
             domaine = domaine_enregistrable(ligne.get("site_internet") or "")
             if not numero or not domaine or numero in acteurs:
                 continue
+            marque = aplatir(etiquette(domaine))
             acteurs[numero] = Acteur(
                 nom=(ligne.get("entite_nom") or "").strip(),
                 type=type_acteur,
                 domaines=(Domaine(domaine, "liste de l'AMF"),),
-                marques=(),
+                marques=() if marque in MARQUES_COURANTES else (marque,),
                 reference=numero,
             )
     return list(acteurs.values())

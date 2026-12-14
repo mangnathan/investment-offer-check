@@ -14,6 +14,15 @@ L'outil reconnaît un clone en comparant un domaine suspect aux domaines officie
 - Les acteurs des 20 premiers domaines annotés à la main ont été ajoutés.
 - Aucun domaine inscrit en 2026 n'a été lu pour ce choix. Réserve : lors de l'étude de faisabilité, le 27 novembre 2026, des noms de marques avaient été comptés sur la liste entière, 2026 compris ; ce comptage n'a pas servi au choix.
 
+## Marques des listes de l'AMF
+
+Ajout du 14 décembre 2026, pendant la mise au point et avant le gel de l'outil. Jusque-là, seule la marque des 29 acteurs faits à la main était cherchée à l'intérieur d'un domaine : un site qui ajoute un mot au nom d'une société de gestion (`gestion-fictive-clients.com`) n'était pas reconnu.
+
+- **Marque** : la partie propre du domaine officiel donné par la liste (`gestion-fictive` pour `gestion-fictive.fr`), sans tiret. Elle est cherchée comme celle des 29 acteurs : n'importe où dans le domaine à partir de 5 caractères, comme mot entier en dessous.
+- **Même nom, autre extension** : un domaine qui porte exactement le nom d'un domaine officiel avec une autre extension est signalé pour tous les acteurs.
+- **Marques courantes** : certaines marques ne sont pas cherchées à l'intérieur d'un domaine, parce qu'un site de placement peut les contenir sans viser cet acteur : un mot du dictionnaire ou du métier, un morceau de mot courant, ou un assemblage dû au hasard (« agestion » dans « alpha-gestion »). La liste est dans `src/investment_offer_check/acteurs.py` (`MARQUES_COURANTES`), avec un exemple de mot pour chaque cas qui n'est pas évident. Elle a été établie en relisant toutes les marques des deux listes et leurs correspondances dans les domaines de mise au point, sans lire aucun domaine inscrit en 2026.
+- **Limites** : un clone d'un acteur dont la marque est courante n'est reconnu que si son domaine porte le même nom, ou en diffère d'au plus 2 caractères quand ce nom en a au moins 6. Le tri des marques est un jugement humain ; une marque oubliée peut produire une fausse ressemblance.
+
 ## Vérification de chaque domaine
 
 1. **Registre** : l'entité est identifiée dans REGAFI (nom exact, identifiant, et SIREN, le numéro qui identifie une entreprise française, quand il existe). Source : ACPR, registre REGAFI, données du 02/12/2026.
