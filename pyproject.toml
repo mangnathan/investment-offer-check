@@ -15,9 +15,13 @@ dev = [
     "mypy>=1.18",
     "pytest>=8.4",
     "pre-commit>=4.3",
+    { include-group = "mcp" },  # les tests du serveur MCP tournent en CI
 ]
 llm = [
     "google-genai>=2.29.0,<2.30",
+]
+mcp = [
+    "mcp>=2.3.0,<2.4",
 ]
 
 [build-system]
