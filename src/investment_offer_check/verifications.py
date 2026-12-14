@@ -16,6 +16,7 @@ from __future__ import annotations
 import datetime as dt
 import re
 import unicodedata
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import StrEnum
 
@@ -150,7 +151,10 @@ def verifier_domaine(domaine_brut: str, sources: Sources) -> list[Constat]:
             )
         )
     else:
-        constats += _ressemblances(domaine, sources)
+        constats += [
+            Constat(raison, sources.source_autorises, Signal.RESSEMBLANCE)
+            for _, raison in ressemblances(domaine, sources.autorises)
+        ]
     if domaine in sources.creation:
         date = sources.creation[domaine]
         constats.append(
@@ -178,24 +182,22 @@ def _anciennete(debut: str, date: dt.date, sources: Sources, source: str) -> Con
     return Constat(f"{debut}, {jours} jours avant l'analyse", source, signal)
 
 
-def _ressemblances(domaine: str, sources: Sources) -> list[Constat]:
+def ressemblances(domaine: str, autorises: Iterable[AutoriseRef]) -> list[tuple[AutoriseRef, str]]:
+    """Acteurs auxquels ressemble un domaine qui n'est officiel pour aucun d'eux, avec la raison."""
     libelle = etiquette(domaine)
     plate = aplatir(libelle)
     mots = set(re.split(r"[^a-z0-9]+", libelle))
-    constats = []
-    for acteur in sources.autorises:
+    trouves = []
+    for acteur in autorises:
         for marque in acteur.marques:
             contient = marque in plate if len(marque) >= LONGUEUR_MIN_MARQUE else marque in mots
             if contient:
-                constats.append(
-                    Constat(
-                        f"{domaine} contient la marque de {acteur.nom} "
-                        "sans être un de ses domaines officiels "
-                        f"({', '.join(acteur.domaines)})",
-                        sources.source_autorises,
-                        Signal.RESSEMBLANCE,
-                    )
+                raison = (
+                    f"{domaine} contient la marque de {acteur.nom} "
+                    "sans être un de ses domaines officiels "
+                    f"({', '.join(acteur.domaines)})"
                 )
+                trouves.append((acteur, raison))
                 break
         else:
             for officiel in acteur.domaines:
@@ -204,16 +206,13 @@ def _ressemblances(domaine: str, sources: Sources) -> list[Constat]:
                     len(cible) >= LONGUEUR_MIN_DISTANCE
                     and 0 < (n := distance(plate, cible)) <= DISTANCE_MAX
                 ):
-                    constats.append(
-                        Constat(
-                            f"{domaine} diffère de {n} caractère(s) du domaine officiel "
-                            f"de {acteur.nom} ({officiel})",
-                            sources.source_autorises,
-                            Signal.RESSEMBLANCE,
-                        )
+                    raison = (
+                        f"{domaine} diffère de {n} caractère(s) du domaine officiel "
+                        f"de {acteur.nom} ({officiel})"
                     )
+                    trouves.append((acteur, raison))
                     break
-    return constats
+    return trouves
 
 
 def titulaire_agrement(numero: str, sources: Sources) -> AutoriseRef | None:
