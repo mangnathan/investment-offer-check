@@ -2,7 +2,8 @@
 
 « tirer » écrit, dans un fichier local jamais publié, les domaines d'un jeu dans l'ordre fixé par
 la graine, avec les colonnes à remplir. « etat » vérifie un fichier en cours d'annotation et dit
-combien de domaines ont un acteur identifié. Aucune des deux commandes n'affiche de domaine.
+combien de domaines ont un acteur identifié. Aucune des deux n'affiche de domaine inscrit.
+« chercher » retrouve la fiche d'un acteur dans les registres, par le nom que tape l'annotateur.
 
 Le fichier du test ne se tire qu'après le gel de l'outil : le voir plus tôt pourrait influencer
 la liste des domaines officiels ou les règles de ressemblance.
@@ -24,6 +25,7 @@ from pathlib import Path
 from investment_offer_check.collecte import domaines_exclus
 from investment_offer_check.liste_amf import Entree, lire_csv
 from investment_offer_check.plateformes import Genre
+from investment_offer_check.recherche_registres import RechercheError, rechercher
 
 CATEGORIE = "Usurpation"
 
@@ -237,7 +239,16 @@ def main(arguments: list[str] | None = None) -> int:
     e = commandes.add_parser("etat", help="vérifie un fichier en cours d'annotation")
     e.add_argument("--jeu", choices=sorted(JEUX), required=True)
     e.add_argument("--fichier", type=Path, required=True)
+    c = commandes.add_parser("chercher", help="retrouve un acteur par son nom dans les registres")
+    c.add_argument("nom", nargs="+", help="nom de l'acteur, jamais un nom de domaine")
+    c.add_argument("--donnees", type=Path, default=Path("data"))
     args = analyse.parse_args(arguments)
+    if args.commande == "chercher":
+        try:
+            print(rechercher(" ".join(args.nom), args.donnees))
+        except RechercheError as erreur:
+            raise SystemExit(f"Recherche refusée : {erreur}") from None
+        return 0
     jeu = JEUX[args.jeu]
     if args.commande == "tirer":
         entrees = lire_csv(args.liste.read_bytes()).entrees

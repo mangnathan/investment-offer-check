@@ -170,7 +170,13 @@ def _fichier(tmp_path: Path) -> Path:
         ("banque-fictive.com", "Banque Fictive", "www.banque-fictive.fr", "banque", "certaine"),
         ("inconnu.com", "aucun identifiable", "", "", "certaine"),
         ("bfi.com", "Banque Fictive", "1", "banque", "incertaine"),
-        ("fictive-direct.com", "Fictive Direct ou Banque Fictive", "1", "banque", "probable"),
+        (
+            "fictive-direct.com",
+            "Fictive Direct ou Banque Fictive",
+            "GP07 + 1",
+            "banque",
+            "probable",
+        ),
         ("pas-encore-annote.com", "", "", "", ""),
     ]
     annotation.ecrire_tirage([(d, "2025-05-10") for d, *_ in lignes], fichier)
@@ -188,7 +194,7 @@ def test_seuls_les_domaines_identifies_sont_lus(tmp_path: Path) -> None:
     lus = lire_annotes(_fichier(tmp_path))
     assert [a.domaine for a in lus] == ["banque-fictive.com", "fictive-direct.com"]
     assert lus[0].cles == cles(["Banque Fictive"], [], ["banque-fictive.fr"])
-    assert lus[1].cles == cles(["Fictive Direct", "Banque Fictive"], ["1"])
+    assert lus[1].cles == cles(["Fictive Direct", "Banque Fictive"], ["GP07", "1"])
 
 
 def _arguments(tmp_path: Path, fichier: Path, jeu: str) -> list[str]:

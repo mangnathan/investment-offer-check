@@ -6,6 +6,7 @@ Ces règles sont commitées avant toute annotation et avant toute mesure. Elles 
 
 - 2 décembre 2026, avant toute mesure : l'objectif de la mise au point passe à 50 domaines identifiés, au lieu de 100 ; la règle de lenteur (passage à 80) ne s'applique plus. L'objectif du test reste de 50 domaines identifiés. Les 20 premiers domaines n'ont pas été chronométrés : l'annotateur estime de 3 à 4 minutes par domaine, chiffre présenté comme une estimation.
 - 14 décembre 2026 : deux phrases de ce document et la commande de suivi gardaient les anciens objectifs (100 et 80) ; elles sont alignées sur la modification du 2 décembre 2026 (50).
+- 14 décembre 2026, écart à la règle : des réponses de l'outil sur des domaines de mise au point pas encore annotés ont été vues par l'annotateur, pendant l'étude des marques des listes de l'AMF. Elles portent sur les domaines qui imitent deux acteurs et sur quatre exemples isolés. Un seul de ces domaines, au rang 27, figure parmi les 100 premiers du tirage ; il est annoté comme les autres, et tout domaine de cette liste atteint par l'annotation est compté à part dans les résultats. Aucun domaine du test n'est concerné, et la mise au point ne juge aucun seuil. Plus aucun résultat par domaine n'est consulté avant la fin de l'annotation.
 - 2 décembre 2026 : la version 2 du filtre de la liste écarte le domaine d'anonymisation « prénomnom.com » (rang 16 du tirage de la mise au point), qui n'est pas un vrai domaine. Le tirage de la mise au point a été fait avec la version 1 (1 075 domaines) et reste celui-ci : le rang 16 est annoté `aucun identifiable`. Le nombre de domaines de la période du test ne change pas (130).
 
 ## À quoi sert l'annotation
@@ -35,6 +36,8 @@ L'annotation ajoute cette information à la main, pour environ 150 domaines. Ell
 - Les registres publics des acteurs autorisés : REGAFI (la liste officielle des établissements financiers autorisés en France), les listes blanches de l'AMF, les sites officiels des acteurs.
 - Un moteur de recherche, sur le nom de l'acteur supposé, jamais sur le domaine inscrit.
 
+La commande `python -m investment_offer_check.annotation chercher "NOM DE L'ACTEUR"` retrouve le nom exact et les références d'un acteur dans REGAFI et les listes de l'AMF, sans appel réseau (ajout du 14 décembre 2026). Elle part du nom que l'annotateur a déjà identifié et refuse un nom de domaine. Elle ne lit ni la liste noire, ni les règles de ressemblance de l'outil.
+
 Il ne consulte jamais :
 
 - **le site inscrit lui-même**, ni aucun lien qui y mène : la règle de sécurité du projet interdit de visiter un lien suspect, et l'annotateur la suit aussi ;
@@ -53,7 +56,7 @@ Annoter le test tôt ferait courir un risque : en cherchant l'acteur imité, l'a
 | Champ | Contenu |
 |---|---|
 | `acteur_imite` | Nom de l'acteur autorisé imité, tel qu'il apparaît dans son registre ; ou `aucun identifiable` |
-| `reference_acteur` | Identifiant dans le registre consulté (REGAFI, liste blanche de l'AMF) ou domaine officiel de l'acteur ; vide si aucun |
+| `reference_acteur` | Identifiant dans le registre consulté (REGAFI, liste blanche de l'AMF) ou domaine officiel de l'acteur ; vide si aucun. Plusieurs références du même acteur sont séparées par « + » |
 | `type_acteur` | `banque`, `assureur`, `société de gestion`, `prestataire crypto-actifs`, `autre acteur financier`, `étranger hors registre français` |
 | `indice` | Ce qui révèle l'imitation, une valeur parmi celles de la liste ci-dessous |
 | `certitude` | `certaine`, `probable` ou `incertaine` |

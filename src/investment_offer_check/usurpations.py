@@ -171,16 +171,17 @@ def lire_annotes(fichier: Path) -> list[Annote]:
     for ligne in lignes:
         if not (ligne["acteur_imite"] or "").strip() or not annotation.identifie(ligne):
             continue
-        reference = (ligne["reference_acteur"] or "").strip()
-        site = domaine_enregistrable(reference) if "." in reference else None
+        # Un même acteur peut figurer dans plusieurs registres : « GP01 + 1234 ».
+        references = [r.strip() for r in (ligne["reference_acteur"] or "").split("+")]
+        sites = {r: domaine_enregistrable(r) if "." in r else None for r in references}
         resultat.append(
             Annote(
                 ligne["domaine"],
                 dt.date.fromisoformat(ligne["date_inscription"]),
                 cles(
                     re.split(r"\s+ou\s+", ligne["acteur_imite"].strip()),
-                    [] if site else [reference],
-                    [site] if site else [],
+                    [r for r, site in sites.items() if not site],
+                    [site for site in sites.values() if site],
                 ),
                 ligne["indice"].strip(),
                 ligne["certitude"].strip(),
