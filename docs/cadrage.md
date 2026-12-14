@@ -53,6 +53,7 @@ Les sources sont numérotées entre crochets et listées à la fin.
   - Ce qui ne change pas : les seuils, les effectifs, les deux jeux et le périmètre, où tout ajout va toujours en v2.
   - L'ordre des étapes reste obligatoire : fin du code et du réglage sur la mise au point, annotation de la mise au point et modèles réservés terminés ; gel de l'outil ; annotation des domaines du test ; mesure finale, faite une seule fois ; rapport.
   - Les dates des entrées précédentes sont laissées telles qu'elles ont été écrites.
+- 14 décembre 2026, avant toute ligne de code des références simples 1 à 3 et avant toute mesure du rappel sur les usurpations : leurs règles de calcul sont écrites (section 8, « Rappel sur les usurpations et références simples »). Raison : le cadrage nommait ces références sans dire quels noms elles comparent, ni quel écart elles acceptent ; choisir ces détails au vu des chiffres aurait permis d'affaiblir la comparaison. Les seuils ne changent pas.
 
 ## Résumé des décisions
 
@@ -272,6 +273,29 @@ Le budget de fausses alertes est jugé sur la borne haute, le rappel sur la born
 - **Niveau 2** : quand l'entité qui sollicite n'a aucun domaine, le flux fixe applique cette règle à son nom, et l'alerte éventuelle entre dans la fiche du niveau 2.
 - **Limite** : une entité qui n'emprunte aucun nom réel et dont aucun domaine n'est encore inscrit ne déclenche rien au niveau 1.
 - Les seuils ne changent pas.
+
+### Rappel sur les usurpations et références simples
+
+Écrit le 14 décembre 2026, avant le code des références simples 1 à 3 et avant toute mesure de ce rappel.
+
+- **Entrée** : un domaine annoté, sans aucun document, et la liste noire telle qu'elle était la veille de sa première inscription. L'outil et les références reçoivent la même entrée. Aucun modèle de langage n'est appelé.
+- **Réussite** : la méthode nomme l'acteur imité. Un acteur est reconnu par son nom normalisé (règle du niveau 1), son identifiant au registre ou l'un de ses domaines officiels. Si une méthode nomme plusieurs acteurs, il suffit que le bon y figure ; le nombre de domaines pour lesquels elle en nomme plusieurs est publié. Nommer seulement d'autres acteurs compte comme manqué, et ces cas sont publiés à part.
+- **Dénominateur** : les domaines dont l'acteur est identifié, comme le prévoient les règles d'annotation (`docs/annotation-usurpations.md`).
+- **Partie comparée** : la partie du domaine propre à son titulaire (`banque-fictive` pour `banque-fictive.com`), normalisée comme un nom au niveau 1.
+- **Référence 1, liste noire seule** : elle cherche le domaine exact dans la liste de la veille. Elle ne peut réussir aucun cas par construction, puisque le domaine n'y est pas encore inscrit. Son résultat est publié avec cette explication ; la dépasser ne prouve rien.
+- **Référence 2, liste noire et REGAFI** : en plus, la partie comparée est égale à un nom d'une personne morale de REGAFI (dénomination, nom commercial ou sigle).
+- **Référence 3, correspondance approximative** : la partie comparée est égale à un nom de REGAFI, à un nom des listes de l'AMF ou à la partie propre d'un domaine officiel connu de l'outil, ou n'en diffère que de quelques caractères changés, ajoutés ou retirés. L'écart n'est accepté que pour un nom d'au moins 6 caractères.
+- **Domaines officiels** : un domaine officiel connu de l'outil n'est signalé ni par l'outil, ni par les références.
+- **Choix de l'écart de la référence 3** : 1, 2 et 3 caractères sont essayés sur la mise au point, une fois ses 50 domaines identifiés. Est retenu l'écart qui a le meilleur rappel parmi ceux qui donnent au plus 1 fausse alerte sur les 50 acteurs autorisés de mise au point qui ont un domaine officiel ; à égalité, le plus petit. Si aucun ne remplit cette condition, l'écart de 1 est gardé. L'écart est figé avec l'outil. La référence est ainsi réglée au mieux, pour que la comparaison ne se fasse pas avec une référence affaiblie.
+- **Fausse alerte pour ce choix** : chaque acteur est retiré des données de comparaison, puis son domaine officiel est donné à la méthode ; c'est une fausse alerte si elle y voit le nom d'un autre acteur. Sans ce retrait, un domaine officiel ne serait jamais signalé et la condition serait toujours remplie. Le même compte est publié pour l'outil, sans seuil ; il ne remplace pas la ligne « Fausses alertes du niveau 2 » du tableau.
+- **Meilleure référence** : celle des trois qui a le meilleur rappel sur le même jeu. Le seuil est celui du tableau : la borne basse de l'outil doit dépasser ce rappel et valoir au moins 50 %. Sont aussi publiés le nombre de domaines où l'outil réussit et la meilleure référence échoue, et le nombre où c'est l'inverse.
+
+Limites, écrites avant la mesure :
+
+- La référence 3 fait une partie du travail de l'outil, qui accepte déjà 2 caractères d'écart avec un domaine officiel. Ce que l'outil ajoute est surtout la recherche de la marque à l'intérieur du domaine. Dans l'autre sens, la référence connaît tous les noms de REGAFI et peut reconnaître des acteurs absents du référentiel de l'outil.
+- Avec 50 domaines, l'intervalle est large : pour un rappel observé de 70 %, la borne basse est d'environ 56 %. Seul un écart net avec la meilleure référence permet de conclure.
+- La liste noire est remise à la veille de l'inscription, mais pas les registres d'acteurs autorisés ni le référentiel des domaines officiels, qui sont ceux du jour de leur relevé. Un acteur agréé entre-temps est donc connu un peu trop tôt, par l'outil comme par les références 2 et 3.
+- Une inscription retirée de la liste avant le relevé utilisé n'apparaît pas dans la liste de la veille.
 
 ### Fausses alertes sur les acteurs autorisés
 
