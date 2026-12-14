@@ -323,6 +323,35 @@ def cle_cache(modele: str, document: str, version: str = VERSION_CONSIGNES) -> s
     return hashlib.sha256(matiere.encode("utf-8")).hexdigest()
 
 
+def appeler(
+    modele: ModeleLLM,
+    compteur: Compteur,
+    consignes: str,
+    contenu: str,
+    schema: dict[str, Any],
+    attendre: Callable[[float], None] = time.sleep,
+    horloge: Callable[[], float] = time.monotonic,
+    reessais: tuple[float, ...] = REESSAIS_S,
+) -> Sortie:
+    """Un appel, puis un nouvel essai après chaque attente de `reessais` tant que le service
+    est indisponible. Chaque essai, réussi ou non, compte dans le plafond du jour ; un refus
+    de quota n'est jamais réessayé."""
+    for essai in range(len(reessais) + 1):
+        attendre(compteur.autoriser())
+        debut = horloge()
+        try:
+            sortie = modele.generer(consignes, contenu, schema)
+        except ModeleIndisponibleError:
+            compteur.enregistrer()
+            if essai == len(reessais):
+                raise
+            attendre(reessais[essai])
+            continue
+        compteur.enregistrer()
+        return replace(sortie, duree_s=round(horloge() - debut, 3))
+    raise AssertionError("inatteignable")  # pragma: no cover
+
+
 class Extracteur:
     """Extraction avec cache : une réponse déjà obtenue n'est jamais redemandée au modèle."""
 
@@ -368,25 +397,16 @@ class Extracteur:
         return valider(sortie.texte, document), appel
 
     def _appeler(self, document: str, compteur: Compteur) -> Sortie:
-        """Un appel, puis un nouvel essai après chaque attente de `reessais` tant que le service
-        est indisponible. Chaque essai, réussi ou non, compte dans le plafond du jour ; un refus
-        de quota n'est jamais réessayé."""
-        for essai in range(len(self.reessais) + 1):
-            self.attendre(compteur.autoriser())
-            debut = self.horloge()
-            try:
-                sortie = self.modele.generer(
-                    VERSIONS_CONSIGNES[self.version], preparer(document, self.version), SCHEMA
-                )
-            except ModeleIndisponibleError:
-                compteur.enregistrer()
-                if essai == len(self.reessais):
-                    raise
-                self.attendre(self.reessais[essai])
-                continue
-            compteur.enregistrer()
-            return replace(sortie, duree_s=round(self.horloge() - debut, 3))
-        raise AssertionError("inatteignable")  # pragma: no cover
+        return appeler(
+            self.modele,
+            compteur,
+            VERSIONS_CONSIGNES[self.version],
+            preparer(document, self.version),
+            SCHEMA,
+            self.attendre,
+            self.horloge,
+            self.reessais,
+        )
 
 
 class ModeleHorsLigne:
