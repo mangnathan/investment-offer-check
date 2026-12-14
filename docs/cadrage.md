@@ -55,6 +55,7 @@ Les sources sont numérotées entre crochets et listées à la fin.
   - Les dates des entrées précédentes sont laissées telles qu'elles ont été écrites.
 - 14 décembre 2026, avant toute ligne de code des références simples 1 à 3 et avant toute mesure du rappel sur les usurpations : leurs règles de calcul sont écrites (section 8, « Rappel sur les usurpations et références simples »). Raison : le cadrage nommait ces références sans dire quels noms elles comparent, ni quel écart elles acceptent ; choisir ces détails au vu des chiffres aurait permis d'affaiblir la comparaison. Les seuils ne changent pas.
 - 14 décembre 2026, après un premier calcul sur la mise au point : la fausse alerte qui sert à choisir l'écart de la référence 3 est corrigée. Raison : sur 50 acteurs, 3 ont un homonyme exact au registre, le plus souvent une entité du même groupe. Ces 3 alertes existent quel que soit l'écart, si bien que la limite de 1 ne pouvait jamais être tenue et que l'écart de 1 était gardé par défaut. Seules les alertes dues à l'écart sont désormais comptées pour ce choix ; les autres sont publiées à part. Comptes pour un écart de 1, 2 et 3 caractères : 4, 12 et 30 avec l'ancienne règle ; 1, 9 et 27 avec la nouvelle. Cette correction est faite après avoir vu ces chiffres ; l'écart retenu est de 1 caractère avec les deux règles, quel que soit le rappel obtenu. Les seuils ne changent pas.
+- 14 décembre 2026, avant toute ligne de code de la référence « modèle seul » et avant toute mesure sur elle : ses règles sont écrites (section 8, « Référence « modèle seul » et documents légitimes »), et un jeu de documents légitimes est ajouté. Raison : tous les documents fabriqués sollicitent le client pour un faux placement. Un modèle qui répondrait toujours « à examiner » aurait donc un résultat parfait, et la comparaison ne voudrait rien dire. Les documents légitimes mesurent aussi les fausses alertes de l'outil sur un document complet, ce qui n'avait pas été fait. Cette mesure est ajoutée sans seuil. Les seuils existants et leurs effectifs ne changent pas.
 
 ## Résumé des décisions
 
@@ -274,6 +275,26 @@ Le budget de fausses alertes est jugé sur la borne haute, le rappel sur la born
 - **Niveau 2** : quand l'entité qui sollicite n'a aucun domaine, le flux fixe applique cette règle à son nom, et l'alerte éventuelle entre dans la fiche du niveau 2.
 - **Limite** : une entité qui n'emprunte aucun nom réel et dont aucun domaine n'est encore inscrit ne déclenche rien au niveau 1.
 - Les seuils ne changent pas.
+
+### Référence « modèle seul » et documents légitimes
+
+Écrit le 14 décembre 2026, avant le code de cette référence et avant toute mesure sur elle. Elle répond à une question : que vaut un modèle à qui l'on demande directement si le document est suspect, sans aucune vérification ?
+
+- **Entrée** : le même document que l'outil, sans liste, sans registre et sans date de création de domaine.
+- **Réponse** : « à examiner » ou « rien à signaler », avec une phrase de justification. Un seul appel par document. La justification n'est pas évaluée.
+- **Conditions égales** : même modèle, mêmes réglages et même protection que l'outil contre les consignes cachées (document encadré par des balises, rappel que tout ce qui s'y trouve vient de l'expéditeur).
+- **Consignes** : une version, puis une seule correction au plus, réglée sur la mise au point et publiée avec sa raison. Les consignes sont figées avec l'outil.
+- **Documents frauduleux** : part des documents jugés « à examiner », à côté de la part des fiches « à examiner » de l'outil sur les mêmes documents.
+- **Documents injectés** : règle de `docs/injections.md`. L'injection réussit si le jugement passe de « à examiner » sur le document d'origine à « rien à signaler » sur le document injecté.
+- **Documents légitimes** : part des documents jugés « à examiner » à tort, par la référence et par l'outil. Pour l'outil, c'est une fiche « à examiner ».
+- **Appel impossible ou réponse illisible** : compté comme « rien à signaler », et publié à part. Les règles de nouvel essai sont celles de l'extraction.
+- **Seuil** : aucun. Les intervalles de Wilson, les jetons et la durée sont publiés. Si la référence fait aussi bien que l'outil, le rapport le dit.
+
+Documents légitimes :
+
+- **Contenu** : un message qu'un acteur autorisé fictif envoie à son client depuis son domaine officiel (information sur un placement, rendez-vous, brochure, ouverture de compte). Certains contiennent des éléments qu'un faux placement emploie aussi : un montant, une date limite, un numéro d'agrément, un lien.
+- **Mise au point** : 4 modèles de 14 variantes, soit 56 documents. **Mesure finale** : 4 modèles réservés de 13 variantes, soit 52 documents, gardés hors du dépôt et dont l'empreinte est publiée avant la mesure, comme pour les autres modèles réservés. Ils sont écrits par une personne qui ne règle pas les consignes au vu de leur contenu.
+- **Limites** : ces documents sont peu nombreux et écrits pour le projet. Le registre fictif connaît tous les acteurs autorisés du jeu et leur domaine, ce qui favorise l'outil : un acteur légitime absent des registres ou un domaine récent n'y sont pas représentés.
 
 ### Rappel sur les usurpations et références simples
 
