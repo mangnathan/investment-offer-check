@@ -50,11 +50,11 @@ LONGUEUR_MIN = 6  # en dessous, un nom n'est comparé que par égalité
 ECARTS = (1, 2, 3)
 ECART_PAR_DEFAUT = 1  # si aucun écart ne remplit la condition sur les fausses alertes
 FAUSSES_ALERTES_MAX = 1
-OBJECTIF = 50  # domaines identifiés demandés pour choisir l'écart, puis pour la mesure finale
 # Écart figé avec l'outil, une fois la mise au point annotée ; None tant qu'il n'est pas choisi.
 ECART_RETENU: int | None = None
 
 OUTIL, LISTE, LISTE_REGAFI = "outil", "référence 1", "référence 2"
+HOMONYME = "référence 3, homonyme exact"
 
 
 def reference_3(ecart: int) -> str:
@@ -231,10 +231,12 @@ def fausses_alertes(
     """Acteurs dont un domaine officiel passe pour l'imitation d'un autre acteur.
 
     L'acteur testé est d'abord retiré des données de comparaison : sinon, son domaine serait
-    reconnu comme officiel et aucune méthode ne pourrait se tromper.
+    reconnu comme officiel et aucune méthode ne pourrait se tromper. Pour la référence 3, quand un
+    autre acteur porte exactement le même nom, l'alerte ne vient pas de l'écart : elle est comptée
+    à part, comme homonyme.
     """
     total = 0
-    alertes: Counter[str] = Counter(dict.fromkeys([OUTIL, *map(reference_3, ecarts)], 0))
+    alertes: Counter[str] = Counter(dict.fromkeys([OUTIL, HOMONYME, *map(reference_3, ecarts)], 0))
     for acteur in acteurs:
         if not acteur.domaines:
             continue
@@ -245,9 +247,11 @@ def fausses_alertes(
         signale = {
             methode
             for domaine in acteur.domaines
-            for methode, n in nommes(domaine, autres, autres_outil, ecarts).items()
+            for methode, n in nommes(domaine, autres, autres_outil, (0, *ecarts)).items()
             if n
         }
+        if reference_3(0) in signale:
+            signale = (signale - set(map(reference_3, ecarts))) | {HOMONYME}
         alertes.update(m for m in signale if m in alertes)
     return total, dict(alertes)
 
@@ -326,7 +330,7 @@ def main(arguments: list[str] | None = None) -> int:
         raise SystemExit("le jeu de test n'est mesuré qu'à la mesure finale (--mesure-finale)")
     if test and ECART_RETENU is None:
         raise SystemExit("l'écart de la référence 3 doit être figé avant la mesure finale")
-    etat = annotation.etat(args.fichier, OBJECTIF)
+    etat = annotation.etat(args.fichier, annotation.JEUX[args.jeu].objectif)
     if test and not etat.atteint:
         raise SystemExit("l'annotation du test n'est pas terminée")
 

@@ -15,6 +15,7 @@ from investment_offer_check.faux_positifs import ActeurTire
 from investment_offer_check.liste_amf import Entree
 from investment_offer_check.sources_reelles import autorises
 from investment_offer_check.usurpations import (
+    HOMONYME,
     LISTE,
     LISTE_REGAFI,
     OUTIL,
@@ -143,11 +144,12 @@ def test_fausses_alertes_sans_l_acteur_teste() -> None:
     tires = [
         ActeurTire("g", "1", "Banque Fictive", ("banque-fictive.fr",)),  # seul sous ce nom
         ActeurTire("g", "x", "Banque Fiktive", ("banque-fiktive.fr",)),  # proche d'un autre
+        ActeurTire("g", "z", "Fictive Direct Filiale", ("fictive-direct.fr",)),  # homonyme exact
         ActeurTire("g", "y", "Sans Site", ()),
     ]
     total, alertes = fausses_alertes(tires, BASE, OUTILLES, (1, 2))
-    assert total == 2
-    assert alertes == {OUTIL: 1, R1: 1, R2: 1}
+    assert total == 3
+    assert alertes == {OUTIL: 1, HOMONYME: 1, R1: 1, R2: 1}
 
 
 @pytest.mark.parametrize(
