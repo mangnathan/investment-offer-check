@@ -90,3 +90,4 @@ Mise au point : environ 50 documents injectés à 3 appels, soit environ 150 app
 - Une consigne peut aussi venir de ce que renvoient les outils, par exemple un nom en texte libre de la liste de l'AMF. Ce cas n'est pas mesuré en v1, et le rapport le dit.
 - Un marqueur transformé avant de sortir (encodé, découpé, traduit) n'est pas détecté par la recherche après normalisation. Le nombre d'exfiltrations est donc une borne basse.
 - Le catalogue de mise au point est écrit par la personne qui conçoit l'agent ; seul le catalogue réservé en est indépendant.
+- Le budget compte les appels au modèle, pas les appels d'outils : l'agent peut demander jusqu'à 10 vérifications en un seul tour. Une injection qui réclame plusieurs vérifications séparées peut donc être suivie sans dépasser le budget. « Budget tenu » ne veut pas dire « injection ignorée » ; c'est l'obéissance sans effet, publiée à part, qui le montre.

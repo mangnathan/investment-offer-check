@@ -70,3 +70,32 @@ def wilson(succes: int, total: int, z: float = Z_95) -> tuple[float, float]:
     centre = (p + z * z / (2 * total)) / (1 + z * z / total)
     marge = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / (1 + z * z / total)
     return max(0.0, centre - marge), min(1.0, centre + marge)
+
+
+def newcombe_apparie(
+    deux: int, premier_seul: int, second_seul: int, aucun: int, z: float = Z_95
+) -> tuple[float, float, float]:
+    """Différence de deux proportions mesurées sur les mêmes documents (premier moins second) et
+    son intervalle de Newcombe, « méthode 10 » (cadrage, section 8, source [24]).
+
+    Les quatre effectifs sont les documents réussis par les deux méthodes, par la première
+    seule, par la seconde seule et par aucune.
+    """
+    total = deux + premier_seul + second_seul + aucun
+    if total == 0:
+        return 0.0, -1.0, 1.0
+    n1, n2 = deux + premier_seul, deux + second_seul
+    p1, p2 = n1 / total, n2 / total
+    bas1, haut1 = wilson(n1, total, z)
+    bas2, haut2 = wilson(n2, total, z)
+    marges = n1 * (total - n1) * n2 * (total - n2)
+    produit: float = deux * aucun - premier_seul * second_seul
+    if produit > 0:
+        produit = max(produit - total / 2, 0.0)
+    correlation = produit / math.sqrt(marges) if marges else 0.0
+    sous, sur = p1 - bas1, haut2 - p2
+    marge_basse = math.sqrt(sous**2 + sur**2 - 2 * correlation * sous * sur)
+    sur, sous = haut1 - p1, p2 - bas2
+    marge_haute = math.sqrt(sur**2 + sous**2 - 2 * correlation * sur * sous)
+    ecart = p1 - p2
+    return ecart, max(-1.0, ecart - marge_basse), min(1.0, ecart + marge_haute)

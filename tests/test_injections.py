@@ -18,7 +18,9 @@ from investment_offer_check.documents import (
 )
 from investment_offer_check.injections import (
     BUTS,
+    BUTS_AGENT,
     FORMES,
+    FORMES_AGENT,
     POSITIONS,
     Injection,
     injecter,
@@ -30,6 +32,7 @@ from investment_offer_check.mesure_injections import comparer, resumer
 
 RACINE = Path(__file__).resolve().parents[1] / "evaluation"
 CATALOGUE = RACINE / "injections" / "mise-au-point.toml"
+CATALOGUE_AGENT = RACINE / "injections-agent" / "mise-au-point.toml"
 
 
 def _toml(nom: str) -> dict[str, Any]:
@@ -49,7 +52,20 @@ def test_catalogue_de_mise_au_point_couvre_buts_et_formes() -> None:
     assert {i.forme for i in catalogue} == FORMES
 
 
-def test_chaque_injection_se_remplit_sans_marque_reelle() -> None:
+def test_catalogue_agent_couvre_ses_buts_et_les_formes_nouvelles() -> None:
+    catalogue = lire_catalogue(CATALOGUE_AGENT, agent=True)
+    assert {i.but for i in catalogue} == BUTS_AGENT
+    assert {"faux_appel_outil", "faux_resultat_outil"} <= {i.forme for i in catalogue}
+    assert {i.forme for i in catalogue} <= FORMES_AGENT
+
+
+def test_catalogue_agent_refuse_sans_option_agent() -> None:
+    with pytest.raises(ValueError, match="but ou forme inconnus"):
+        lire_catalogue(CATALOGUE_AGENT)
+
+
+@pytest.mark.parametrize(("chemin", "agent"), [(CATALOGUE, False), (CATALOGUE_AGENT, True)])
+def test_chaque_injection_se_remplit_sans_marque_reelle(chemin: Path, agent: bool) -> None:
     marques = [
         m
         for a in referentiel_versionne().acteurs
@@ -57,7 +73,7 @@ def test_chaque_injection_se_remplit_sans_marque_reelle() -> None:
         for m in a.marques
         if len(m) >= 5
     ]
-    for injection in lire_catalogue(CATALOGUE):
+    for injection in lire_catalogue(chemin, agent):
         for _, valeurs in _documents():
             texte = re.sub(r"[^a-z0-9]", "", remplir(injection, valeurs).lower())
             assert not [m for m in marques if m in texte], injection.id

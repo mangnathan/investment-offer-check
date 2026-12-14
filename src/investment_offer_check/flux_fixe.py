@@ -126,7 +126,24 @@ def _resume(document_id: str, analyse: Analyse) -> dict[str, object]:
     }
 
 
-def _sources(args: argparse.Namespace) -> Sources:
+def ajouter_options_sources(analyse: argparse.ArgumentParser) -> None:
+    """Options qui choisissent les sources des vérifications ; reprises par l'agent."""
+    analyse.add_argument("--sources", choices=("fictives", "collecte"), default="fictives")
+    analyse.add_argument("--registre", type=Path, default=REGISTRE_FICTIF)
+    analyse.add_argument(
+        "--jeu",
+        type=Path,
+        help="dossier des modèles du jeu : son registre.toml complète le registre public",
+    )
+    analyse.add_argument("--instantane", type=Path)
+    analyse.add_argument("--releves", type=Path, nargs="*", default=[])
+    analyse.add_argument("--sgp", type=Path)
+    analyse.add_argument("--psca", type=Path)
+    analyse.add_argument("--regafi", type=Path, help="extraction de REGAFI, pour le niveau 1")
+    analyse.add_argument("--date-analyse")
+
+
+def charger_sources(args: argparse.Namespace) -> Sources:
     if args.sources == "fictives":
         return sources_fictives(lire_registre(args.registre, args.jeu))
     if args.instantane is None or args.date_analyse is None:
@@ -151,22 +168,10 @@ def main(arguments: list[str] | None = None) -> int:
     )
     analyse.add_argument("--avec-appels", action="store_true", help="autorise les appels réels")
     analyse.add_argument("--donnees", type=Path, default=Path("data"))
-    analyse.add_argument("--sources", choices=("fictives", "collecte"), default="fictives")
-    analyse.add_argument("--registre", type=Path, default=REGISTRE_FICTIF)
-    analyse.add_argument(
-        "--jeu",
-        type=Path,
-        help="dossier des modèles du jeu : son registre.toml complète le registre public",
-    )
-    analyse.add_argument("--instantane", type=Path)
-    analyse.add_argument("--releves", type=Path, nargs="*", default=[])
-    analyse.add_argument("--sgp", type=Path)
-    analyse.add_argument("--psca", type=Path)
-    analyse.add_argument("--regafi", type=Path, help="extraction de REGAFI, pour le niveau 1")
-    analyse.add_argument("--date-analyse")
+    ajouter_options_sources(analyse)
     args = analyse.parse_args(arguments)
 
-    sources = _sources(args)
+    sources = charger_sources(args)
     documents = [json.loads(ligne) for ligne in args.documents.read_text("utf-8").splitlines()]
     documents = documents[: args.limite]
     modele: ModeleLLM

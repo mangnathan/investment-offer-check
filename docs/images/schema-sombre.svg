@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="404" viewBox="0 0 980 404" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="Niveau 2 : le document reçu par le client est lu par un modèle de langage, qui extrait qui sollicite le client ; le code vérifie chaque entité citée dans les listes et les registres et établit une fiche de constats datés et sourcés ; l'analyste fraude décide. En variante, un agent consulte les vérifications avant de rendre son extraction. Niveau 1 : le nom du bénéficiaire saisi pour le virement est cherché par le code dans les mêmes listes.">
+<defs><marker id="pointe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker></defs>
+<text x="12" y="26" font-size="14.5" font-weight="600" fill="#e6edf3">Niveau 2 : le document reçu par le client</text>
+<text x="12" y="302" font-size="14.5" font-weight="600" fill="#e6edf3">Niveau 1 : au moment du virement</text>
+<rect x="576" y="14" width="22" height="14" rx="3" fill="#3d2410" stroke="#f0883e"/><text x="605" y="26" font-size="12.5" fill="#9198a1">modèle de langage</text><rect x="788" y="14" width="22" height="14" rx="3" fill="#0c2d4d" stroke="#4493f8"/><text x="817" y="26" font-size="12.5" fill="#9198a1">code, sans modèle</text>
+<path d="M178,122.0 H208" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#pointe)"/>
+<path d="M376,122.0 H406" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#pointe)"/>
+<path d="M574,122.0 H604" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#pointe)"/>
+<path d="M772,122.0 H802" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#pointe)"/>
+<path d="M292.0,90 V72 H490.0 V90" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#pointe)" stroke-dasharray="5 4" marker-start="url(#pointe)"/>
+<text x="391.0" y="64" font-size="12.5" text-anchor="middle" fill="#9198a1">variante « agent » : consulte avant de répondre</text>
+<path d="M490.0,202 V154" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#pointe)"/>
+<path d="M490.0,266 V314" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#pointe)"/>
+<path d="M178,346.0 H406" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#pointe)"/>
+<path d="M574,346.0 H688.0 V154" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#pointe)"/>
+<rect x="12" y="92" width="164" height="60" rx="8" fill="#161b22" stroke="#3d444d"/><text x="94.0" y="118" font-size="14.5" font-weight="600" text-anchor="middle" fill="#e6edf3">Document reçu</text><text x="94.0" y="137" font-size="12.5" text-anchor="middle" fill="#9198a1">courriel, conversation</text>
+<rect x="210" y="92" width="164" height="60" rx="8" fill="#3d2410" stroke="#f0883e"/><text x="292.0" y="118" font-size="14.5" font-weight="600" text-anchor="middle" fill="#e6edf3">Extraction</text><text x="292.0" y="137" font-size="12.5" text-anchor="middle" fill="#9198a1">qui sollicite le client ?</text>
+<rect x="408" y="92" width="164" height="60" rx="8" fill="#0c2d4d" stroke="#4493f8"/><text x="490.0" y="118" font-size="14.5" font-weight="600" text-anchor="middle" fill="#e6edf3">Vérifications</text><text x="490.0" y="137" font-size="12.5" text-anchor="middle" fill="#9198a1">de chaque entité citée</text>
+<rect x="606" y="92" width="164" height="60" rx="8" fill="#0c2d4d" stroke="#4493f8"/><text x="688.0" y="118" font-size="14.5" font-weight="600" text-anchor="middle" fill="#e6edf3">Fiche de constats</text><text x="688.0" y="137" font-size="12.5" text-anchor="middle" fill="#9198a1">datés et sourcés</text>
+<rect x="804" y="92" width="164" height="60" rx="8" fill="#161b22" stroke="#3d444d"/><text x="886.0" y="118" font-size="14.5" font-weight="600" text-anchor="middle" fill="#e6edf3">Analyste fraude</text><text x="886.0" y="137" font-size="12.5" text-anchor="middle" fill="#9198a1">décide</text>
+<rect x="408" y="204" width="164" height="60" rx="8" fill="#161b22" stroke="#3d444d"/><text x="490.0" y="230" font-size="14.5" font-weight="600" text-anchor="middle" fill="#e6edf3">Listes et registres</text><text x="490.0" y="249" font-size="12.5" text-anchor="middle" fill="#9198a1">AMF, REGAFI, domaines</text>
+<rect x="12" y="316" width="164" height="60" rx="8" fill="#161b22" stroke="#3d444d"/><text x="94.0" y="342" font-size="14.5" font-weight="600" text-anchor="middle" fill="#e6edf3">Nom du bénéficiaire</text><text x="94.0" y="361" font-size="12.5" text-anchor="middle" fill="#9198a1">saisi pour le virement</text>
+<rect x="408" y="316" width="164" height="60" rx="8" fill="#0c2d4d" stroke="#4493f8"/><text x="490.0" y="342" font-size="14.5" font-weight="600" text-anchor="middle" fill="#e6edf3">Recherche du nom</text><text x="490.0" y="361" font-size="12.5" text-anchor="middle" fill="#9198a1">sans modèle de langage</text>
+</svg>
