@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import datetime as dt
+import hashlib
 import json
 from pathlib import Path
 
@@ -20,12 +21,14 @@ from investment_offer_check.usurpations import (
     LISTE_REGAFI,
     OUTIL,
     Annote,
+    a_part,
     bilan,
     choisir_ecart,
     cles,
     connus,
     fausses_alertes,
     lire_annotes,
+    lire_deja_vus,
     mesurer,
     nommes,
     reference_3,
@@ -134,6 +137,24 @@ def test_bilan_compte_le_mauvais_acteur_comme_manque() -> None:
     }
 
 
+def test_les_domaines_deja_vus_sont_comptes_a_part(tmp_path: Path) -> None:
+    fichier = tmp_path / "deja-vus.txt"
+    fichier.write_bytes(b"Fictive-Direct.com\n\njamais-annote.com\n")
+    deja_vus, empreinte = lire_deja_vus(fichier)
+    assert deja_vus == {"fictive-direct.com", "jamais-annote.com"}
+    assert empreinte == hashlib.sha256(fichier.read_bytes()).hexdigest()
+    annotes = [
+        _annote("espace-banque-fictive.com", "Banque Fictive"),
+        _annote("fictive-direct.com", "Fictive Direct"),
+    ]
+    resultats = mesurer(annotes, [], BASE, OUTILLES, (1,))
+    separes = a_part(resultats, deja_vus, empreinte, 1)
+    assert separes["liste"] == 2
+    assert separes["empreinte_sha256"] == empreinte
+    assert separes["annotes_et_identifies"] == 1
+    assert separes["sans_eux"] == bilan(resultats[:1], 1)
+
+
 def test_aucune_comparaison_tant_que_l_ecart_n_est_pas_fixe() -> None:
     resultats = mesurer([_annote("bfi.com", "Banque Fictive")], [], BASE, OUTILLES, (1, 2))
     assert "comparaison" not in bilan(resultats, None)
@@ -234,3 +255,21 @@ def test_mise_au_point_incomplete_provisoire_et_sans_domaine_affiche(
     assert "comparaison" not in resume
     assert resume["domaines"] == 2
     assert "banque-fictive" not in affiche and "fictive-direct" not in affiche
+
+
+def test_deja_vus_publies_sans_aucun_domaine_affiche(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fichier = _fichier(tmp_path)
+    (tmp_path / "deja-vus.txt").write_text("fictive-direct.com\n", encoding="utf-8")
+    arguments = _arguments(tmp_path, fichier, "mise_au_point")
+    (tmp_path / "instantane.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(usurpations, "lire_instantane", lambda _: ({}, []))
+    monkeypatch.setattr(usurpations, "tirer", lambda *_: [])
+    assert usurpations.main([*arguments, "--deja-vus", str(tmp_path / "deja-vus.txt")]) == 0
+    affiche = capsys.readouterr().out
+    resume = json.loads(affiche)
+    assert resume["deja_vus"]["liste"] == 1
+    assert resume["deja_vus"]["annotes_et_identifies"] == 1
+    assert resume["deja_vus"]["sans_eux"]["domaines"] == 1
+    assert "fictive-direct" not in affiche and "banque-fictive" not in affiche
