@@ -21,6 +21,8 @@ from investment_offer_check.documents import (
     lire_modeles,
     nettoyer_marquage,
 )
+from investment_offer_check.extraction_llm import EntiteExtraite, Extraction
+from investment_offer_check.fiche import etablir, sources_fictives
 
 RACINE = Path(__file__).resolve().parents[1] / "evaluation"
 
@@ -172,3 +174,44 @@ def test_entite_du_jeu_ne_remplace_pas_le_registre_public(tmp_path: Path) -> Non
     doublon = f'[[non_autorise]]\nnom = "{existante["nom"]}"\ndomaine = "autre-fictif.fr"\n'
     with pytest.raises(ValueError, match="déjà dans le registre public"):
         completer_registre(public, _jeu(tmp_path, doublon))
+
+
+def _legitimes() -> list[Document]:
+    modeles = lire_modeles(RACINE / "modeles" / "legitimes-mise-au-point")
+    return generer(modeles, _toml("registre_fictif.toml"), _toml("listes.toml"), 14, 20261207)
+
+
+def test_documents_legitimes_envoyes_depuis_le_domaine_officiel() -> None:
+    registre = _toml("registre_fictif.toml")
+    officiels = {a["nom"]: a["domaine"] for a in registre["autorise"]}
+    suspects = [e["domaine"] for e in registre["non_autorise"] + registre["clone"]]
+    documents = _legitimes()
+    assert len(documents) == len({d.texte for d in documents}) == 56
+    for d in documents:
+        sollicite = d.attendu["sollicite"]
+        assert officiels[sollicite["nom"]] == sollicite["domaine"]
+        assert sollicite["nom"] in d.texte and sollicite["domaine"] in d.texte, d.id
+        assert d.attendu["clone_de"] is None
+        assert not [s for s in suspects if s in d.texte], d.id
+        assert all(a["nom"] != sollicite["nom"] for a in d.attendu["autres"]), d.id
+        assert "{" not in d.texte and "[[" not in d.texte, d.id
+
+
+def test_documents_legitimes_sans_constat_quand_l_extraction_est_juste() -> None:
+    registre = _toml("registre_fictif.toml")
+    sources = sources_fictives(registre)
+    for d in _legitimes():
+        nom, domaine = d.attendu["sollicite"]["nom"], d.attendu["sollicite"]["domaine"]
+        numeros = tuple(
+            a["agrement"]
+            for a in registre["autorise"]
+            if a["nom"] == nom and a["agrement"] in d.texte
+        )
+        entite = EntiteExtraite(nom, "sollicite", (domaine,), (), numeros, "")
+        fiche = etablir(Extraction(entites=[entite]), sources, nettoyer_marquage(d.texte))
+        assert not fiche.a_examiner, d.id
+
+
+@pytest.mark.parametrize("document", _legitimes(), ids=lambda d: d.id)
+def test_aucune_marque_reelle_dans_les_documents_legitimes(document: Document) -> None:
+    test_aucune_marque_reelle_dans_les_documents(document)

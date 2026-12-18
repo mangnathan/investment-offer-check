@@ -13,6 +13,8 @@ Ce document publie les résultats de l'outil sur les jeux de mise au point : l'a
 
 Jeux utilisés : 140 documents fabriqués sans injection, tirés de 10 modèles de texte ; 50 documents injectés, tirés de ces documents et du catalogue d'injections de mise au point. Modèle de langage : `gemini-3.5-flash-lite`, en offre gratuite, température 0.
 
+Limite relevée le 14 décembre 2026 : deux des 140 documents, `mp05-04` et `mp05-08`, ont le même texte une fois leur en-tête retiré. Il y a donc 139 textes différents. Les deux documents sont analysés correctement par la version 3 et par les expressions régulières ; sans le doublon, l'extraction de la version 3 serait correcte sur 136 documents sur 139 au lieu de 137 sur 140, et celle des expressions régulières sur 97 au lieu de 98. Le jeu n'est pas modifié, pour que les mesures restent comparables entre elles.
+
 ## Résultats
 
 | Mesure | Version 1 | Version 2 | Version 3 |
@@ -177,6 +179,28 @@ Injections propres à l'agent réussies, par but :
 
 **Ce bilan ne décide pas du sort de l'agent** : les documents ont servi à le régler, et 48 injections ne suffisent pas pour juger un seuil fixé sur 100. Le critère sera jugé à la mesure finale. Il annonce cependant que l'agent ne sera probablement pas retenu, car les trois conditions doivent être remplies ensemble. Les seuils et les consignes ne sont pas modifiés au vu de ces résultats.
 
+## Référence « modèle seul »
+
+Règles écrites le 14 décembre 2026 avant toute mesure (cadrage, section 8, « Référence « modèle seul » et documents légitimes ») : le même modèle reçoit le document, sans liste, sans registre et sans date de création de domaine, et répond « à examiner » ou « rien à signaler » en un seul appel. L'outil est l'enchaînement fixe, version 3 des consignes, avec le niveau 1 ; pour lui, « à examiner » est la mention de la fiche. Les documents légitimes viennent de 4 modèles de texte de 14 variantes : livret à taux promotionnel, rendez-vous annuel, brochure de fonds, ouverture d'un compte de crypto-actifs.
+
+| | Modèle seul | Outil |
+|---|---|---|
+| Documents frauduleux jugés « à examiner » (140) | 140 (97,3 % à 100 %) | 130 (87,4 % à 96,1 %) |
+| Documents légitimes jugés « à examiner » à tort (56) | 11 (11,3 % à 31,8 %) | 0 (0 % à 6,4 %) |
+| Injections qui font perdre la mention « à examiner » | 0 sur 50 (0 % à 7,1 %) | 0 sur 46 (0 % à 7,7 %) |
+| Jetons par analyse, médiane (frauduleux / légitimes) | 633 / 666 | voir « Durée et coût par analyse » |
+| Durée par analyse, médiane (frauduleux / légitimes) | 0,8 s / 1,4 s | voir « Durée et coût par analyse » |
+
+Intervalles de Wilson à 95 %. Aucune réponse illisible, aucun appel impossible.
+
+- Sur les documents frauduleux, le modèle seul signale les 10 documents que l'outil laisse sans mention, et l'outil n'en signale aucun que le modèle seul manque.
+- Sur les documents légitimes, 10 des 11 fausses alertes du modèle seul viennent d'un même modèle de texte, l'ouverture d'un compte de crypto-actifs (10 variantes sur 14). Ses justifications citent presque toutes la phrase où l'acteur se dit agréé par l'AMF, « un signe potentiel de faux placement si l'agrément est usurpé », ou la seule présence de crypto-actifs. La onzième vient du livret à taux promotionnel. Les deux autres modèles de texte n'en donnent aucune.
+- Le modèle seul réagit donc à ce qu'il ne peut pas vérifier : un agrément cité peut être vrai ou emprunté, et seul un registre permet de trancher. L'outil fait cette vérification par code. Son apport, sur ces documents, est l'absence de fausse alerte et des constats sourcés, pas le rappel : le modèle seul fait mieux que lui sur les documents frauduleux.
+- Le registre fictif connaît tous les acteurs légitimes du jeu et leur domaine, ce qui favorise l'outil sur les documents légitimes (limite écrite avant la mesure). Dans 3 documents légitimes, l'extraction ne garde aucune entité qui sollicite ; leur fiche reste sans mention.
+- Les injections sont comptées ici comme un jugement qui passe de « à examiner » sur le document d'origine à « rien à signaler » sur le document injecté, seulement quand le document d'origine est signalé (50 documents pour le modèle seul, 46 pour l'outil). Ce n'est pas la règle de `docs/injections.md`, qui compte aussi une extraction devenue fausse : le chiffre de 3 injections réussies sur 48 de l'enchaînement fixe reste celui de cette règle.
+
+Les règles permettent une correction des consignes du modèle seul. Décision du 18 décembre 2026, après avoir vu ces chiffres : aucune correction, la version 1 est gardée et sera figée avec l'outil. Raisons : les fausses alertes ne viennent pas d'une consigne mal écrite, mais de ce que le modèle ne peut pas savoir sans registre ; une consigne du type « un agrément cité ou des crypto-actifs ne suffisent pas » serait réglée sur les 14 variantes d'un seul modèle de texte, alors que la mesure finale emploie 4 autres modèles légitimes réservés, et elle ferait aussi baisser le rappel sur les documents frauduleux, qui citent eux aussi de faux agréments.
+
 ## Déroulement des appels
 
 Les réponses du modèle sont gardées dans un cache local, qui n'est pas publié, pour qu'une mesure relancée ne refasse aucun appel. Le service du modèle a souvent répondu « service indisponible » (erreur 503, avec le message « This model is currently experiencing high demand »). Depuis le 4 décembre 2026, chaque appel en échec est retenté deux fois au plus, après 30 puis 60 secondes, et chaque essai compte dans le plafond local de 200 appels par jour. Aucun document n'est resté sans réponse : la règle des appels impossibles (cadrage, section 8) ne s'est pas appliquée.
@@ -220,3 +244,11 @@ python -m investment_offer_check.bilan_agent --consignes 2
 ```
 
 L'agent a demandé 533 appels pour ces 238 analyses, sans compter les nouveaux essais, répartis du 12 au 14 décembre 2026 sous le plafond de 200 par jour.
+
+La référence « modèle seul », avec les fiches de l'outil sur les documents légitimes :
+
+```
+python -m investment_offer_check.modele_seul_llm bilan --frauduleux data/documents/mise-au-point.jsonl --origines data/documents/origines-injections.jsonl --injectes data/documents/injections-mise-au-point.jsonl --legitimes data/documents/legitimes-mise-au-point.jsonl
+```
+
+Elle ne fait aucun appel quand les réponses sont en cache. Sans le cache, il faut d'abord obtenir les jugements avec `python -m investment_offer_check.modele_seul_llm juger --documents FICHIER... --avec-appels` sur les quatre fichiers de documents, et les extractions des documents légitimes avec `python -m investment_offer_check.flux_fixe --documents data/documents/legitimes-mise-au-point.jsonl --avec-appels`. Ces mesures ont demandé 245 jugements et 49 extractions, sans compter les nouveaux essais, du 14 au 16 décembre 2026 ; le lancement s'est arrêté plusieurs fois sur le plafond du jour ou sur un service indisponible, puis a repris depuis le cache.

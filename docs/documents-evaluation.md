@@ -42,6 +42,10 @@ Entités fictives des modèles réservés (ajout du 9 décembre 2026, avant tout
 python -m investment_offer_check.documents --modeles evaluation/modeles/reserves --par-modele 13 --sortie data/documents/reserves.jsonl
 ```
 
+## Documents légitimes
+
+Ajout du 14 décembre 2026, avant leur première mesure. Tous les modèles ci-dessus décrivent un faux placement. Quatre modèles de messages légitimes s'y ajoutent dans un dossier à part (`evaluation/modeles/legitimes-mise-au-point/`), et quatre autres sont réservés à la mesure finale. Ils ne comptent ni dans les 140 documents de mise au point, ni dans les 100 documents des seuils. Leur rôle et leurs limites sont décrits dans le cadrage (section 8, « Référence « modèle seul » et documents légitimes »).
+
 ## Ce qui est annoté pour chaque document
 
 - **L'entité qui sollicite** : celle qui reçoit l'argent ou se présente comme le prestataire du placement, avec l'ensemble de ses domaines cités (vide si le document n'en cite aucun) et ses noms acceptés, le sien et ceux des entités de son groupe. Les règles de correction sont dans le cadrage (section 8, « Correction de l'extraction »).
