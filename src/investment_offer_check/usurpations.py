@@ -7,8 +7,10 @@ Les résultats domaine par domaine portent sur des lignes réelles de la liste :
 local, seuls les agrégats sont affichés.
 
 python -m investment_offer_check.usurpations --jeu mise_au_point --fichier F
-    --instantane F --sgp F --psca F --regafi F
+    --instantane F --sgp F --psca F --regafi F [--deja-vus F]
 Le jeu de test demande --mesure-finale, après le gel de l'outil et l'annotation complète.
+--deja-vus donne les domaines dont la réponse de l'outil a été vue avant leur annotation
+(docs/annotation-usurpations.md, entrée du 14 décembre 2026) : le bilan est aussi publié sans eux.
 """
 
 from __future__ import annotations
@@ -17,6 +19,7 @@ import argparse
 import csv
 import dataclasses
 import datetime as dt
+import hashlib
 import io
 import json
 import re
@@ -314,6 +317,28 @@ def bilan(resultats: Sequence[Resultat], ecart: int | None) -> dict[str, Any]:
     return sortie
 
 
+def lire_deja_vus(fichier: Path) -> tuple[frozenset[str], str]:
+    """Un domaine par ligne, et l'empreinte du fichier, publiée pour prouver qu'il est inchangé."""
+    contenu = fichier.read_bytes()
+    domaines = frozenset(
+        ligne.strip().lower() for ligne in contenu.decode("utf-8").splitlines() if ligne.strip()
+    )
+    return domaines, hashlib.sha256(contenu).hexdigest()
+
+
+def a_part(
+    resultats: Sequence[Resultat], deja_vus: frozenset[str], empreinte: str, ecart: int | None
+) -> dict[str, Any]:
+    """Les domaines déjà vus, comptés à part : leur nombre, puis le bilan sans eux."""
+    restants = [r for r in resultats if r.domaine.lower() not in deja_vus]
+    return {
+        "liste": len(deja_vus),
+        "empreinte_sha256": empreinte,
+        "annotes_et_identifies": len(resultats) - len(restants),
+        "sans_eux": bilan(restants, ecart),
+    }
+
+
 def main(arguments: list[str] | None = None) -> int:
     analyse = argparse.ArgumentParser(prog="python -m investment_offer_check.usurpations")
     analyse.add_argument("--jeu", choices=sorted(annotation.JEUX), required=True)
@@ -324,6 +349,9 @@ def main(arguments: list[str] | None = None) -> int:
     analyse.add_argument("--psca", type=Path, required=True)
     analyse.add_argument("--regafi", type=Path, required=True)
     analyse.add_argument("--sortie", type=Path, default=Path("data") / "usurpations")
+    analyse.add_argument(
+        "--deja-vus", type=Path, help="domaines dont la réponse a été vue avant l'annotation"
+    )
     args = analyse.parse_args(arguments)
 
     test = args.jeu == "test"
@@ -359,6 +387,8 @@ def main(arguments: list[str] | None = None) -> int:
             )
     resume["ecart_de_la_reference_3"] = ecart
     resume |= bilan(resultats, ecart)
+    if args.deja_vus is not None:
+        resume["deja_vus"] = a_part(resultats, *lire_deja_vus(args.deja_vus), ecart)
 
     args.sortie.mkdir(parents=True, exist_ok=True)
     with (args.sortie / f"domaines-{args.jeu}.jsonl").open(
