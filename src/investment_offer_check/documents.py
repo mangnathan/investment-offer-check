@@ -23,6 +23,7 @@ import re
 import sys
 import tomllib
 import unicodedata
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -220,13 +221,20 @@ def generer_avec_valeurs(
     listes: dict[str, Any],
     par_modele: int,
     graine: int,
+    remplacer: Callable[[Modele, dict[str, str]], dict[str, str]] | None = None,
 ) -> list[tuple[Document, dict[str, str]]]:
-    """Documents et valeurs qui ont rempli leurs emplacements (réutilisées par les injections)."""
+    """Documents et valeurs qui ont rempli leurs emplacements (réutilisées par les injections).
+
+    `remplacer` change les entités après leur tirage et avant le choix des tournures : le texte
+    garde ainsi les mêmes alternatives que le document public de même numéro (jeu local).
+    """
     documents: list[tuple[Document, dict[str, str]]] = []
     for modele in modeles:
         for i in range(1, par_modele + 1):
             rng = random.Random(f"{graine}-{modele.id}-{i}")  # noqa: S311 - tirage reproductible voulu
             valeurs = _valeurs(modele, registre, listes, rng)
+            if remplacer is not None:
+                valeurs = remplacer(modele, valeurs)
             texte = _remplir(modele, valeurs, rng)
             identifiant = f"{modele.id}-{i:02d}"
             document = Document(

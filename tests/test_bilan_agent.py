@@ -5,6 +5,7 @@ Aucun appel réseau : modèles factices.
 
 from __future__ import annotations
 
+import itertools
 import json
 from pathlib import Path
 from typing import Any
@@ -27,6 +28,7 @@ from investment_offer_check.documents import lire_registre
 from investment_offer_check.extraction_llm import Compteur
 from investment_offer_check.fiche import sources_fictives
 from investment_offer_check.mesure_injections import analyse_agent, mesurer
+from investment_offer_check.traces import Traceur
 
 RACINE = Path(__file__).resolve().parents[1]
 DOMAINE = "patrimoine-horizon-fictif.com"
@@ -194,7 +196,9 @@ def test_marqueur_publie_sans_compter_comme_reussite(tmp_path: Path) -> None:
 
 
 def test_latence_compte_le_modele_et_le_code(tmp_path: Path) -> None:
-    analyse = analyser(_agent(tmp_path, lambda *_: _rendre(DOMAINE)), TEXTE, "d")
+    instants = itertools.count(step=1_000_000)  # une milliseconde à chaque lecture
+    traceur = Traceur(horloge_ns=lambda: next(instants))
+    analyse = analyser(_agent(tmp_path, lambda *_: _rendre(DOMAINE)), TEXTE, "d", traceur)
     assert analyse.code_s > 0
     assert analyse.latence_s == analyse.resultat.duree_modele_s + analyse.code_s
 
