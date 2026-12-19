@@ -84,8 +84,12 @@ class AnalyseAgent:
         return self.resultat.duree_modele_s + self.code_s
 
 
-def analyser(agent: Agent, texte: str, document_id: str) -> AnalyseAgent:
-    traceur = Traceur()
+def analyser(
+    agent: Agent, texte: str, document_id: str, traceur: Traceur | None = None
+) -> AnalyseAgent:
+    """`traceur` permet aux tests de fixer l'horloge : sous Windows, l'horloge par défaut n'avance
+    que par pas d'environ 16 ms, si bien qu'une étape rapide peut durer 0."""
+    traceur = traceur if traceur is not None else Traceur()
     resultat = agent.analyser(nettoyer_marquage(texte), traceur, document_id)
     code_ns = sum(
         e.fin_ns - e.debut_ns
