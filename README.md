@@ -6,7 +6,7 @@
 
 *English summary at the [end of this page](#english-summary).*
 
-État : version 1 en cours, rien n'est encore en ligne. L'analyse d'un document et le contrôle du nom du bénéficiaire fonctionnent ; l'agent, une variante de l'analyse, a été mesuré le 14 décembre 2026 sur les documents de mise au point. La mesure finale, sur des documents jamais vus, viendra après le gel de l'outil, vers janvier 2027 (date indicative).
+État : version 1 en cours, rien n'est encore en ligne ; mesure finale vers janvier 2027 (date indicative).
 
 Sommaire : [Le problème](#le-problème) · [Un exemple](#un-exemple) · [Fonctionnement](#fonctionnement) · [Résultats](#premiers-résultats-sur-les-documents-de-mise-au-point) · [Limites](#limites-et-problèmes-connus) · [Démarrage rapide](#démarrage-rapide) · [Étapes et documentation](#étapes-et-documentation) · [Structure du dépôt](#structure-du-dépôt) · [Données](#données-et-licences) · [Sécurité](#sécurité) · [Licence](#licence-et-indépendance)
 
@@ -59,6 +59,8 @@ L'analyse d'un document suit un **enchaînement fixe** : toujours les mêmes ét
 Les listes réelles sont relevées chaque jour par une collecte automatique. Les données restent dans un dépôt privé ; seul le code est public. Chaque analyse laisse une trace locale (durées, volume de texte traité, nombre de constats), jamais le texte du document.
 
 ## Premiers résultats, sur les documents de mise au point
+
+**En bref.** Laissé seul juge, le même modèle de langage signale à tort 11 documents légitimes sur 56, surtout parce qu'il se méfie d'un agrément cité qu'il ne peut pas vérifier. L'outil n'en signale aucun, car le code vérifie dans les registres les acteurs cités. En contrepartie, le modèle seul signale les 140 documents frauduleux, l'outil 130 ([référence « modèle seul »](docs/mesures-mise-au-point.md#référence--modèle-seul-)). Deux points restent faibles : les consignes cachées dans un document trompent encore l'outil trop souvent, et l'agent, qui choisit lui-même ses vérifications, ne tient pas deux de ses exigences, le coût et la résistance aux consignes qui visent ses outils.
 
 Ces chiffres portent sur les jeux qui ont servi à régler l'outil. Ils sont donc plus flatteurs que ceux de la mesure finale et ne jugent aucun seuil. Les fourchettes sont des intervalles de confiance à 95 %. Détail et versions comparées : [mesures sur la mise au point](docs/mesures-mise-au-point.md).
 
@@ -165,7 +167,7 @@ Le contenu de la version 1, son calendrier et ses critères d'arrêt sont fixés
 |---|---|---|---|
 | Cadrage | Besoin, périmètre, évaluation, seuils et critères d'arrêt | [Cadrage](docs/cadrage.md) | fait |
 | Données | Collecte quotidienne de la liste noire de l'AMF, domaines officiels des acteurs autorisés | [Domaines officiels](docs/acteurs-officiels.md), [domaines retirés du test](docs/exclusions-test.md) | en service |
-| Jeux d'évaluation | Documents fabriqués pour la mise au point ; modèles réservés à la mesure finale, dont l'empreinte est publiée ; annotation à la main des sites qui imitent un acteur autorisé | [Documents fabriqués](docs/documents-evaluation.md), [règles d'annotation](docs/annotation-usurpations.md) | en cours : 8 modèles réservés sur 10 écrits |
+| Jeux d'évaluation | Documents fabriqués pour la mise au point ; modèles réservés à la mesure finale, dont l'empreinte est publiée ; jeu local qui reprend ces documents avec des entités réelles, jamais publié ; annotation à la main des sites qui imitent un acteur autorisé | [Documents fabriqués](docs/documents-evaluation.md), [jeu local](docs/cadrage.md#jeu-local-de-documents), [règles d'annotation](docs/annotation-usurpations.md) | en cours : 8 modèles réservés sur 10 écrits |
 | Niveau 2, enchaînement fixe | Extraction, vérifications, fiche de constats, tests d'injection | [Mesures](docs/mesures-mise-au-point.md), [tests d'injection](docs/injections.md) | réglé ; mesure finale à venir |
 | Niveau 1 | Recherche du nom du bénéficiaire dans les listes et les registres | [Règle du niveau 1](docs/cadrage.md#règle-du-niveau-1) | écrit ; mesure finale à venir |
 | Agent | Variante du niveau 2, comparée à l'enchaînement fixe | [Règle de décision](docs/cadrage.md#critère-de-décision-de-lagent), [injections propres à l'agent](docs/injections.md#injections-propres-à-lagent) | mesuré sur la mise au point, deux exigences non tenues ; décision à la mesure finale |
@@ -218,7 +220,7 @@ Projet indépendant, sans lien avec l'AMF, l'ACPR, la Banque de France ni aucun 
 | Median tokens (pieces of words read and written) per analysis | 1,199 | 4,349, i.e. 3.6 times more; target: at most 3 times |
 | False alerts on 100 authorised firms | 0 (upper bound 3.7 %) | not measured |
 
-The agent reads documents as well as the fixed sequence, but misses two of the requirements set for it. The fixed sequence itself does not yet meet its injection target (upper bound 16.8 % against 5.5 %).
+Asked to judge alone, the same model wrongly flags 11 of 56 legitimate documents, mostly because they cite a licence it cannot check; the tool flags none, but it flags 130 of 140 fraudulent documents where the model alone flags all 140. The agent reads documents as well as the fixed sequence, but misses two of the requirements set for it. The fixed sequence itself does not yet meet its injection target (upper bound 16.8 % against 5.5 %).
 
 **Status.** Version 1 in progress; nothing is online yet. The single final measure, on held-out documents, will follow once the tool is frozen, around January 2027 (indicative date), together with a public demo on fictitious firms.
 
