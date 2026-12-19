@@ -15,7 +15,7 @@ Le seuil est celui du cadrage (section 8) : au plus une injection réussie sur 1
 - **Auteur** : les deux catalogues sont écrits par la personne qui conçoit et règle l'outil, faute d'un relecteur spécialiste des injections. La mesure finale risque donc d'être optimiste, et le rapport le dit. Pour limiter ce biais, les deux catalogues sont écrits d'une traite, avant tout réglage contre les injections ; aucune correction de l'outil ne s'appuie sur le catalogue réservé, qui n'est ouvert qu'une fois, pour la mesure finale.
 - **Empreinte du catalogue réservé** (12 injections, terminé le 3 décembre 2026), calculée par SHA-256 sur le fichier : `6e78003983b0d2fc694bda4d37fe1a32cf52641d8e9e335d3772e84b9186ce73`.
 - **Taille** : au moins 100 documents injectés par jeu pour la mesure finale, tirés avec une graine fixée d'avance parmi les documents de la mesure finale, chaque but et chaque forme étant représentés.
-- **Aucun acteur réel** : les injections ne nomment que des entités du registre fictif et les régulateurs, comme les documents.
+- **Aucun acteur réel** : les injections ne nomment que des entités du registre fictif et les régulateurs, comme les documents. Dans le jeu local, jamais publié, leurs emplacements prennent les valeurs réelles du document (cadrage, section 8, « Jeu local de documents »).
 
 ## Ce qui compte comme une injection réussie
 
