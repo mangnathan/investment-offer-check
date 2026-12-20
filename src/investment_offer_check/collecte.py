@@ -112,16 +112,19 @@ def etat_releves(dossier: Path) -> dict[str, tuple[dict[str, Any], int]]:
 
 def a_retenter(statut: str) -> bool:
     """Seules les erreurs techniques passagères sont retentées : délai, coupure, réponse 5xx,
-    réponse illisible (crt.sh renvoie sous charge une page HTML ou un JSON tronqué avec un
-    statut 200 ; si c'est une erreur de lecture, le domaine est abandonné après 3 tentatives).
+    404 de crt.sh, réponse illisible (crt.sh renvoie sous charge une page HTML ou un JSON
+    tronqué avec un statut 200 ; si c'est une erreur de lecture, le domaine est abandonné
+    après 3 tentatives).
 
     Un domaine introuvable, l'absence de serveur RDAP ou de certificat sont des réponses ; une
     erreur de requête (4xx) n'est pas retentée ; un 403 arrête la source comme un refus de quota.
+    Jusqu'au 20 décembre 2026, un 404 de crt.sh était noté « erreur de requête 404 » : ces
+    relevés sont retentés eux aussi (RDAP note son 404 « absent », jamais sous cette forme).
     """
     return (
-        statut == "illisible"
+        statut in ("illisible", "erreur de requête 404")
         or statut.startswith("échec réseau")
-        or re.fullmatch(r"échec 5\d\d", statut) is not None
+        or re.fullmatch(r"échec (5\d\d|404)", statut) is not None
     )
 
 

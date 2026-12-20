@@ -260,6 +260,7 @@ def _relancer(tmp_path: Path, jour: str, reponses: dict[str, Reponse | Exception
         (RDAP_NOUVEAU, ReseauError("TimeoutError sur rdap.registre-fictif.test")),  # délai
         (CRT_NOUVEAU, ReseauError("ConnectionResetError sur crt.sh")),  # connexion coupée
         (CRT_NOUVEAU, Reponse(503, b"")),
+        (CRT_NOUVEAU, Reponse(404, b"")),  # crt.sh sous charge
         (CRT_NOUVEAU, Reponse(200, b"<html>trop de requetes</html>")),  # illisible sous charge
         (RDAP_NOUVEAU, Reponse(200, b'{"events": [')),  # JSON tronqué
     ],
@@ -284,7 +285,6 @@ def test_erreur_technique_retentee_sur_la_seule_source_en_echec(
         (RDAP_NOUVEAU, Reponse(404, b"")),  # domaine introuvable
         (CRT_NOUVEAU, Reponse(200, b"[]")),  # aucun certificat
         (RDAP_NOUVEAU, Reponse(400, b"")),  # erreur de requête : jamais retentée
-        (CRT_NOUVEAU, Reponse(404, b"")),
     ],
 )
 def test_une_reponse_n_est_jamais_retentee(tmp_path: Path, url: str, reponse: Reponse) -> None:
@@ -296,10 +296,25 @@ def test_une_reponse_n_est_jamais_retentee(tmp_path: Path, url: str, reponse: Re
     assert _tentatives(tmp_path) == [1]
 
 
+def test_ancien_releve_404_de_crt_retente(tmp_path: Path) -> None:
+    _relancer(tmp_path, "2026-12-02", _reponses())
+    chemin = tmp_path / "releves.jsonl"
+    lignes = [json.loads(texte) for texte in chemin.read_text("utf-8").splitlines()]
+    for ligne in lignes:
+        if ligne["domaine"] == "nouveau-fictif.test":
+            ligne["crt"] = {"statut": "erreur de requête 404", "premier": None, "emetteur": None}
+    chemin.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in lignes), "utf-8")
+    simule = _relancer(tmp_path, "2026-12-03", _reponses())
+    assert CRT_NOUVEAU in simule.urls and RDAP_NOUVEAU not in simule.urls
+    assert _tentatives(tmp_path) == [1, 2]
+    assert _releves(tmp_path)[-1]["crt"]["statut"] == "trouvé"
+
+
 def test_absence_de_serveur_rdap_jamais_retentee(tmp_path: Path) -> None:
     csv = CSV + b"sans-serveur-fictif.inconnue;Forex;2026-12-02\n"
     reponses = _reponses()
     reponses[URL_FICHIER] = Reponse(200, csv)
+    reponses["https://crt.sh/?q=sans-serveur-fictif.inconnue&output=json"] = Reponse(200, b"[]")
     _relancer(tmp_path, "2026-12-02", reponses)
     ligne = next(r for r in _releves(tmp_path) if r["domaine"] == "sans-serveur-fictif.inconnue")
     assert ligne["rdap"]["statut"] == "pas de serveur"
