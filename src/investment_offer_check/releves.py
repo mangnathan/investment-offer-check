@@ -30,15 +30,19 @@ class ReleveRdap:
 
 @dataclass(frozen=True)
 class ReleveCrt:
-    # « trouvé », « aucun certificat », « échec <code> », « erreur de requête <code> »,
-    # « illisible »
+    # « trouvé », « aucun certificat », « échec <code> » (dont « échec 404 »),
+    # « erreur de requête <code> », « illisible »
     statut: str
     premier: str | None = None
     emetteur: str | None = None
 
 
 def statut_http(code: int) -> str:
-    """Une erreur 4xx (hors 404, 403 et 429, traités à part) vient de la requête, pas du serveur."""
+    """Une erreur 4xx vient de la requête, pas du serveur.
+
+    Le 403 et le 429 arrêtent la source avant d'arriver ici. Le 404 est traité par chaque
+    source : domaine introuvable pour RDAP, erreur passagère pour crt.sh.
+    """
     return f"erreur de requête {code}" if 400 <= code < 500 else f"échec {code}"
 
 
@@ -97,6 +101,10 @@ def relever_rdap(client: Client, serveurs: dict[str, str], domaine: str) -> Rele
 def relever_crt(client: Client, domaine: str) -> ReleveCrt:
     url = URL_CRT + "?q=" + quote(domaine) + "&output=json"
     reponse = client.get("crt", url, domaine_recherche=domaine)
+    if reponse.statut == 404:
+        # Sans certificat, crt.sh répond 200 avec une liste vide ; ses 404 arrivent les jours
+        # où il renvoie aussi des 502 sous charge : c'est une panne passagère, retentée.
+        return ReleveCrt("échec 404")
     if reponse.statut != 200:
         return ReleveCrt(statut_http(reponse.statut))
     try:

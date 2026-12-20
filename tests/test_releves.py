@@ -152,6 +152,7 @@ def test_releve_crt_premier_certificat() -> None:
         (Reponse(200, b"[]"), ReleveCrt("aucun certificat")),
         (Reponse(200, b""), ReleveCrt("aucun certificat")),
         (Reponse(502, b""), ReleveCrt("échec 502")),
+        (Reponse(404, b""), ReleveCrt("échec 404")),
         (Reponse(200, b"<html>"), ReleveCrt("illisible")),
     ],
 )
