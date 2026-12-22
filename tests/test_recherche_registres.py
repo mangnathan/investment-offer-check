@@ -43,6 +43,18 @@ def test_meme_acteur_dans_deux_registres_une_seule_fiche() -> None:
     assert texte.count("www.gestion-fictive.fr") == 1
 
 
+def test_passeporte_reference_par_son_domaine_officiel() -> None:
+    psca = (
+        b"no_amf;entite_nom;site_internet;statut\n"
+        b"N/A - Passeport;PASSEPORT FICTIF;https://www.passeport-fictif.example/fr;Vivant\n"
+        b"N/A - Passeport;AUTRE PASSEPORT FICTIF;autre-passeport.example;Vivant\n"
+    )
+    registre = fiches(SGP, psca, REGAFI)
+    (fiche,), _ = chercher("autre passeport fictif", registre)
+    assert list(fiche.references) == ["autre-passeport.example"]
+    assert not any("N/A" in r for f in registre for r in f.references)
+
+
 def test_nom_exact_d_abord_et_aucune_personne_physique() -> None:
     assert _noms("rivoli") == ["Rivoli", "Banque Rivoli Fictive"]
     assert _noms("Rivoli Direct") == ["Banque Rivoli Fictive"]  # nom commercial

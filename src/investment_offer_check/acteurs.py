@@ -165,19 +165,42 @@ def noms_des_listes_amf(sgp: bytes, psca: bytes) -> tuple[str, ...]:
     return tuple(noms)
 
 
-def acteurs_des_listes_amf(sgp: bytes, psca: bytes) -> list[Acteur]:
+def passeporte(ligne: dict[str, str]) -> bool:
+    """Prestataire autorisé dans un autre pays européen : l'AMF range les 173 sociétés de ce
+    cas sous le même « numéro », « N/A - Passeport », qui n'en est pas un."""
+    return (ligne.get("no_amf") or "").strip().upper().startswith("N/A")
+
+
+def numero_amf(ligne: dict[str, str]) -> str:
+    """Numéro de l'AMF d'une ligne, vide pour un prestataire passeporté."""
+    return "" if passeporte(ligne) else (ligne.get("no_amf") or "").strip()
+
+
+def acteurs_des_listes_amf(
+    sgp: bytes, psca: bytes, *, passeports_par_nom: bool = True
+) -> list[Acteur]:
     """Une entrée par entité ayant un site utilisable ; les lignes répétées par activité sont
-    fusionnées sur le numéro de l'AMF. La marque est la partie propre du domaine officiel."""
+    fusionnées sur le numéro de l'AMF, et celles d'un prestataire passeporté sur son nom, sans
+    numéro. La marque est la partie propre du domaine officiel.
+
+    passeports_par_nom=False relit les listes comme avant le 22 décembre 2026, où tous les
+    passeportés étaient fusionnés en un seul acteur : seul le tirage des fausses alertes de mise
+    au point, fait le 9 décembre, s'en sert, pour rester identique (cadrage, section 8).
+    """
     acteurs: dict[str, Acteur] = {}
     for contenu, type_acteur in ((sgp, "société de gestion"), (psca, "prestataire crypto-actifs")):
         for ligne in _lignes(contenu):
-            numero = (ligne.get("no_amf") or "").strip()
+            nom = (ligne.get("entite_nom") or "").strip()
+            if passeports_par_nom and passeporte(ligne):
+                numero, cle = "", ("passeport:" + nom.casefold() if nom else "")
+            else:
+                numero = cle = (ligne.get("no_amf") or "").strip()
             domaine = domaine_enregistrable(ligne.get("site_internet") or "")
-            if not numero or not domaine or numero in acteurs:
+            if not cle or not domaine or cle in acteurs:
                 continue
             marque = aplatir(etiquette(domaine))
-            acteurs[numero] = Acteur(
-                nom=(ligne.get("entite_nom") or "").strip(),
+            acteurs[cle] = Acteur(
+                nom=nom,
                 type=type_acteur,
                 domaines=(Domaine(domaine, "liste de l'AMF"),),
                 marques=() if marque in MARQUES_COURANTES else (marque,),
