@@ -100,6 +100,8 @@ Un outil qui signale des établissements autorisés ferait perdre du temps aux a
 
 Les 100 acteurs de mise au point sont tirés avec une graine fixée dans trois groupes : les 29 acteurs souvent imités du référentiel fait à la main, 21 acteurs des listes de l'AMF qui ont un site (sur 531), et 50 personnes morales de REGAFI (sur 3 143, agents de paiement et changeurs manuels écartés). Registres et liste noire du 2 décembre 2026, soit 3 272 domaines inscrits.
 
+Recalculé le 22 décembre 2026, après la correction des prestataires passeportés (cadrage, modification du 22 décembre) : mêmes 100 acteurs, outil qui connaît 713 acteurs des listes de l'AMF au lieu de 541 ; le résultat ne change pas.
+
 | | Niveau 1 | Niveau 2 | Seuil du cadrage, jugé sur 300 autres acteurs à la mesure finale |
 |---|---|---|---|
 | Fausses alertes (100 acteurs) | 0 (borne haute 3,7 %) | 0 (borne haute 3,7 %) | niveau 1 : borne haute ≤ 1,9 % ; niveau 2 : ≤ 3 % |
