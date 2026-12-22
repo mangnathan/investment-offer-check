@@ -16,6 +16,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from investment_offer_check.acteurs import domaine_enregistrable, numero_amf, passeporte
 from investment_offer_check.niveau1 import normaliser
 from investment_offer_check.sources_reelles import jour_du_fichier
 from investment_offer_check.verifications import distance
@@ -67,11 +68,17 @@ def fiches(sgp: bytes, psca: bytes, regafi: bytes) -> list[Fiche]:
     ):
         for ligne in _lignes(contenu):
             statut = (ligne.get("statut") or "").strip().lower()
+            site = (ligne.get("site_internet") or "").strip()
+            # Un passeporté n'a pas de numéro de l'AMF : son domaine officiel tient lieu de
+            # référence, comme le prévoient les règles d'annotation pour un acteur hors registre.
+            identifiant = numero_amf(ligne) or (
+                (domaine_enregistrable(site) or "") if passeporte(ligne) else ""
+            )
             ajouter(
                 [ligne.get("entite_nom") or ""],
-                (ligne.get("no_amf") or "").strip(),
+                identifiant,
                 f"{liste}, {statut}" if statut else liste,
-                (ligne.get("site_internet") or "").strip(),
+                site,
             )
     for ligne in _lignes(regafi):
         if ligne.get("type_entite") == "Personne physique":

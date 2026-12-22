@@ -12,6 +12,7 @@ from investment_offer_check.acteurs import (
     TYPES,
     acteurs_des_listes_amf,
     domaine_enregistrable,
+    numero_amf,
     referentiel_versionne,
 )
 from investment_offer_check.sources_reelles import autorises
@@ -79,6 +80,37 @@ def test_listes_de_l_amf_lues_a_l_execution() -> None:
         ("CRYPTO FICTIVE", "prestataire crypto-actifs", "crypto-fictive.com"),
     ]
     assert all(a.domaines[0].statut == "liste de l'AMF" for a in acteurs)
+
+
+PASSEPORTS = (
+    b"no_amf;entite_nom;site_internet\n"
+    b"E2099-002;JETON FICTIF;jeton-fictif.fr\n"
+    b"N/A - Passeport;PASSEPORT UN FICTIF;passeport-un.example\n"
+    b"N/A - Passeport;PASSEPORT UN FICTIF;passeport-un.example\n"  # une ligne par activité
+    b"N/A - Passeport;PASSEPORT DEUX FICTIF;passeport-deux.example\n"
+)
+
+
+def test_passeportes_fusionnes_par_nom_sans_numero() -> None:
+    acteurs = acteurs_des_listes_amf(VIDE_SGP, PASSEPORTS)
+    assert [(a.nom, a.reference) for a in acteurs] == [
+        ("JETON FICTIF", "E2099-002"),
+        ("PASSEPORT UN FICTIF", ""),
+        ("PASSEPORT DEUX FICTIF", ""),
+    ]
+    assert numero_amf({"no_amf": "N/A - Passeport"}) == ""
+    assert numero_amf({"no_amf": " GP01 "}) == "GP01"
+
+
+def test_lecture_du_9_decembre_garde_un_seul_passeporte() -> None:
+    acteurs = acteurs_des_listes_amf(VIDE_SGP, PASSEPORTS, passeports_par_nom=False)
+    assert [(a.nom, a.reference) for a in acteurs] == [
+        ("JETON FICTIF", "E2099-002"),
+        ("PASSEPORT UN FICTIF", "N/A - Passeport"),
+    ]
+
+
+VIDE_SGP = b"no_amf;entite_nom;site_internet\n"
 
 
 def _nommes(domaine: str, *sites: str) -> list[str]:

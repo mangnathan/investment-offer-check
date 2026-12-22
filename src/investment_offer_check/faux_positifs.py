@@ -85,20 +85,49 @@ def _ordre(identifiant: str) -> tuple[int, str]:
     return (int(identifiant), "") if identifiant.isdigit() else (0, identifiant)
 
 
-def tirer(groupes: dict[str, list[ActeurTire]], jeu: str) -> list[ActeurTire]:
-    """Mise au point : premiers acteurs de chaque groupe ; test : les suivants."""
+def _melanges(acteurs: Sequence[ActeurTire]) -> list[ActeurTire]:
+    rang = sorted(acteurs, key=lambda a: _ordre(a.identifiant))
+    random.Random(GRAINE).shuffle(rang)  # noqa: S311 - tirage reproductible, pas un secret
+    return rang
+
+
+def tirer(
+    groupes: dict[str, list[ActeurTire]],
+    jeu: str,
+    deja_tires: Sequence[ActeurTire] = (),
+) -> list[ActeurTire]:
+    """Premiers acteurs de chaque groupe, une fois retirés ceux d'un tirage antérieur.
+
+    Le test retire les acteurs de la mise au point : les deux jeux n'ont aucun acteur commun.
+    """
+    exclus = {(a.groupe, a.identifiant) for a in deja_tires}
     tires: list[ActeurTire] = []
     for groupe, acteurs in groupes.items():
-        rang = sorted(acteurs, key=lambda a: _ordre(a.identifiant))
-        random.Random(GRAINE).shuffle(rang)  # noqa: S311 - tirage reproductible, pas un secret
-        avant = COMPOSITION["mise-au-point"][groupe]
-        debut = 0 if jeu == "mise-au-point" else (len(rang) if avant is None else avant)
+        rang = _melanges([a for a in acteurs if (groupe, a.identifiant) not in exclus])
         nombre = COMPOSITION[jeu][groupe]
-        fin = len(rang) if nombre is None else debut + nombre
+        fin = len(rang) if nombre is None else nombre
         if fin > len(rang):
             raise ValueError(f"{groupe} : {len(rang)} acteurs, {fin} demandés")
-        tires += rang[debut:fin]
+        tires += rang[:fin]
     return tires
+
+
+def tirage(
+    jeu: str, referentiel: Sequence[Acteur], sgp: bytes, psca: bytes, regafi: bytes
+) -> tuple[list[ActeurTire], dict[str, list[ActeurTire]]]:
+    """Acteurs tirés pour un jeu, et populations où le tirage est fait (cadrage, section 8).
+
+    La mise au point est celle du 9 décembre 2026, tirée dans les listes lues comme ce jour-là ;
+    le test est tiré dans les populations corrigées le 22 décembre 2026, sans elle.
+    """
+    du_9_decembre = populations(
+        referentiel, acteurs_des_listes_amf(sgp, psca, passeports_par_nom=False), regafi
+    )
+    mise_au_point = tirer(du_9_decembre, "mise-au-point")
+    if jeu == "mise-au-point":
+        return mise_au_point, du_9_decembre
+    corrigees = populations(referentiel, acteurs_des_listes_amf(sgp, psca), regafi)
+    return tirer(corrigees, jeu, mise_au_point), corrigees
 
 
 @dataclass(frozen=True)
@@ -169,12 +198,14 @@ def main(arguments: list[str] | None = None) -> int:
         psca=args.psca,
         regafi=args.regafi,
     )
-    groupes = populations(
+    tires, groupes = tirage(
+        args.jeu,
         referentiel_versionne().acteurs,
-        acteurs_des_listes_amf(args.sgp.read_bytes(), args.psca.read_bytes()),
+        args.sgp.read_bytes(),
+        args.psca.read_bytes(),
         args.regafi.read_bytes(),
     )
-    resultats = mesurer(tirer(groupes, args.jeu), sources)
+    resultats = mesurer(tires, sources)
     resume = {
         "jeu": args.jeu,
         "graine": GRAINE,

@@ -83,6 +83,16 @@ def test_noms_des_listes_de_l_amf_connus_de_la_reference_3_seulement() -> None:
     assert _qui_reussit("gestion-exemple.com", cles(["Gestion Exemple"])) == {R1, R2, R3}
 
 
+def test_passeportes_sans_identifiant_commun() -> None:
+    psca = (
+        b"no_amf;entite_nom;site_internet\n"
+        b"N/A - Passeport;PASSEPORT UN FICTIF;passeport-un.example\n"
+        b"N/A - Passeport;PASSEPORT DEUX FICTIF;passeport-deux.example\n"
+    )
+    un, deux = connus([], VIDE, psca, REGAFI)[-2:]
+    assert not un.cles & deux.cles
+
+
 def test_un_acteur_est_reconnu_par_son_nom_son_identifiant_ou_son_domaine() -> None:
     acteur = cles(["Banque Fictive SA"], ["1"], ["banque-fictive.fr"])
     assert acteur & cles(["BANQUE FICTIVE"])
@@ -246,7 +256,7 @@ def test_mise_au_point_incomplete_provisoire_et_sans_domaine_affiche(
     arguments = _arguments(tmp_path, _fichier(tmp_path), "mise_au_point")
     (tmp_path / "instantane.json").write_text("{}", encoding="utf-8")
     monkeypatch.setattr(usurpations, "lire_instantane", lambda _: ({}, []))
-    monkeypatch.setattr(usurpations, "tirer", lambda *_: [])
+    monkeypatch.setattr(usurpations, "tirage", lambda *_: ([], {}))
     assert usurpations.main(arguments) == 0
     affiche = capsys.readouterr().out
     resume = json.loads(affiche)
@@ -265,7 +275,7 @@ def test_deja_vus_publies_sans_aucun_domaine_affiche(
     arguments = _arguments(tmp_path, fichier, "mise_au_point")
     (tmp_path / "instantane.json").write_text("{}", encoding="utf-8")
     monkeypatch.setattr(usurpations, "lire_instantane", lambda _: ({}, []))
-    monkeypatch.setattr(usurpations, "tirer", lambda *_: [])
+    monkeypatch.setattr(usurpations, "tirage", lambda *_: ([], {}))
     assert usurpations.main([*arguments, "--deja-vus", str(tmp_path / "deja-vus.txt")]) == 0
     affiche = capsys.readouterr().out
     resume = json.loads(affiche)

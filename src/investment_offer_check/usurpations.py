@@ -35,10 +35,11 @@ from investment_offer_check.acteurs import (
     Acteur,
     acteurs_des_listes_amf,
     domaine_enregistrable,
+    numero_amf,
     referentiel_versionne,
 )
 from investment_offer_check.correction import wilson
-from investment_offer_check.faux_positifs import REGAFI, ActeurTire, populations, tirer
+from investment_offer_check.faux_positifs import REGAFI, ActeurTire, tirage
 from investment_offer_check.liste_amf import Entree, lire_instantane
 from investment_offer_check.niveau1 import normaliser
 from investment_offer_check.sources_reelles import autorises, liste_noire
@@ -108,7 +109,7 @@ def connus(acteurs: Iterable[Acteur], sgp: bytes, psca: bytes, regafi: bytes) ->
     for contenu in (sgp, psca):
         for ligne in _lignes(contenu):
             resultat.append(
-                _connu([ligne.get("entite_nom") or ""], ligne.get("no_amf") or "", regafi=False)
+                _connu([ligne.get("entite_nom") or ""], numero_amf(ligne), regafi=False)
             )
     for a in acteurs:
         domaines = [d.nom for d in a.domaines]
@@ -374,9 +375,7 @@ def main(arguments: list[str] | None = None) -> int:
     resume: dict[str, Any] = {"jeu": args.jeu, "provisoire": not etat.atteint}
     ecart = ECART_RETENU
     if not test:
-        tires = tirer(
-            populations(referentiel_versionne().acteurs, listes_amf, regafi), "mise-au-point"
-        )
+        tires, _ = tirage("mise-au-point", referentiel_versionne().acteurs, sgp, psca, regafi)
         avec_domaine = [a for a in tires if a.groupe != REGAFI]
         total, alertes = fausses_alertes(avec_domaine, base, outil, ecarts)
         resume["fausses_alertes"] = {"acteurs": total, **alertes}

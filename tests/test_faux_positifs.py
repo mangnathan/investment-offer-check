@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from investment_offer_check import faux_positifs
-from investment_offer_check.acteurs import Acteur, Domaine
+from investment_offer_check.acteurs import Acteur, Domaine, acteurs_des_listes_amf
 from investment_offer_check.faux_positifs import (
     AMF,
     REFERENTIEL,
@@ -17,6 +17,7 @@ from investment_offer_check.faux_positifs import (
     bilan,
     mesurer,
     populations,
+    tirage,
     tirer,
 )
 from investment_offer_check.fiche import sources_fictives
@@ -71,7 +72,7 @@ def test_populations() -> None:
 def test_tirage_reproductible_et_jeux_disjoints() -> None:
     groupes = populations(REFERENTIEL_TEST, AMF_TEST, REGAFI_TEST)
     mise_au_point = tirer(groupes, "mise-au-point")
-    test = tirer(groupes, "test")
+    test = tirer(groupes, "test", mise_au_point)
     assert mise_au_point == tirer(groupes, "mise-au-point")
     assert len(mise_au_point) == 1 + 21 + 50
     assert len(test) == 150 + 150
@@ -82,13 +83,41 @@ def test_tirage_reproductible_et_jeux_disjoints() -> None:
 def test_tirage_independant_de_l_ordre_de_lecture() -> None:
     groupes = populations(REFERENTIEL_TEST, AMF_TEST, REGAFI_TEST)
     renverses = {g: list(reversed(a)) for g, a in groupes.items()}
-    assert tirer(groupes, "test") == tirer(renverses, "test")
+    mise_au_point = tirer(groupes, "mise-au-point")
+    assert tirer(groupes, "test", mise_au_point) == tirer(renverses, "test", mise_au_point)
 
 
 def test_population_trop_petite() -> None:
     groupes = populations(REFERENTIEL_TEST, AMF_TEST[:100], REGAFI_TEST)
     with pytest.raises(ValueError, match="acteurs"):
         tirer(groupes, "test")
+
+
+def _listes(passeportes: int) -> tuple[bytes, bytes]:
+    entete = "no_amf;entite_nom;site_internet\n"
+    sgp = entete + "".join(f"GP{i:04d};Gestion {i};gestion-{i}.fr\n" for i in range(200))
+    psca = entete + "".join(
+        f"N/A - Passeport;Passeport {i};passeport-{i}.example\n" * 2 for i in range(passeportes)
+    )
+    return sgp.encode(), psca.encode()
+
+
+def test_tirage_garde_la_mise_au_point_et_tire_le_test_dans_les_listes_corrigees() -> None:
+    sgp, psca = _listes(30)
+    anciennes = populations(
+        REFERENTIEL_TEST,
+        acteurs_des_listes_amf(sgp, psca, passeports_par_nom=False),
+        REGAFI_TEST,
+    )
+    mise_au_point, groupes = tirage("mise-au-point", REFERENTIEL_TEST, sgp, psca, REGAFI_TEST)
+    assert mise_au_point == tirer(anciennes, "mise-au-point")
+    assert len(groupes[AMF]) == 200 + 1  # un seul passeporté, comme le 9 décembre
+    test, corrigees = tirage("test", REFERENTIEL_TEST, sgp, psca, REGAFI_TEST)
+    assert len(corrigees[AMF]) == 200 + 30
+    assert len(test) == 150 + 150
+    assert not set(mise_au_point) & set(test)
+    passeportes = [a for a in test if a.nom.startswith("Passeport")]
+    assert passeportes and all(a.identifiant == a.nom for a in passeportes)
 
 
 def test_mesure_sur_le_registre_fictif() -> None:
