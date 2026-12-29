@@ -1,6 +1,6 @@
 # Mesures sur les documents de mise au point
 
-Ce document publie les résultats de l'outil sur les jeux de mise au point : l'analyse des documents (le niveau 2) d'abord, pour les trois versions des consignes données au modèle de langage, comme le demande le cadrage (section 8, « Choix de la version des consignes »). Mesures faites du 3 au 8 décembre 2026 ; fiches de constats, fausses alertes, durée et coût comptés le 9 décembre 2026 ; versions des consignes de l'agent comparées les 11 et 12 décembre 2026 ; agent mesuré en entier et comparé à l'enchaînement fixe le 14 décembre 2026.
+Ce document publie les résultats de l'outil sur les jeux de mise au point : l'analyse des documents (le niveau 2) d'abord, pour les trois versions des consignes données au modèle de langage, comme le demande le cadrage (section 8, « Choix de la version des consignes »). Mesures faites du 3 au 8 décembre 2026 ; fiches de constats, fausses alertes, durée et coût comptés le 9 décembre 2026 ; versions des consignes de l'agent comparées les 11 et 12 décembre 2026 ; agent mesuré en entier et comparé à l'enchaînement fixe le 14 décembre 2026 ; rappel du niveau 1 par schéma mesuré le 29 décembre 2026.
 
 **Ces résultats ne jugent aucun seuil.** Les documents de mise au point ont servi à régler les consignes : les résultats y sont donc plus flatteurs qu'ils ne le seront sur des documents jamais vus. Les seuils du cadrage sont jugés une seule fois, sur les modèles réservés (`docs/documents-evaluation.md`), lors de la mesure finale de janvier 2027.
 
@@ -111,6 +111,23 @@ Recalculé le 22 décembre 2026, après la correction des prestataires passeport
 - Limite : le constat « domaine récent » ne peut pas se produire sur ces acteurs, car la date de création n'est relevée que pour les domaines de la liste noire. Ce type de fausse alerte n'est pas mesuré.
 - La liste des acteurs tirés et les résultats acteur par acteur portent sur des registres réels : ils restent en local.
 
+## Rappel du niveau 1 par schéma
+
+Le niveau 1 ne voit que le nom du bénéficiaire d'un virement. Cette mesure dit quelle part des virements vers un faux placement il signale, selon le nom que porte le bénéficiaire. Règle dans le cadrage (section 8, « Rappel du niveau 1 par schéma ») : chaque document frauduleux donne trois cas, un par schéma. Le bénéficiaire porte le nom de l'entité qui sollicite le client, celui d'un tiers fictif, ou celui d'un prestataire sur crypto-actifs autorisé. Seule une alerte « liste noire » compte comme réussite ; la mise en garde « nom d'un acteur autorisé, souvent usurpé » est comptée à part. Mesuré le 29 décembre 2026 sur les 140 documents de mise au point, avec le registre fictif. Aucun appel au modèle.
+
+| Schéma (140 cas chacun) | Alertes | Mises en garde |
+|---|---|---|
+| Bénéficiaire au nom de l'entité | 70 (41,8 % à 58,2 %) | 14 |
+| Compte d'un tiers | 0 (borne haute 2,7 %) | 0 |
+| Compte du client chez un prestataire autorisé | 0 (borne haute 2,7 %) | 140 |
+
+- Ce résultat était en grande partie prévisible, comme le disent les limites écrites dans le cadrage avant la mesure. Le niveau 1 alerte quand le nom de l'entité correspond à un domaine inscrit, et dans ces documents le nom et le domaine sont construits l'un à partir de l'autre. Les 70 alertes sont donc les documents dont l'entité est inscrite sur la liste noire fictive. La mesure contrôle le code ; elle ne dit pas à quelle fréquence le nom saisi par un vrai client correspond à un domaine inscrit.
+- Les 14 mises en garde du premier schéma sont les 14 documents de clones : le bénéficiaire porte le nom de l'acteur imité, qui est autorisé. Le niveau 1 ne donne jamais d'alerte sur un clone, même quand son domaine est inscrit.
+- Les deux autres schémas montrent l'angle mort attendu : quand l'argent part vers un tiers, ou vers le compte du client chez un prestataire autorisé, le niveau 1 ne signale rien. Seul le document reçu par le client, lu au niveau 2, peut révéler l'entité.
+- Le jeu public ne compte qu'un prestataire sur crypto-actifs autorisé : les 140 cas du dernier schéma portent le même nom.
+- Durée du niveau 1 : 0,014 ms par cas au 95e centile, pour un seuil d'une seconde.
+- Les cas d'un même modèle de texte se ressemblent : les intervalles sont donc optimistes.
+
 ## Agent : choix de la version de ses consignes
 
 L'agent est un modèle de langage qui choisit lui-même ses vérifications (domaine, nom, numéro d'agrément) avant de rendre son analyse. Le code refait ensuite toutes les vérifications sur les entités rendues : la comparaison avec l'enchaînement fixe oppose donc une extraction faite avec l'aide des résultats des vérifications à une extraction seule. Deux versions de ses consignes ont été essayées les 11 et 12 décembre 2026 :
@@ -220,6 +237,12 @@ Les fausses alertes, avec les registres et l'instantané de la liste noire relev
 
 ```
 python -m investment_offer_check.faux_positifs --jeu mise-au-point --instantane INSTANTANE.json --date-analyse 2026-12-02 --sgp SGP.csv --psca PSCA.csv --regafi REGAFI.csv
+```
+
+Le rappel du niveau 1 par schéma, sans registre réel :
+
+```
+python -m investment_offer_check.rappel_niveau1 --documents data/documents/mise-au-point.jsonl
 ```
 
 Les fiches de constats, puis leur durée et leur coût :

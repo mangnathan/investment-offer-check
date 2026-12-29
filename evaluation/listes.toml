@@ -10,3 +10,12 @@ gains = ["1 840", "3 260", "4 975", "7 410", "12 300"]
 regulateurs = ["l'AMF", "l'Autorité des marchés financiers", "l'AMF (Autorité des marchés financiers)"]
 salutations = ["Bonjour", "Bonjour Madame, Monsieur", "Chère cliente, cher client", "Madame, Monsieur"]
 signatures = ["Bien cordialement", "Cordialement", "Avec nos meilleures salutations", "À très vite"]
+
+# Bénéficiaires du schéma « compte d'un tiers » du rappel du niveau 1 (cadrage, section 8,
+# « Rappel du niveau 1 par schéma ») : cinq sociétés et cinq personnes, tous inventés, sans lien
+# avec les entités des modèles. Écrits le 29 décembre 2026, avant toute mesure.
+tiers_beneficiaires = [
+    "Hexagone Services Fictif", "Atlas Conseil Exemple", "Nordique Logistique Fictive",
+    "Comptoir Delta Exemple", "Studio Lumière Fictif",
+    "Léa Montagnac", "Bruno Castagnet", "Inès Valloire", "Hugo Perrichon", "Manon Delattre",
+]

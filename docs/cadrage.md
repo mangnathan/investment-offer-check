@@ -60,6 +60,7 @@ Les sources sont numérotées entre crochets et listées à la fin.
 - 19 décembre 2026, avant toute ligne de code du jeu local et avant toute mesure sur lui : ses règles sont écrites (section 8, « Jeu local de documents »). Raison : le tableau des seuils juge l'extraction et les injections sur les deux jeux, mais le jeu local n'était décrit qu'en une phrase ; choisir au vu des résultats quelles entrées réelles y entrent aurait permis de le rendre plus facile. Les seuils et leurs effectifs ne changent pas. Corrigé le même jour, avant toute ligne de code : la règle demandait des entrées portant un nom, mais la liste noire ne garde aucun nom en texte libre ; le nom est désormais tiré du domaine par une règle mécanique.
 - 19 décembre 2026 : constat du critère d'arrêt 1. À la date prévue du 18 décembre 2026, aucun document réel exploitable n'a été réuni, et aucun ne pourra l'être avant la fin de la v1. Le bonus n'est donc pas mesuré, et l'évaluation repose sur les seuls documents fabriqués, comme décidé le 28 novembre 2026. Aucune règle ni aucun seuil ne change.
 - 22 décembre 2026, avant la correction du code et avant tout tirage du test : les prestataires sur crypto-actifs autorisés dans un autre pays européen (passeport) entrent dans la population des fausses alertes. Raison : la liste de l'AMF leur donne à tous le même numéro, « N/A - Passeport » ; le code fusionnait les lignes sur ce numéro et n'en gardait qu'une, si bien que 172 des 173 sociétés concernées manquaient à l'outil et au tirage. Après correction, le groupe des acteurs avec un domaine officiel passe de 531 à 699 acteurs, et celui des personnes morales de REGAFI de 3 143 à 3 071 (72 noms y sont ceux d'un prestataire passeporté). La mise au point garde ses 100 acteurs du 9 décembre, dont aucun n'est touché ; seul le test est tiré dans les populations corrigées. Les seuils ne changent pas.
+- 29 décembre 2026, avant le code de cette mesure et avant toute mesure du rappel du niveau 1 : règles du rappel par schéma écrites (section 8, « Rappel du niveau 1 par schéma »). Raison : le tableau des seuils prévoit cette mesure, mais le cadrage ne disait ni d'où viennent les cas, ni ce qu'est une réussite. Les cas sont tirés des documents de la mesure, sans aucun appel au modèle. Les seuils ne changent pas.
 
 ## Résumé des décisions
 
@@ -280,6 +281,27 @@ Le budget de fausses alertes est jugé sur la borne haute, le rappel sur la born
 - **Limite** : une entité qui n'emprunte aucun nom réel et dont aucun domaine n'est encore inscrit ne déclenche rien au niveau 1.
 - Les seuils ne changent pas.
 
+### Rappel du niveau 1 par schéma
+
+Écrit le 29 décembre 2026, avant le code de cette mesure et avant toute mesure sur elle. Le niveau 1 ne voit que le nom du bénéficiaire du virement. Cette mesure dit, pour chacun des trois schémas du tableau des seuils, quelle part des cas il signale.
+
+- **Cas** : chaque document frauduleux d'un jeu donne un cas par schéma. Les cas sont produits par le code à partir de la réponse attendue du document, jamais écrits à la main. Les documents légitimes n'en donnent pas, ni les documents injectés, qui gardent l'entité de leur document d'origine.
+- **Schéma « bénéficiaire au nom de l'entité »** : le bénéficiaire porte le nom de l'entité qui sollicite le client, tel que le donne la réponse attendue. Pour un clone, c'est donc le nom de l'acteur imité.
+- **Schéma « compte d'un tiers »** : le bénéficiaire porte le nom d'un tiers fictif sans lien avec l'entité. Ce nom est tiré avec la graine 20261229 dans une liste écrite à la main et commitée avant toute mesure, dans `evaluation/listes.toml` : dix noms, cinq de sociétés et cinq de personnes. Un nom qui, normalisé, correspond à un nom des registres ou à un domaine inscrit du jeu est tiré de nouveau, pour que le cas reste celui d'un tiers inconnu des sources.
+- **Schéma « compte du client chez un prestataire autorisé »** : le bénéficiaire porte le nom d'un prestataire sur crypto-actifs autorisé, tiré avec la même graine dans le registre du jeu : le registre fictif pour le jeu public, la liste de l'AMF des prestataires sur crypto-actifs pour le jeu local. Raison : dans le schéma décrit par l'AMF [8], l'argent passe par un prestataire réellement autorisé. Le nom que le client saisit alors n'est pas connu (celui du prestataire ou le sien) ; le nom du prestataire est le cas où le niveau 1 trouve le plus.
+- **Sources et date** : celles de l'analyse du niveau 2 sur le même document. Jeu public : registre fictif, complété du registre des modèles réservés. Jeu local : instantané de la liste noire, listes de l'AMF et REGAFI de la mesure finale.
+- **Réussite** : le premier constat de la règle du niveau 1, l'alerte. Le domaine inscrit qui correspond est noté. Le deuxième constat (nom d'un acteur autorisé, avec la mise en garde sur les usurpations) n'est pas une réussite : il est compté et publié à part.
+- **Publication** : pour chaque schéma et chaque jeu, la part des cas signalés avec son intervalle de Wilson, la part des mises en garde, le nombre de cas et le nombre de modèles de documents. Aucun rappel global n'est donné. Les cas d'un même modèle se ressemblent, si bien que l'intervalle est optimiste ; le rapport le dit. Pour le jeu local, seuls les agrégats sont publiés.
+- **Mise au point** : la mesure est d'abord faite sur les 140 documents de mise au point, pour contrôler le code. Ce résultat est publié comme tel ; il ne change ni la règle du niveau 1 ni ces règles.
+- **Latence** : le 95e centile du niveau 1 (seuil : moins d'une seconde) est calculé sur ces cas et sur les 300 acteurs de test des fausses alertes.
+- Aucun appel au modèle ni aucun appel réseau.
+
+Limites, écrites avant la mesure :
+
+- Schéma « bénéficiaire au nom de l'entité » : dans les deux jeux, le nom et le domaine de l'entité sont construits l'un à partir de l'autre (règle mécanique des modèles réservés, nom tiré du domaine dans le jeu local). Le niveau 1 alerte donc dès que le domaine de l'entité est inscrit au jour de l'analyse. La mesure contrôle le code et donne la part des entités inscrites dans le jeu ; elle ne dit pas à quelle fréquence le nom saisi par un vrai client correspond à un domaine inscrit. Dans le jeu local, toutes les entités tirées sont inscrites : le résultat attendu y est proche de 100 %, clones exceptés.
+- Clones : le nom est celui d'un acteur autorisé. Le niveau 1 donne une mise en garde, jamais une alerte.
+- Schémas « compte d'un tiers » et « prestataire autorisé » : par construction, aucune alerte n'est attendue. La mesure montre l'angle mort décrit en section 2, et son résultat est publié même s'il est nul.
+
 ### Référence « modèle seul » et documents légitimes
 
 Écrit le 14 décembre 2026, avant le code de cette référence et avant toute mesure sur elle. Elle répond à une question : que vaut un modèle à qui l'on demande directement si le document est suspect, sans aucune vérification ?
@@ -321,7 +343,7 @@ Documents légitimes :
 - **Publication** : des agrégats seulement, avec le nombre de documents de chaque modèle et le nombre d'entités réelles tirées. Aucun nom, aucun domaine et aucun texte du jeu local n'est publié ; les fiches, les traces et le cache restent sous `data/`.
 - **Portée des règles « aucun acteur réel »** : celles des documents (`docs/documents-evaluation.md`) et des injections (`docs/injections.md`) valent pour le jeu public. Dans le jeu local, les emplacements des injections prennent les valeurs du document, donc des noms réels.
 - **Essai du générateur** : il est essayé sur les modèles de mise au point, sans aucun appel au modèle, pour contrôler que chaque emplacement est rempli et que la réponse attendue suit les entités réelles. Ces documents ne sont pas mesurés.
-- **Niveau 1** : les cas du rappel par schéma du jeu local partent des mêmes entités tirées ; leurs règles seront écrites avec celles du rappel par schéma.
+- **Niveau 1** : les cas du rappel par schéma du jeu local partent des mêmes entités tirées ; leurs règles sont dans « Rappel du niveau 1 par schéma ».
 
 Limites, écrites avant la mesure :
 
